@@ -1,12 +1,12 @@
 [
   {
     "id": "ambulancia-municipal", "tipo": "Ambulancia municipal", "capacidad": 2,
-    "telefono": "+56 32 255 0188", "disponibleParaUrgencia": true,
+    "telefono": "+56 2 2835 0188", "disponibleParaUrgencia": true,
     "horarios": "Disponible 24 h con aviso de 15 minutos"
   },
   {
     "id": "furgon-salud-rural", "tipo": "Furgón de salud rural", "capacidad": 8,
-    "telefono": "+56 32 255 0191", "disponibleParaUrgencia": false,
+    "telefono": "+56 2 2835 0191", "disponibleParaUrgencia": false,
     "horarios": "Salidas programadas: 07:30, 10:00 y 14:30 de lunes a viernes"
   }
 ]
