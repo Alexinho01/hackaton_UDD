@@ -13,6 +13,9 @@ Mientras esté en _pendiente_, lo primero es el checklist de arranque.
 2. Leer los criterios de evaluación y ordenar todo según ellos.
 3. Proponer el flujo principal (happy path) y 3 a 5 pantallas o vistas como máximo. El equipo aprueba.
 4. Crear la base del proyecto, `theme.ts` y los datos demo; primer commit.
+   - **Expo:** el template por defecto (SDK 58) trae errores de tipos y lint. Usar `npx create-expo-app@latest --template blank-typescript` y agregar Expo Router (`npx expo install expo-router`), o borrar el código de ejemplo del template por defecto.
+   - Correr `npx expo lint` una vez para que instale ESLint (o `npm run lint` en web).
+   - Primer commit recién cuando `checker` dé `OK`.
 5. Repartir tareas cortas a `dev`.
 
 ## Tiempos (24 h)
