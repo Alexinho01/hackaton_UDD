@@ -1,3 +1,274 @@
+import { useEffect, useState, type CSSProperties } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Ambulance, Building2, CalendarClock, MessageSquareText, Stethoscope, Users, type LucideIcon } from 'lucide-react'
+import { theme } from '../theme'
+import type { Derivacion as DerivacionT, Ficha, Paciente, PasoDerivacion, Prioridad } from '../types'
+import pacientes from '../../data/pacientes.json'
+
+// TODO: reemplazar por la ficha y el paciente del estado global cuando exista.
+const PACIENTE = pacientes.find((p) => p.id === 'luis-carrasco') as Paciente
+const FICHA_EJEMPLO: Ficha = {
+  pacienteId: 'luis-carrasco',
+  transcripcion: 'Don Luis llega con mareo desde ayer en la tarde. Presión 178 sobre 104, pulso 88. Dice que tomó sus remedios.',
+  motivoConsulta: 'Mareo desde ayer con presión alta',
+  sintomas: ['Mareo', 'Dolor de cabeza leve'],
+  signos: { paSistolica: 178, paDiastolica: 104, fc: 88, satO2: 96, glicemia: 140 },
+  medicamentosActuales: PACIENTE.medicamentos,
+  alertas: [{ senal: 'Presión muy alta', razon: '178/104 con mareo en mayor de 75 años', severidad: 'roja', fuente: 'regla' }],
+  sugerencia: { derivar: true, prioridad: 'alta', especialidad: 'Medicina interna', justificacion: 'Presión alta con mareo y antecedente de infarto' },
+}
+
+const ICONOS: Record<PasoDerivacion['tipo'], LucideIcon> = {
+  hospital: Building2,
+  hora: CalendarClock,
+  traslado: Ambulance,
+  familia: Users,
+  medico: Stethoscope,
+  mensaje: MessageSquareText,
+}
+const ESTADOS: Record<PasoDerivacion['estado'], { etiqueta: string; color: string; fondo: string }> = {
+  en_curso: { etiqueta: 'En curso', color: theme.colors.primario, fondo: theme.colors.primarioSuave },
+  ok: { etiqueta: 'Listo', color: theme.colors.ok, fondo: theme.colors.okFondo },
+  reintento: { etiqueta: 'Reintento', color: theme.colors.alertaAmarilla, fondo: theme.colors.alertaAmarillaFondo },
+  error: { etiqueta: 'Error', color: theme.colors.alertaRoja, fondo: theme.colors.alertaRojaFondo },
+}
+const PRIORIDAD: Record<Prioridad, { color: string; fondo: string }> = {
+  alta: { color: theme.colors.alertaRoja, fondo: theme.colors.alertaRojaFondo },
+  media: { color: theme.colors.alertaAmarilla, fondo: theme.colors.alertaAmarillaFondo },
+  baja: { color: theme.colors.ok, fondo: theme.colors.okFondo },
+}
+
+const tarjeta: CSSProperties = {
+  background: theme.colors.superficie,
+  border: `1px solid ${theme.colors.borde}`,
+  borderRadius: theme.radius.md,
+  boxShadow: theme.shadow.card,
+  padding: theme.space.md,
+}
+const boton: CSSProperties = {
+  minHeight: theme.touchMin,
+  padding: `0 ${theme.space.md}`,
+  borderRadius: theme.radius.md,
+  border: `1px solid ${theme.colors.primario}`,
+  background: theme.colors.superficie,
+  color: theme.colors.primario,
+  fontFamily: 'inherit',
+  fontSize: theme.font.size.md,
+  fontWeight: theme.font.weight.bold,
+  cursor: 'pointer',
+}
+const botonPrimario: CSSProperties = { ...boton, background: theme.colors.primario, color: theme.colors.primarioTexto }
+
+const hora = (iso: string) =>
+  new Date(iso).toLocaleString('es-CL', { weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' })
+const horaCorta = (iso: string) =>
+  new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' })
+
 export default function Derivacion() {
-  return <h1>Derivacion</h1>
+  const navigate = useNavigate()
+  const [pasos, setPasos] = useState<PasoDerivacion[]>([])
+  const [fin, setFin] = useState<DerivacionT | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [intento, setIntento] = useState(0)
+  const [editando, setEditando] = useState(false)
+  const [texto, setTexto] = useState('')
+
+  useEffect(() => {
+    // El abort evita que StrictMode deje dos lecturas del stream escribiendo el mismo estado.
+    const ctl = new AbortController()
+    ;(async () => {
+      try {
+        const resp = await fetch('/api/derivacion', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ficha: FICHA_EJEMPLO, paciente: PACIENTE }),
+          signal: ctl.signal,
+        })
+        if (!resp.ok || !resp.body) throw new Error('El servidor no respondió')
+        const lector = resp.body.pipeThrough(new TextDecoderStream()).getReader()
+        let resto = ''
+        for (;;) {
+          const { done, value } = await lector.read()
+          if (done) break
+          const lineas = (resto + value).split('\n')
+          resto = lineas.pop() ?? ''
+          for (const l of lineas.filter(Boolean)) {
+            const ev = JSON.parse(l) as { paso?: PasoDerivacion; fin?: DerivacionT; error?: string }
+            if (ev.paso) {
+              const p = ev.paso
+              setPasos((prev) => (prev.some((x) => x.id === p.id) ? prev.map((x) => (x.id === p.id ? p : x)) : [...prev, p]))
+            }
+            if (ev.fin) {
+              setFin(ev.fin)
+              setTexto(ev.fin.mensajePaciente.texto)
+            }
+            if (ev.error) setError(ev.error)
+          }
+        }
+      } catch (e) {
+        if (!ctl.signal.aborted) setError((e as Error).message)
+      }
+    })()
+    return () => ctl.abort()
+  }, [intento])
+
+  const reintentar = () => {
+    setPasos([])
+    setFin(null)
+    setError(null)
+    setIntento((n) => n + 1)
+  }
+  const aprobar = () => {
+    // TODO: pasar el texto aprobado al estado global.
+    try {
+      localStorage.setItem(`mensajePaciente:${PACIENTE.id}`, texto)
+    } catch {
+      // Sin almacenamiento (modo privado): igual seguimos a la vista del paciente.
+    }
+    navigate(`/paciente/${PACIENTE.id}`)
+  }
+
+  const prioridad = FICHA_EJEMPLO.sugerencia.prioridad
+  const cargando = pasos.length === 0 && !error && !fin
+
+  return (
+    <main style={{ maxWidth: '480px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
+      <header style={tarjeta}>
+        <h1 style={{ margin: 0, fontSize: theme.font.size.lg }}>{PACIENTE.nombre}</h1>
+        <p style={{ margin: `${theme.space.xs} 0 ${theme.space.sm}`, color: theme.colors.textoSuave }}>
+          {PACIENTE.edad} años · {FICHA_EJEMPLO.motivoConsulta}
+        </p>
+        <span
+          style={{
+            display: 'inline-block',
+            padding: `${theme.space.xs} ${theme.space.sm}`,
+            borderRadius: theme.radius.pill,
+            background: PRIORIDAD[prioridad].fondo,
+            color: PRIORIDAD[prioridad].color,
+            fontWeight: theme.font.weight.bold,
+            fontSize: theme.font.size.sm,
+          }}
+        >
+          Prioridad {prioridad}
+        </span>
+      </header>
+
+      <section aria-labelledby="titulo-pasos">
+        <h2 id="titulo-pasos" style={{ fontSize: theme.font.size.md, margin: `0 0 ${theme.space.sm}` }}>
+          Coordinando la derivación
+        </h2>
+        {cargando && <p style={{ ...tarjeta, margin: 0, color: theme.colors.textoSuave }}>Preparando la derivación…</p>}
+        <ol aria-live="polite" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {pasos.map((p, i) => {
+            const e = ESTADOS[p.estado]
+            const Icono = ICONOS[p.tipo]
+            return (
+              <li key={p.id} style={{ display: 'flex', gap: theme.space.md }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <span
+                    style={{
+                      width: theme.touchMin,
+                      height: theme.touchMin,
+                      borderRadius: theme.radius.pill,
+                      background: e.fondo,
+                      color: e.color,
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Icono size={22} aria-hidden="true" />
+                  </span>
+                  {i < pasos.length - 1 && <span style={{ flex: 1, width: '2px', background: theme.colors.borde }} />}
+                </div>
+                <div style={{ paddingBottom: theme.space.md, minWidth: 0 }}>
+                  <span style={{ color: e.color, fontWeight: theme.font.weight.bold, fontSize: theme.font.size.sm }}>{e.etiqueta}</span>
+                  <p style={{ margin: 0, fontWeight: theme.font.weight.medium }}>{p.titulo}</p>
+                  {p.detalle && <p style={{ margin: 0, color: theme.colors.textoSuave, fontSize: theme.font.size.sm }}>{p.detalle}</p>}
+                  {p.estado === 'reintento' && (
+                    <p style={{ margin: `${theme.space.xs} 0 0`, color: e.color, fontSize: theme.font.size.sm }}>
+                      El sistema no se detiene: busca otra opción por su cuenta.
+                    </p>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+
+      {error && (
+        <div role="alert" style={{ ...tarjeta, background: theme.colors.alertaRojaFondo, borderColor: theme.colors.alertaRoja }}>
+          <p style={{ margin: `0 0 ${theme.space.sm}`, color: theme.colors.alertaRoja, fontWeight: theme.font.weight.bold }}>
+            No pudimos completar la derivación
+          </p>
+          <p style={{ margin: `0 0 ${theme.space.md}` }}>{error}</p>
+          <button type="button" style={botonPrimario} onClick={reintentar}>
+            Reintentar
+          </button>
+        </div>
+      )}
+
+      {fin && (
+        <>
+          <section style={tarjeta} aria-labelledby="titulo-resumen">
+            <h2 id="titulo-resumen" style={{ fontSize: theme.font.size.md, margin: `0 0 ${theme.space.sm}` }}>
+              Resumen
+            </h2>
+            <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: `${theme.space.xs} ${theme.space.md}` }}>
+              <dt style={{ color: theme.colors.textoSuave }}>Hospital</dt>
+              <dd style={{ margin: 0 }}>{fin.hospital}</dd>
+              <dt style={{ color: theme.colors.textoSuave }}>Hora</dt>
+              <dd style={{ margin: 0 }}>{hora(fin.hora)}</dd>
+              <dt style={{ color: theme.colors.textoSuave }}>Traslado</dt>
+              <dd style={{ margin: 0 }}>
+                {fin.traslado.tipo}, sale a las {horaCorta(fin.traslado.salida)}
+              </dd>
+              <dt style={{ color: theme.colors.textoSuave }}>Familia</dt>
+              <dd style={{ margin: 0 }}>
+                {PACIENTE.contactoFamiliar.nombre} ({PACIENTE.contactoFamiliar.relacion.toLowerCase()}) avisada
+              </dd>
+            </dl>
+          </section>
+
+          <section style={tarjeta} aria-labelledby="titulo-mensaje">
+            <h2 id="titulo-mensaje" style={{ fontSize: theme.font.size.md, margin: `0 0 ${theme.space.sm}` }}>
+              Mensaje para {PACIENTE.nombre.split(' ')[0]}
+            </h2>
+            {editando ? (
+              <textarea
+                aria-label="Texto del mensaje al paciente"
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                rows={12}
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  padding: theme.space.sm,
+                  borderRadius: theme.radius.md,
+                  border: `1px solid ${theme.colors.borde}`,
+                  fontFamily: 'inherit',
+                  fontSize: theme.font.size.md,
+                  lineHeight: theme.font.lineHeight,
+                }}
+              />
+            ) : (
+              <div style={{ background: theme.colors.burbuja, borderRadius: theme.radius.md, padding: theme.space.md, whiteSpace: 'pre-wrap' }}>
+                {texto}
+              </div>
+            )}
+            <p style={{ color: theme.colors.textoSuave, fontSize: theme.font.size.sm }}>Revísalo antes de enviarlo: decide el TENS.</p>
+            <div style={{ display: 'flex', gap: theme.space.sm, flexWrap: 'wrap' }}>
+              <button type="button" style={boton} onClick={() => setEditando((v) => !v)}>
+                {editando ? 'Listo' : 'Editar'}
+              </button>
+              <button type="button" style={{ ...botonPrimario, flex: 1 }} onClick={aprobar} disabled={!texto.trim()}>
+                Aprobar y enviar
+              </button>
+            </div>
+          </section>
+        </>
+      )}
+    </main>
+  )
 }
