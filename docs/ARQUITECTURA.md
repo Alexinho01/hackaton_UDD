@@ -1,0 +1,174 @@
+# Arquitectura del PMV
+
+Contrato del equipo. Todo agente (dev, Explore, checker) y toda persona lo lee antes de tocar código. Si algo de acá tiene que cambiar, se avisa al arquitecto; nadie lo cambia por su cuenta.
+
+## 1. Qué hace, en una línea
+El TENS de una posta rural dicta la atención; la IA arma la ficha, marca señales de alarma y sugiere derivar; si el TENS acepta, un agente coordina la derivación completa (hora, traslado, familia, médico) y le explica al paciente, en palabras simples, qué sigue.
+
+## 2. Diagrama
+
+```mermaid
+flowchart LR
+  subgraph Navegador["Navegador (Vite + React)"]
+    TENS["TENS<br/>Atención y revisión"]
+    DER["Derivación en curso<br/>(línea de tiempo)"]
+    PAC["Vista paciente<br/>(estilo WhatsApp + audio)"]
+    MIC["Dictado<br/>Web Speech API es-CL"]
+    TTS["Lectura en voz alta<br/>speechSynthesis"]
+  end
+
+  subgraph Vercel["Vercel Functions (TypeScript)"]
+    F1["POST /api/ficha"]
+    R["Reglas clínicas<br/>(código, sin IA)"]
+    F2["POST /api/derivacion<br/>agente con herramientas"]
+    H["Herramientas simuladas<br/>buscar_hospital · pedir_hora<br/>coordinar_traslado · avisar_familiar<br/>enviar_a_medico · redactar_mensaje_paciente"]
+  end
+
+  CL["API de Claude<br/>claude-opus-5-5"]
+  D[("data/*.json<br/>pacientes · red de salud<br/>traslados")]
+
+  MIC -- texto --> TENS
+  TENS -- transcripción + paciente --> F1
+  F1 -- salida estructurada --> CL
+  F1 --> R
+  R -- ficha + alertas --> TENS
+  TENS -- "TENS acepta derivar" --> F2
+  F2 <-- tool use --> CL
+  F2 --> H
+  H --> D
+  F2 -- pasos en vivo (NDJSON) --> DER
+  DER -- "TENS aprueba mensaje" --> PAC
+  PAC --> TTS
+```
+
+**Puntos donde decide una persona (se muestran en el pitch):**
+1. El TENS corrige y confirma la ficha.
+2. El TENS acepta o rechaza la derivación sugerida.
+3. El TENS aprueba el mensaje al paciente antes de enviarlo.
+
+## 3. Decisiones técnicas
+| Tema | Decisión | Por qué |
+|---|---|---|
+| Frontend | Vite + React + TS, React Router | Stack por defecto; una web se ve bien en el proyector |
+| Backend | Vercel Functions en `api/` | La clave de Claude nunca llega al navegador; deploy en un paso |
+| Modelo | `claude-opus-5-5` para todo | Mejor calidad clínica y de agente; un solo modelo, un solo prompt cache |
+| Ficha | `messages.parse` con salida estructurada (Zod), effort `low` | JSON válido siempre, respuesta rápida |
+| Agente | Tool Runner del SDK (`client.beta.messages.toolRunner`) con herramientas Zod, effort `medium` | Nosotros controlamos el loop y transmitimos cada paso; sin infraestructura extra |
+| Rechazos | `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`) | Si un clasificador de seguridad corta una respuesta médica, otra versión la contesta |
+| Streaming al front | Respuesta NDJSON (una línea JSON por paso) leída con `fetch` + `ReadableStream` | La línea de tiempo se llena en vivo; más simple que WebSockets |
+| Dictado | Web Speech API (`lang: "es-CL"`) | Gratis, sin backend. Funciona en Chrome; la demo se hace en Chrome |
+| Audio al paciente | `speechSynthesis` del navegador | Gratis; voz es-ES/es-US es suficiente |
+| Señales de alarma | Doble capa: reglas fijas en código + IA | Las reglas nunca fallan con valores claros (PA ≥ 180/110, SatO2 < 92 %, etc.); la IA agrega lo que las reglas no ven. Cada alerta dice su fuente |
+| Datos | JSON en `data/`; estado en React context + `localStorage` | Sin base de datos: sobra para la demo |
+| Integraciones externas | Simuladas en `api/_lib/herramientas.ts` con datos realistas y demoras de 0,5 a 1,5 s | No hay APIs reales de hospitales; en el pitch se dice "en producción se conecta a la agenda del hospital" |
+
+**Detalle que luce:** `pedir_hora` responde "sin cupo" la primera vez para el hospital más cercano cuando la prioridad es alta, y el agente tiene que buscar otra opción por su cuenta. Así se ve que razona y no sigue un guion.
+
+## 4. Contratos (tipos en `src/types.ts`)
+Estos tipos los comparten front y back. Solo el arquitecto los cambia.
+
+```ts
+export type Prioridad = 'alta' | 'media' | 'baja';
+
+export interface Paciente {
+  id: string; nombre: string; edad: number; sexo: 'F' | 'M';
+  localidad: string; telefono: string;
+  contactoFamiliar: { nombre: string; relacion: string; telefono: string };
+  antecedentes: string[]; medicamentos: string[]; alergias: string[];
+}
+
+export interface SignosVitales {
+  paSistolica?: number; paDiastolica?: number; fc?: number; fr?: number;
+  temperatura?: number; satO2?: number; glicemia?: number;
+}
+
+export interface Alerta {
+  senal: string;          // "Presión muy alta"
+  razon: string;          // "170/100 con mareo en mayor de 75 años"
+  severidad: 'roja' | 'amarilla';
+  fuente: 'regla' | 'ia';
+}
+
+export interface Ficha {
+  pacienteId: string;
+  transcripcion: string;
+  motivoConsulta: string;
+  sintomas: string[];
+  signos: SignosVitales;
+  medicamentosActuales: string[];
+  alertas: Alerta[];
+  sugerencia: { derivar: boolean; prioridad: Prioridad; especialidad: string; justificacion: string };
+}
+
+export interface PasoDerivacion {
+  id: string;
+  tipo: 'hospital' | 'hora' | 'traslado' | 'familia' | 'medico' | 'mensaje';
+  estado: 'en_curso' | 'ok' | 'reintento' | 'error';
+  titulo: string;         // "Hora confirmada en Hospital de Curacaví"
+  detalle?: string;
+}
+
+export interface Derivacion {
+  id: string;
+  ficha: Ficha;
+  hospital: string;
+  hora: string;           // ISO
+  traslado: { tipo: string; salida: string };
+  pasos: PasoDerivacion[];
+  mensajePaciente: { texto: string; aprobado: boolean };
+}
+```
+
+## 5. Endpoints
+| Endpoint | Entrada | Salida | Errores |
+|---|---|---|---|
+| `POST /api/ficha` | `{ paciente: Paciente, transcripcion: string }` | `Ficha` | 400 si falta transcripción; 502 si Claude falla (el front muestra "No pudimos armar la ficha, reintenta") |
+| `POST /api/derivacion` | `{ ficha: Ficha, paciente: Paciente }` | Stream NDJSON: varias líneas `{ "paso": PasoDerivacion }` y una final `{ "fin": Derivacion }` | Línea `{ "error": string }` y cierre |
+
+## 6. Estructura de carpetas y dueños
+```
+api/
+  ficha.ts                 # B
+  derivacion.ts            # C
+  _lib/claude.ts           # B (cliente compartido)
+  _lib/reglas.ts           # B
+  _lib/herramientas.ts     # C
+src/
+  types.ts                 # Arquitecto
+  theme.ts                 # D
+  estado/                  # A (context + localStorage)
+  pantallas/Inicio.tsx     # A  lista de pacientes del día
+  pantallas/Atencion.tsx   # A  dictado + ficha + revisión
+  pantallas/Derivacion.tsx # C  línea de tiempo + aprobar mensaje
+  pantallas/Paciente.tsx   # D  vista WhatsApp + audio
+  componentes/             # quien lo crea; avisar si es compartido
+data/
+  pacientes.json           # D
+  red-salud.json           # D  posta, hospitales, especialidades, distancias
+  traslados.json           # D
+docs/ARQUITECTURA.md       # Arquitecto
+```
+| Persona | Responsable de |
+|---|---|
+| A | Inicio, Atención (dictado y revisión), estado global |
+| B | `/api/ficha`, reglas clínicas, cliente de Claude |
+| C | `/api/derivacion`, herramientas simuladas, pantalla Derivación |
+| D | `theme.ts`, datos demo, vista Paciente, README, pitch y diagrama para jueces |
+
+Si el equipo tiene 3 personas, D se reparte entre A (tema y datos) y C (vista Paciente).
+
+## 7. Datos demo
+- Posta: **Posta Rural Las Palmas** (comuna inventada, realista). Hospitales de la red: uno de baja complejidad a 25 min y uno de mayor complejidad a 1 h 10 min.
+- 6 a 8 pacientes con nombres chilenos creíbles, edades 4 a 86, antecedentes comunes (hipertensión, diabetes tipo 2, EPOC).
+- 3 casos guionizados para la demo:
+  1. **Don Luis Carrasco, 78**: PA 178/104, mareo → deriva prioridad alta. Caso estrella.
+  2. **Rosa Muñoz, 54**: control de diabetes, glicemia 142 → no deriva.
+  3. **Tomás Peña, 6**: fiebre 39,2 °C hace 3 días → deriva prioridad media.
+
+## 8. Reglas para los agentes del equipo
+- Leer este archivo antes de cada tarea. Respetar tipos, endpoints y carpetas.
+- No cambiar `src/types.ts`, `theme.ts` ni `data/` si no eres el dueño.
+- La clave de Claude va solo en `.env` como `ANTHROPIC_API_KEY`, y solo la leen las funciones de `api/`.
+- La IA nunca diagnostica ni receta: los prompts y los textos de la app dicen "sugerencia, decide el TENS".
+- Cada pantalla con estados cargando, vacío y error.
+- Todo color y tamaño sale de `theme.ts`.

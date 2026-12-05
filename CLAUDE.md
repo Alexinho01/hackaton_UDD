@@ -1,12 +1,14 @@
 # Hackathon 24 h
 
 ## Reto (completar al arrancar)
-- **Problema:** _pendiente_
-- **Criterios de evaluación:** _pendiente_
+- **Problema:** Track 04 "Industrias Olvidadas": software o agentes de IA para sectores que operan como en 1998 y para quien hace el trabajo duro. Idea: asistente por voz para el TENS de una posta rural. Dicta la atención, la IA arma la ficha, detecta señales de alarma y sugiere derivar (decide el humano); el médico recibe la derivación priorizada y el paciente recibe indicaciones simples por mensaje y audio.
+- **Criterios de evaluación:** impacto en la sociedad 35 %, creatividad 25 %, funcionalidad 25 %, complejidad 15 %
 - **Entregables y hora límite:** _pendiente_
-- **Plataforma y stack elegido:** _pendiente_
+- **Plataforma y stack elegido:** web (Vite + React + TS, deploy en Vercel), API de Claude vía función serverless, dictado con Web Speech API, datos demo en `data/`
 
 Mientras esté en _pendiente_, lo primero es el checklist de arranque.
+
+**Arquitectura, contratos y dueños de cada carpeta: `docs/ARQUITECTURA.md`. Leerlo antes de cualquier tarea de código.**
 
 ## Checklist de arranque (hora 0 a 1)
 1. Pedir el enunciado y las bases; completar la sección Reto.
