@@ -49,7 +49,7 @@ flowchart LR
 ## 3. Decisiones técnicas
 | Tema | Decisión | Por qué |
 |---|---|---|
-| Frontend | Vite + React + TS, React Router | Stack por defecto; una web se ve bien en el proyector |
+| Frontend | Vite + React + TS, React Router. **Diseño mobile-first**: se diseña para 390 px de ancho y luego se adapta a tablet y escritorio. Instalable en el celular (manifest + ícono, pantalla completa) | El TENS usa celular o tablet; en la demo se muestra en un celular real o en un marco de celular en el proyector |
 | Backend | Vercel Functions en `api/` | La clave de Claude nunca llega al navegador; deploy en un paso |
 | Modelo | `claude-opus-5-5` para todo | Mejor calidad clínica y de agente; un solo modelo, un solo prompt cache |
 | Ficha | `messages.parse` con salida estructurada (Zod), effort `low` | JSON válido siempre, respuesta rápida |
@@ -183,3 +183,4 @@ Pitch, README, diagrama para jueces y video: entre todos, después del congelami
 - La IA nunca diagnostica ni receta: los prompts y los textos de la app dicen "sugerencia, decide el TENS".
 - Cada pantalla con estados cargando, vacío y error.
 - Todo color y tamaño sale de `theme.ts`.
+- Mobile-first: cada pantalla se prueba primero a 390 px de ancho (DevTools, modo dispositivo). Botones de al menos 44 px de alto, texto base de al menos 16 px, nada de hover como única forma de interactuar.

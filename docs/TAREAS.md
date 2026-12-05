@@ -53,4 +53,6 @@ Rama: `feeerog/paciente`
 3. **`src/pantallas/Paciente.tsx`**: vista que imita un chat de WhatsApp en un marco de celular. Muestra el mensaje aprobado de la derivación: por qué lo derivan (en palabras simples), dónde y a qué hora, cómo llega, qué hacer con sus medicamentos y a quién llamar. Botón grande **"Escuchar"** que lo lee con `speechSynthesis` (voz en español; si no hay, ocultar el botón). Estado vacío si no hay mensaje aprobado.
 4. Mientras no exista la derivación real, usar un mensaje de ejemplo fijo para Don Luis.
 
-Listo cuando: la vista se ve como un celular, el audio se escucha y respeta `theme.ts`.
+5. **App instalable en el celular:** `public/manifest.webmanifest` (nombre, colores de `theme.ts`, `display: "standalone"`), íconos de 192 y 512 px, `<link rel="manifest">`, `theme-color` y `apple-touch-icon` en `index.html`, y viewport con `viewport-fit=cover`. Sin service worker (no hace falta para la demo).
+
+Listo cuando: la vista se ve como un celular, el audio se escucha, respeta `theme.ts` y la app se puede agregar a la pantalla de inicio del celular y abre en pantalla completa.
