@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ServerResponse } from 'node:http'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // Monta api/*.ts en /api/<nombre> durante el desarrollo, con la firma (req, res) de Vercel.
@@ -9,11 +9,14 @@ function apiDev(): Plugin {
   return {
     name: 'api-dev',
     configureServer(server) {
+      // Los handlers de api/ leen process.env; Vite solo expone VITE_* al cliente, así que se vuelcan aquí.
+      for (const [k, v] of Object.entries(loadEnv(server.config.mode, process.cwd(), ''))) process.env[k] ??= v
       server.middlewares.use('/api', async (req, res, next) => {
         const nombre = (req.url ?? '').split('?')[0].replace(/^\//, '')
         if (!/^[a-z][\w-]*$/i.test(nombre) || !existsSync(join(server.config.root, 'api', `${nombre}.ts`))) {
           return next()
         }
+        ;(req as typeof req & { query?: unknown }).query = Object.fromEntries(new URL(req.url ?? '', 'http://localhost').searchParams)
         const r = res as ServerResponse & { status: (c: number) => unknown; json: (b: unknown) => void }
         r.status = (codigo) => {
           res.statusCode = codigo
