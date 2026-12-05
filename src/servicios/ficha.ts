@@ -30,6 +30,7 @@ function fichaEjemplo(paciente: Paciente, transcripcion: string): Ficha {
           fuente: 'ia',
         },
       ],
+      indicacionesPaciente: 'Siga con sus medicamentos de siempre. Si se siente peor, venga a la posta.',
       sugerencia: {
         derivar: true,
         prioridad: 'alta',
@@ -47,6 +48,7 @@ function fichaEjemplo(paciente: Paciente, transcripcion: string): Ficha {
     signos: {},
     medicamentosActuales: paciente.medicamentos,
     alertas: [],
+    indicacionesPaciente: 'Siga con sus medicamentos de siempre. Si se siente peor, venga a la posta.',
     sugerencia: {
       derivar: false,
       prioridad: 'baja',

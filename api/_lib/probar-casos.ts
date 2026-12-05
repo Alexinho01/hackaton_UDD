@@ -10,15 +10,18 @@ for (const c of casosPrueba) {
   const paciente = pacientes.find((p) => p.id === c.pacienteId)!
   const textos = [c.transcripcion, ...c.variantes]
   textos.forEach((texto, i) => {
-    const { signos, sugerencia } = generarFicha(paciente, texto)
+    const { signos, sugerencia, indicacionesPaciente } = generarFicha(paciente, texto)
     const ok =
       Object.entries(signos).every(([k, v]) => v === (c.esperado.signos as Record<string, number | undefined>)[k]) &&
       sugerencia.derivar === c.esperado.derivar &&
-      sugerencia.prioridad === c.esperado.prioridad
+      sugerencia.prioridad === c.esperado.prioridad &&
+      indicacionesPaciente.trim() !== '' &&
+      (c.pacienteId !== 'tomas-pena' || indicacionesPaciente.startsWith('Hola Daniela'))
     if (!ok) {
       fallas++
       console.log('  obtenido', JSON.stringify(signos), sugerencia.derivar, sugerencia.prioridad)
     }
+    if (i === 0) console.log(indicacionesPaciente)
     console.log(`${ok ? 'PASA ' : 'FALLA'} ${c.pacienteId} ${i === 0 ? 'original' : `variante ${i}`}`)
   })
 }

@@ -1,4 +1,5 @@
 import type { Ficha, Paciente, Prioridad, SignosVitales } from '../../src/types.ts'
+import { indicacionesPaciente } from './indicaciones.ts'
 import { evaluarReglas } from './reglas.ts'
 
 const num = (t: string, re: RegExp) => {
@@ -16,7 +17,7 @@ const NUMERO_EN_PALABRAS = new RegExp(`(?<!\\p{L})(?:${UNIDAD})(?:\\s+(?:y\\s+)?
 
 // Web Speech en es-CL mezcla dígitos y palabras: unifica a "39.2", "178" y "temperatura 39".
 // shortcut: solo suma palabras hasta 199, sin "doscientos"; basta para signos vitales.
-function normalizar(t: string): string {
+export function normalizar(t: string): string {
   return t
     .replace(NUMERO_EN_PALABRAS, (m) => String(m.split(/\s+(?:y\s+)?/).reduce((a, w) => a + PALABRAS[w], 0)))
     .replace(/(\d) (?:coma|punto) (\d)/g, '$1.$2')
@@ -82,7 +83,7 @@ export function generarFicha(paciente: Paciente, transcripcion: string): Ficha {
     ? `${principal.senal}: ${principal.razon}. Sugerencia: decide el TENS.`
     : 'Sin señales de alarma en los signos dictados. Sugerencia: decide el TENS.'
 
-  return {
+  const ficha: Ficha = {
     pacienteId: paciente.id,
     transcripcion,
     motivoConsulta,
@@ -91,5 +92,8 @@ export function generarFicha(paciente: Paciente, transcripcion: string): Ficha {
     medicamentosActuales: paciente.medicamentos,
     alertas,
     sugerencia: { derivar: !!principal, prioridad, especialidad, justificacion },
+    indicacionesPaciente: '',
   }
+  ficha.indicacionesPaciente = indicacionesPaciente(ficha, paciente)
+  return ficha
 }

@@ -98,6 +98,7 @@ export interface Ficha {
   medicamentosActuales: string[];
   alertas: Alerta[];
   sugerencia: { derivar: boolean; prioridad: Prioridad; especialidad: string; justificacion: string };
+  indicacionesPaciente: string; // mensaje final al paciente (o a su adulto responsable si es menor de 15); siempre lleno, genérico si se deriva
 }
 
 export interface PasoDerivacion {

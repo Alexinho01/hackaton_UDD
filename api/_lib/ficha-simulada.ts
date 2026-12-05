@@ -1,5 +1,5 @@
 import type { Alerta, Ficha, Paciente } from '../../src/types.ts'
-import { generarFicha } from './ficha-local.ts'
+import { generarFicha, normalizar } from './ficha-local.ts'
 import { combinarAlertas } from './reglas.ts'
 
 // Sin ANTHROPIC_API_KEY la demo igual muestra alertas de ambas fuentes.
@@ -15,7 +15,7 @@ function alertaIa(ficha: Ficha, paciente: Paciente): Alerta | undefined {
       fuente: 'ia',
     }
   }
-  const dias = Number(ficha.transcripcion.toLowerCase().match(/fiebre[^.]{0,30}?(\d+)\s*d[ií]as/)?.[1])
+  const dias = Number(normalizar(ficha.transcripcion.toLowerCase()).match(/fiebre[^.]{0,30}?(\d+)\s*d[ií]as/)?.[1])
   if (dias >= 3 && paciente.edad < 15) {
     return {
       senal: 'Fiebre persistente',
