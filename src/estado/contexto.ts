@@ -1,0 +1,22 @@
+import { createContext, useContext } from 'react'
+import type { Derivacion, Ficha, Paciente } from '../types'
+
+export interface EstadoApp {
+  pacientes: Paciente[]
+  fichas: Record<string, Ficha>
+  derivaciones: Record<string, Derivacion>
+  error: string | null
+  guardarFicha(ficha: Ficha): void
+  guardarDerivacion(pacienteId: string, derivacion: Derivacion): void
+  obtenerPaciente(id: string): Paciente | undefined
+  obtenerFicha(pacienteId: string): Ficha | undefined
+  obtenerDerivacion(pacienteId: string): Derivacion | undefined
+}
+
+export const Contexto = createContext<EstadoApp | null>(null)
+
+export function useEstado(): EstadoApp {
+  const valor = useContext(Contexto)
+  if (!valor) throw new Error('useEstado debe usarse dentro de <ProveedorEstado>')
+  return valor
+}

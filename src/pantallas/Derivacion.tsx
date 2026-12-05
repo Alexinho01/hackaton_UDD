@@ -1,22 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Ambulance, Building2, CalendarClock, MessageSquareText, Stethoscope, Users, type LucideIcon } from 'lucide-react'
 import { theme } from '../theme'
-import type { Derivacion as DerivacionT, Ficha, Paciente, PasoDerivacion, Prioridad } from '../types'
-import pacientes from '../../data/pacientes.json'
-
-// TODO: reemplazar por la ficha y el paciente del estado global cuando exista.
-const PACIENTE = pacientes.find((p) => p.id === 'luis-carrasco') as Paciente
-const FICHA_EJEMPLO: Ficha = {
-  pacienteId: 'luis-carrasco',
-  transcripcion: 'Don Luis llega con mareo desde ayer en la tarde. Presión 178 sobre 104, pulso 88. Dice que tomó sus remedios.',
-  motivoConsulta: 'Mareo desde ayer con presión alta',
-  sintomas: ['Mareo', 'Dolor de cabeza leve'],
-  signos: { paSistolica: 178, paDiastolica: 104, fc: 88, satO2: 96, glicemia: 140 },
-  medicamentosActuales: PACIENTE.medicamentos,
-  alertas: [{ senal: 'Presión muy alta', razon: '178/104 con mareo en mayor de 75 años', severidad: 'roja', fuente: 'regla' }],
-  sugerencia: { derivar: true, prioridad: 'alta', especialidad: 'Medicina interna', justificacion: 'Presión alta con mareo y antecedente de infarto' },
-}
+import type { Derivacion as DerivacionT, PasoDerivacion, Prioridad } from '../types'
+import { useEstado } from '../estado/contexto'
+import Boton from '../componentes/Boton'
 
 const ICONOS: Record<PasoDerivacion['tipo'], LucideIcon> = {
   hospital: Building2,
@@ -66,6 +54,11 @@ const horaCorta = (iso: string) =>
 
 export default function Derivacion() {
   const navigate = useNavigate()
+  // La ruta trae el pacienteId: Atención guarda la ficha en el estado y acá se lee de ahí.
+  const { id = '' } = useParams()
+  const { obtenerPaciente, obtenerFicha, guardarDerivacion } = useEstado()
+  const paciente = obtenerPaciente(id)
+  const ficha = obtenerFicha(id)
   const [pasos, setPasos] = useState<PasoDerivacion[]>([])
   const [fin, setFin] = useState<DerivacionT | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -75,13 +68,14 @@ export default function Derivacion() {
 
   useEffect(() => {
     // El abort evita que StrictMode deje dos lecturas del stream escribiendo el mismo estado.
+    if (!paciente || !ficha) return
     const ctl = new AbortController()
     ;(async () => {
       try {
         const resp = await fetch('/api/derivacion', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ficha: FICHA_EJEMPLO, paciente: PACIENTE }),
+          body: JSON.stringify({ ficha: ficha, paciente: paciente }),
           signal: ctl.signal,
         })
         if (!resp.ok || !resp.body) throw new Error('El servidor no respondió')
@@ -110,7 +104,7 @@ export default function Derivacion() {
       }
     })()
     return () => ctl.abort()
-  }, [intento])
+  }, [intento, paciente, ficha])
 
   const reintentar = () => {
     setPasos([])
@@ -119,24 +113,42 @@ export default function Derivacion() {
     setIntento((n) => n + 1)
   }
   const aprobar = () => {
-    // TODO: pasar el texto aprobado al estado global.
-    try {
-      localStorage.setItem(`mensajePaciente:${PACIENTE.id}`, texto)
-    } catch {
-      // Sin almacenamiento (modo privado): igual seguimos a la vista del paciente.
-    }
-    navigate(`/paciente/${PACIENTE.id}`)
+    if (!fin || !paciente) return
+    guardarDerivacion(paciente.id, { ...fin, mensajePaciente: { texto, aprobado: true } })
+    navigate(`/paciente/${paciente.id}`)
   }
 
-  const prioridad = FICHA_EJEMPLO.sugerencia.prioridad
+  if (!paciente) {
+    return (
+      <main style={{ maxWidth: theme.anchoMax, margin: '0 auto' }}>
+        <p>No encontramos a este paciente</p>
+        <Boton variante="primario" ancho="completo" onClick={() => navigate('/')}>Volver al inicio</Boton>
+      </main>
+    )
+  }
+  if (!ficha) {
+    return (
+      <main style={{ maxWidth: theme.anchoMax, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
+        <h1 style={{ margin: 0, fontSize: theme.font.size.lg }}>{paciente.nombre}</h1>
+        <p style={{ margin: 0, color: theme.colors.textoSuave }}>
+          Todavía no hay una ficha para derivar. Atiende al paciente y vuelve desde ahí.
+        </p>
+        <Boton variante="primario" ancho="completo" onClick={() => navigate(`/atencion/${paciente.id}`)}>
+          Ir a la atención
+        </Boton>
+      </main>
+    )
+  }
+
+  const prioridad = ficha.sugerencia.prioridad
   const cargando = pasos.length === 0 && !error && !fin
 
   return (
     <main style={{ maxWidth: '480px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
       <header style={tarjeta}>
-        <h1 style={{ margin: 0, fontSize: theme.font.size.lg }}>{PACIENTE.nombre}</h1>
+        <h1 style={{ margin: 0, fontSize: theme.font.size.lg }}>{paciente.nombre}</h1>
         <p style={{ margin: `${theme.space.xs} 0 ${theme.space.sm}`, color: theme.colors.textoSuave }}>
-          {PACIENTE.edad} años · {FICHA_EJEMPLO.motivoConsulta}
+          {paciente.edad} años · {ficha.motivoConsulta}
         </p>
         <span
           style={{
@@ -226,14 +238,14 @@ export default function Derivacion() {
               </dd>
               <dt style={{ color: theme.colors.textoSuave }}>Familia</dt>
               <dd style={{ margin: 0 }}>
-                {PACIENTE.contactoFamiliar.nombre} ({PACIENTE.contactoFamiliar.relacion.toLowerCase()}) avisada
+                {paciente.contactoFamiliar.nombre} ({paciente.contactoFamiliar.relacion.toLowerCase()}) avisada
               </dd>
             </dl>
           </section>
 
           <section style={tarjeta} aria-labelledby="titulo-mensaje">
             <h2 id="titulo-mensaje" style={{ fontSize: theme.font.size.md, margin: `0 0 ${theme.space.sm}` }}>
-              Mensaje para {PACIENTE.nombre.split(' ')[0]}
+              Mensaje para {paciente.nombre.split(' ')[0]}
             </h2>
             {editando ? (
               <textarea
