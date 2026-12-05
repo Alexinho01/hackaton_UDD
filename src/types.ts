@@ -47,3 +47,5 @@ export interface Derivacion {
   pasos: PasoDerivacion[];
   mensajePaciente: { texto: string; aprobado: boolean };
 }
+
+export interface Atencion { id: string; pacienteId: string; ficha: Ficha; derivacion?: Derivacion; creadaEn: string }

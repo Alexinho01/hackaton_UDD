@@ -59,7 +59,8 @@ flowchart LR
 | Dictado | Web Speech API (`lang: "es-CL"`) | Gratis, sin backend. Funciona en Chrome; la demo se hace en Chrome |
 | Audio al paciente | `speechSynthesis` del navegador | Gratis; voz es-ES/es-US es suficiente |
 | Señales de alarma | Doble capa: reglas fijas en código + IA | Las reglas nunca fallan con valores claros (PA ≥ 180/110, SatO2 < 92 %, etc.); la IA agrega lo que las reglas no ven. Cada alerta dice su fuente |
-| Datos | JSON en `data/`; estado en React context + `localStorage` | Sin base de datos: sobra para la demo |
+| Datos | Pacientes y red de salud en JSON (`data/`). Atenciones y derivaciones en **Supabase**, accedido solo desde `api/` con la service role (`api/_lib/db.ts`); sin variables de Supabase usa un almacén en memoria. `localStorage` solo como caché | Las fichas se comparten entre dispositivos (TENS y médico) y la clave nunca llega al navegador |
+| Alcance | Cualquier centro de salud de primera línea: primero Chile, después internacional. La demo usa una posta rural; la red de cada centro viene de los datos | El problema (una persona atiende sola y coordina derivaciones por teléfono) se repite en SAPU, CESFAM, atención domiciliaria y ambulancias |
 | Integraciones externas | Simuladas en `api/_lib/herramientas.ts` con datos realistas y demoras de 0,5 a 1,5 s | No hay APIs reales de hospitales; en el pitch se dice "en producción se conecta a la agenda del hospital" |
 
 **Detalle que luce:** `pedir_hora` responde "sin cupo" la primera vez para el hospital más cercano cuando la prioridad es alta, y el agente tiene que buscar otra opción por su cuenta. Así se ve que razona y no sigue un guion.
@@ -124,6 +125,10 @@ export interface Derivacion {
 |---|---|---|---|
 | `POST /api/ficha` | `{ paciente: Paciente, transcripcion: string }` | `Ficha` | 400 si falta transcripción; 502 si Claude falla (el front muestra "No pudimos armar la ficha, reintenta") |
 | `POST /api/derivacion` | `{ ficha: Ficha, paciente: Paciente }` | Stream NDJSON: varias líneas `{ "paso": PasoDerivacion }` y una final `{ "fin": Derivacion }` | Línea `{ "error": string }` y cierre |
+| `GET /api/atenciones?pacienteId=` | — | `Atencion[]`, más reciente primero | 502 si falla la base |
+| `POST /api/atenciones` | `{ ficha: Ficha }` | `Atencion` | 400 / 502 |
+| `GET /api/derivaciones` | — | `Derivacion[]` por prioridad y fecha (bandeja del médico) | 502 |
+| `POST /api/derivaciones` | `{ atencionId: string, derivacion: Derivacion }` | `{ ok: true }` | 400 / 502 |
 
 ## 6. Estructura de carpetas y dueños
 ```
