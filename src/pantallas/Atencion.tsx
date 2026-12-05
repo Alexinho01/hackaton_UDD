@@ -228,7 +228,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
 
       {paso === 'revisar' && ficha && (
         <div style={columna}>
-          {esEjemplo && <p role="status" style={avisoAmarillo}>Ficha de ejemplo: la IA todavía no está conectada.</p>}
+          {esEjemplo && <p role="status" style={avisoAmarillo}>No pudimos conectar con el servidor. Esta es una ficha de ejemplo: revísala con más cuidado.</p>}
 
           <section aria-label="Alertas" style={columna}>
             {ficha.alertas.length === 0 ? (

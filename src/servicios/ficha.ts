@@ -1,6 +1,6 @@
 import type { Ficha, Paciente } from '../types'
 
-// Se pone en false cuando /api/ficha esté lista.
+// Red de respaldo para la demo: si /api/ficha se cae en vivo, el flujo sigue con el caso de ejemplo.
 export const USAR_EJEMPLO_SI_FALLA_API = true
 
 function fichaEjemplo(paciente: Paciente, transcripcion: string): Ficha {
