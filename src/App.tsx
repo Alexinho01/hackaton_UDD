@@ -4,6 +4,7 @@ import Inicio from './pantallas/Inicio'
 import Atencion from './pantallas/Atencion'
 import Derivacion from './pantallas/Derivacion'
 import Paciente from './pantallas/Paciente'
+import { ProveedorEstado } from './estado/EstadoApp'
 
 export default function App() {
   return (
@@ -16,12 +17,14 @@ export default function App() {
         padding: theme.space.lg,
       }}
     >
-      <Routes>
-        <Route path="/" element={<Inicio />} />
-        <Route path="/atencion/:pacienteId" element={<Atencion />} />
-        <Route path="/derivacion/:id" element={<Derivacion />} />
-        <Route path="/paciente/:id" element={<Paciente />} />
-      </Routes>
+      <ProveedorEstado>
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/atencion/:pacienteId" element={<Atencion />} />
+          <Route path="/derivacion/:id" element={<Derivacion />} />
+          <Route path="/paciente/:id" element={<Paciente />} />
+        </Routes>
+      </ProveedorEstado>
     </div>
   )
 }
