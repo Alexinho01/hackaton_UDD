@@ -1,10 +1,21 @@
-import { Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { theme } from './theme'
 import Inicio from './pantallas/Inicio'
 import Atencion from './pantallas/Atencion'
 import Derivacion from './pantallas/Derivacion'
 import Paciente from './pantallas/Paciente'
 import { ProveedorEstado } from './estado/EstadoApp'
+
+// Sin esto se llega a la pantalla siguiente con el scroll de la anterior: al aprobar
+// el mensaje desde el final de Derivación, la vista del paciente aparecía en blanco.
+function SubirAlCambiarDeRuta() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
 
 export default function App() {
   return (
@@ -18,6 +29,7 @@ export default function App() {
       }}
     >
       <ProveedorEstado>
+        <SubirAlCambiarDeRuta />
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/atencion/:pacienteId" element={<Atencion />} />
