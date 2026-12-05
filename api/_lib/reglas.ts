@@ -11,7 +11,11 @@ export function evaluarReglas(signos: SignosVitales, paciente: Paciente): Alerta
   if ((sis ?? 0) >= 180 || (dia ?? 0) >= 110) {
     regla('Presión muy alta', `${pa} en paciente de ${edad} años`, 'roja')
   } else if ((sis ?? 0) >= 160 || (dia ?? 0) >= 100) {
-    regla('Presión alta', `${pa} en paciente de ${edad} años`, edad > 75 ? 'roja' : 'amarilla')
+    regla(
+      'Presión alta',
+      edad > 75 ? `${pa} en paciente de ${edad} años; sobre 75 años se trata como urgente` : `${pa} en paciente de ${edad} años`,
+      edad > 75 ? 'roja' : 'amarilla',
+    )
   }
 
   if (satO2 !== undefined && satO2 < 92) {
