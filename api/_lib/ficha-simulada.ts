@@ -1,5 +1,6 @@
 import type { Alerta, Ficha, Paciente } from '../../src/types.ts'
 import { generarFicha } from './ficha-local.ts'
+import { combinarAlertas } from './reglas.ts'
 
 // Sin ANTHROPIC_API_KEY la demo igual muestra alertas de ambas fuentes.
 // shortcut: dos patrones fijos en vez de IA; se reemplaza al configurar la key.
@@ -29,6 +30,6 @@ export async function generarFichaSimulada(paciente: Paciente, transcripcion: st
   const ficha = generarFicha(paciente, transcripcion)
   await new Promise((r) => setTimeout(r, 1200))
   const extra = alertaIa(ficha, paciente)
-  if (extra && !ficha.alertas.some((a) => a.senal === extra.senal)) ficha.alertas.push(extra)
+  if (extra) ficha.alertas = combinarAlertas(ficha.alertas, [extra])
   return ficha
 }

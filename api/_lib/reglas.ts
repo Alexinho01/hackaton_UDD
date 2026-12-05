@@ -38,11 +38,9 @@ export function evaluarReglas(signos: SignosVitales, paciente: Paciente): Alerta
   return alertas
 }
 
-const TEMAS = [/presi[oó]n|\bpa\b|hipertens/, /saturaci|sato2|ox[ií]geno/, /pulso|\bfc\b|taquicardia|bradicardia|frecuencia card/, /fiebre|febril|temperatura/, /glicemia|glucosa|az[uú]car/]
-const tema = (a: Alerta) => TEMAS.findIndex((re) => re.test(`${a.senal} ${a.razon}`.toLowerCase()))
-
-// Si la IA y una regla hablan del mismo signo, gana la regla: su umbral es fijo y auditable.
+// La IA tiene prohibido repetir lo que cubren los umbrales (ver prompt en ficha-claude.ts);
+// esto solo descarta el caso en que igual repita una alerta con el mismo nombre.
 export function combinarAlertas(reglas: Alerta[], ia: Alerta[]): Alerta[] {
-  const cubiertos = new Set(reglas.map(tema))
-  return [...reglas, ...ia.filter((a) => tema(a) < 0 || !cubiertos.has(tema(a)))]
+  const nombres = new Set(reglas.map((a) => a.senal.trim().toLowerCase()))
+  return [...reglas, ...ia.filter((a) => !nombres.has(a.senal.trim().toLowerCase()))]
 }
