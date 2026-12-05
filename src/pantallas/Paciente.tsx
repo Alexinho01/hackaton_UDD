@@ -5,8 +5,9 @@ import { theme } from '../theme'
 import type { Paciente as PacienteT } from '../types'
 import pacientes from '../../data/pacientes.json'
 import redSalud from '../../data/red-salud.json'
+import { useEstado } from '../estado/contexto'
 
-// Quitar cuando la derivación real guarde siempre el mensaje aprobado.
+// Respaldo para mostrar la pantalla sola, sin pasar por la derivación.
 const MENSAJE_EJEMPLO: Record<string, string> = {
   'luis-carrasco': [
     'Hola Luis. Por lo que nos contó hoy (mareo desde ayer con presión alta), es importante que lo vea un médico hoy mismo. No es un diagnóstico: lo va a evaluar el equipo del hospital.',
@@ -17,15 +18,7 @@ const MENSAJE_EJEMPLO: Record<string, string> = {
   ].join('\n\n'),
 }
 
-const leerMensaje = (id: string) => {
-  try {
-    const guardado = localStorage.getItem(`mensajePaciente:${id}`)
-    if (guardado?.trim()) return guardado
-  } catch {
-    // Sin almacenamiento (modo privado): se usa el ejemplo si existe.
-  }
-  return MENSAJE_EJEMPLO[id] ?? null
-}
+const leerEjemplo = (id: string) => MENSAJE_EJEMPLO[id] ?? null
 
 const sintesis = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
 
@@ -66,7 +59,10 @@ export default function Paciente() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const paciente = (pacientes as PacienteT[]).find((p) => p.id === id)
-  const mensaje = paciente ? leerMensaje(paciente.id) : null
+  // El mensaje aprobado en Derivación manda; el ejemplo es solo para ver la pantalla suelta.
+  const { obtenerDerivacion } = useEstado()
+  const aprobado = obtenerDerivacion(id)?.mensajePaciente
+  const mensaje = aprobado?.aprobado ? aprobado.texto : paciente ? leerEjemplo(paciente.id) : null
   const voz = useSyncExternalStore(suscribirVoces, vozEspanol, () => null)
   const [hablando, setHablando] = useState(false)
 
