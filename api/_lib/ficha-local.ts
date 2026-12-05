@@ -6,16 +6,33 @@ const num = (t: string, re: RegExp) => {
   return m ? Number(m[1].replace(',', '.')) : undefined
 }
 
+const PALABRAS: Record<string, number> = {}
+const PEQUENOS = 'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve'
+PEQUENOS.split(' ').forEach((w, i) => (PALABRAS[w] = i))
+'treinta cuarenta cincuenta sesenta setenta ochenta noventa'.split(' ').forEach((w, i) => (PALABRAS[w] = (i + 3) * 10))
+PALABRAS.cien = PALABRAS.ciento = 100
+const UNIDAD = Object.keys(PALABRAS).join('|')
+const NUMERO_EN_PALABRAS = new RegExp(`(?<!\\p{L})(?:${UNIDAD})(?:\\s+(?:y\\s+)?(?:${UNIDAD}))*(?!\\p{L})`, 'gu')
+
+// Web Speech en es-CL mezcla dígitos y palabras: unifica a "39.2", "178" y "temperatura 39".
+// shortcut: solo suma palabras hasta 199, sin "doscientos"; basta para signos vitales.
+function normalizar(t: string): string {
+  return t
+    .replace(NUMERO_EN_PALABRAS, (m) => String(m.split(/\s+(?:y\s+)?/).reduce((a, w) => a + PALABRAS[w], 0)))
+    .replace(/(\d) (?:coma|punto) (\d)/g, '$1.$2')
+    .replace(/(\d{2})(?:[ ,.](\d))? (?:grados )?de temperatura/g, (_, e, d) => `temperatura ${e}${d ? '.' + d : ''}`)
+}
+
 function extraerSignos(t: string): SignosVitales {
   const pa = t.match(/(?:presi[oó]n(?: arterial)?|\bpa\b)\D{0,15}?(\d{2,3})\s*(?:con|sobre|y|\/|-)?\s*(\d{2,3})/)
   return {
     paSistolica: pa ? Number(pa[1]) : undefined,
     paDiastolica: pa ? Number(pa[2]) : undefined,
-    satO2: num(t, /(?:saturaci[oó]n|\bsat\b)\D{0,15}?(\d{2,3})/),
+    satO2: num(t, /(?:satur\w*|\bsat\b)\D{0,15}?(\d{2,3})/),
     fc: num(t, /(?:pulso|\bfc\b|frecuencia card[ií]aca)\D{0,15}?(\d{2,3})/),
     fr: num(t, /(?:frecuencia respiratoria|\bfr\b)\D{0,15}?(\d{2})/),
     temperatura: num(t, /(?:temperatura|temp|t°)\D{0,15}?(\d{2}(?:[.,]\d)?)/),
-    glicemia: num(t, /(?:glicemia|glucosa|hemoglucotest|hgt)\D{0,15}?(\d{2,3})/),
+    glicemia: num(t, /(?:glicemia|glucosa|hemogluco\w*|hgt)\D{0,15}?(\d{2,3})/),
   }
 }
 
@@ -42,7 +59,7 @@ const ESPECIALIDAD: [RegExp, (p: Paciente) => string][] = [
 ]
 
 export function generarFicha(paciente: Paciente, transcripcion: string): Ficha {
-  const t = transcripcion.toLowerCase()
+  const t = normalizar(transcripcion.toLowerCase())
   const signos = extraerSignos(t)
   const sintomas = SINTOMAS.filter(([re]) => {
     const m = re.exec(t)

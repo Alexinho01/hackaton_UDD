@@ -63,7 +63,7 @@ Transcripción de la atención:
 ${transcripcion}`,
       },
     ],
-  })
+  }, { timeout: 8000, maxRetries: 0 })
   if (res.stop_reason === 'refusal') throw new Error(`Claude rechazó la solicitud (${res.stop_details?.category ?? 'sin categoría'})`)
   const e = res.parsed_output
   if (!e) throw new Error('Claude no devolvió una ficha válida')
