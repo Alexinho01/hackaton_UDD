@@ -1,0 +1,21 @@
+{
+  "posta": {
+    "id": "posta-las-palmas", "nombre": "Posta Rural Las Palmas",
+    "direccion": "Camino Las Palmas s/n, Las Palmas", "telefono": "+56 32 255 0140",
+    "horario": "Lunes a viernes 08:00 a 17:00; urgencias por SAPU rural hasta las 20:00"
+  },
+  "hospitales": [
+    {
+      "id": "hospital-curacavi", "nombre": "Hospital de Curacaví", "complejidad": "baja",
+      "minutosDesdePosta": 25, "telefono": "+56 2 2812 0300",
+      "direccion": "Av. O'Higgins 1250, Curacaví",
+      "especialidades": ["Medicina general", "Pediatría", "Urgencia 24 h", "Obstetricia"]
+    },
+    {
+      "id": "hospital-san-jose", "nombre": "Hospital Clínico San José del Valle", "complejidad": "alta",
+      "minutosDesdePosta": 70, "telefono": "+56 2 2576 8000",
+      "direccion": "Av. Independencia 1027, Santiago",
+      "especialidades": ["Cardiología", "Medicina interna", "Neurología", "Pediatría", "Broncopulmonar", "Endocrinología", "Urgencia 24 h"]
+    }
+  ]
+}

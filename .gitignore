@@ -10,3 +10,7 @@ android/
 *.log
 .DS_Store
 .claude/settings.local.json
+
+dist
+.vercel
+*.tsbuildinfo
