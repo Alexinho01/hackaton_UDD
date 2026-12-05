@@ -148,14 +148,25 @@ data/
   traslados.json           # D
 docs/ARQUITECTURA.md       # Arquitecto
 ```
-| Persona | Responsable de |
-|---|---|
-| A | Inicio, Atención (dictado y revisión), estado global |
-| B | `/api/ficha`, reglas clínicas, cliente de Claude |
-| C | `/api/derivacion`, herramientas simuladas, pantalla Derivación |
-| D | `theme.ts`, datos demo, vista Paciente, README, pitch y diagrama para jueces |
+| Rol | Persona | Rama | Responsable de |
+|---|---|---|---|
+| A | GodSlayer32 | `godslayer32/<feature>` | Inicio, Atención (dictado y revisión), estado global |
+| B | Clubbeb | `clubbeb/<feature>` | `/api/ficha`, reglas clínicas, cliente de Claude |
+| C | Alexinho01 | `alexinho01/<feature>` | `/api/derivacion`, herramientas simuladas, pantalla Derivación; integración final |
+| D | feeerog | `feeerog/<feature>` | `theme.ts`, datos demo, vista Paciente |
 
-Si el equipo tiene 3 personas, D se reparte entre A (tema y datos) y C (vista Paciente).
+Pitch, README, diagrama para jueces y video: entre todos, después del congelamiento de features.
+
+## 9. Cronograma (entrega: domingo 06-12, 12:00)
+| Hora | Hito |
+|---|---|
+| Sáb 20:00 | Base del proyecto en `main`; cada uno arranca en su rama |
+| Dom 00:00 | Cada pieza funciona sola con datos de ejemplo fijos |
+| **Dom 04:00** | **Demo de punta a punta funcionando**, aunque sea fea |
+| **Dom 07:00** | **Congelar features.** Solo pulir, arreglar y probar |
+| Dom 09:30 | README, pitch, diagrama y video de respaldo listos |
+| Dom 11:00 | Sin cambios. Solo ensayar la demo |
+| Dom 12:00 | Entrega |
 
 ## 7. Datos demo
 - Posta: **Posta Rural Las Palmas** (comuna inventada, realista). Hospitales de la red: uno de baja complejidad a 25 min y uno de mayor complejidad a 1 h 10 min.
