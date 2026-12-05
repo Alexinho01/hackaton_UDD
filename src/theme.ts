@@ -28,5 +28,6 @@ export const theme = {
   radius: { sm: '6px', md: '12px', lg: '20px', pill: '999px' },
   shadow: { card: '0 1px 3px rgba(43, 38, 32, 0.12)' },
   touchMin: '44px',
+  touchGrande: '64px',
   anchoMax: '560px',
 } as const;
