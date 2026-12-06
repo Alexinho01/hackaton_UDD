@@ -77,7 +77,7 @@ Transcripción de la atención:
 ${transcripcion}`,
       },
     ],
-  }, { timeout: 10_000, maxRetries: 0 })
+  }, { timeout: 15_000, maxRetries: 0 })
   const eleccion = res.choices[0]
   if (eleccion?.finish_reason === 'content_filter') throw new Error('La IA rechazó la solicitud')
   return armarFicha(paciente, transcripcion, Extraccion.parse(JSON.parse(eleccion?.message.content ?? '')))
