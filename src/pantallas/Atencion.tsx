@@ -102,6 +102,11 @@ function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorr
   onCorregir: () => void
 }) {
   const { paSistolica: sis, paDiastolica: dia } = signos
+  // Se compara por el nombre del fármaco: la IA puede reescribir la dosis de un remedio que ya estaba en el registro.
+  const farmaco = (m: string) => m.trim().split(/\s+/)[0].normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  const registrados = new Set(paciente.medicamentos.map(farmaco))
+  const deRegistro = medicamentos.filter((m) => registrados.has(farmaco(m)))
+  const deHoy = medicamentos.filter((m) => !registrados.has(farmaco(m)))
   const chips: { nombre: string; valor: string; unidad: string; solo: SignosVitales }[] = [
     ...(sis || dia ? [{ nombre: 'Presión', valor: `${sis ?? '?'}/${dia ?? '?'}`, unidad: 'mmHg', solo: { paSistolica: sis, paDiastolica: dia } }] : []),
     ...(signos.fc ? [{ nombre: 'Pulso', valor: String(signos.fc), unidad: 'lpm', solo: { fc: signos.fc } }] : []),
@@ -162,8 +167,11 @@ function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorr
               })}
             </ul>
           )}
-          {medicamentos.length > 0 && (
-            <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>Toma: {medicamentos.join(' · ')}</p>
+          {deRegistro.length > 0 && (
+            <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>Medicamentos de su registro: {deRegistro.join(' · ')}</p>
+          )}
+          {deHoy.length > 0 && (
+            <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>Mencionado hoy: {deHoy.join(' · ')}</p>
           )}
         </div>
       </Tarjeta>
