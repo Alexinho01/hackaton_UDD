@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Ambulance, CalendarCheck, Check, FileText, LoaderCircle, MessageCircle, Phone, RotateCcw, X, type LucideIcon } from 'lucide-react'
 import { theme } from '../theme'
@@ -23,6 +23,16 @@ const hora = (iso: string) =>
   new Date(iso).toLocaleString('es-CL', { weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' })
 const horaCorta = (iso: string) =>
   new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' })
+
+const resumenPlegable: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  minHeight: theme.touchMin,
+  color: theme.colors.primario,
+  fontSize: theme.font.size.callout,
+  fontWeight: theme.font.weight.medium,
+  cursor: 'pointer',
+}
 
 export default function Derivacion() {
   const navigate = useNavigate()
@@ -148,6 +158,48 @@ export default function Derivacion() {
   const columna = { display: 'flex', flexDirection: 'column', gap: theme.space.lg } as const
   const subhead = { fontSize: theme.font.size.subhead, color: theme.colors.textoSuave } as const
 
+  // Al terminar, el resumen de arriba ya cuenta lo mismo: la lista completa queda plegada para quien la quiera revisar.
+  const plegado = !!fin && !error
+  const tarjetaPasos = (
+    <Tarjeta>
+      <Filas como="ol" aria-live="polite">
+        {pasos.map((p) => {
+          const interrumpido = !!error && p.estado === 'en_curso'
+          const e = interrumpido ? { ...ESTADOS.error, etiqueta: 'No se pudo completar' } : ESTADOS[p.estado]
+          const t = theme.tonos[e.tono]
+          return (
+            <div key={p.id} style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md }}>
+              <span
+                style={{
+                  width: theme.circulo,
+                  height: theme.circulo,
+                  borderRadius: theme.radius.pill,
+                  border: `${theme.hairline} solid ${t.texto}`,
+                  color: t.texto,
+                  display: 'grid',
+                  placeItems: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <e.Icono size={theme.icono.md} aria-hidden="true" className={p.estado === 'en_curso' && !interrumpido ? 'girando' : undefined} />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <span style={{ color: t.texto, ...theme.font.etiqueta, fontWeight: theme.font.weight.medium }}>{e.etiqueta}</span>
+                <p style={{ margin: 0, fontWeight: theme.font.weight.medium }}>{p.titulo}</p>
+                {p.detalle && <p style={{ margin: 0, ...subhead }}>{p.detalle}</p>}
+                {p.estado === 'reintento' && (
+                  <p style={{ margin: `${theme.space.xs} 0 0`, color: t.texto, fontSize: theme.font.size.subhead }}>
+                    El sistema no se detiene: busca otra opción por su cuenta.
+                  </p>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </Filas>
+    </Tarjeta>
+  )
+
   return (
     <Pantalla
       rol="Vista del profesional"
@@ -204,51 +256,20 @@ export default function Derivacion() {
           </section>
         )}
 
-        <section aria-labelledby="titulo-pasos">
-          <EncabezadoSeccion id="titulo-pasos">{fin ? 'Paso a paso' : 'Coordinando la derivación'}</EncabezadoSeccion>
+        <section aria-labelledby={plegado ? undefined : 'titulo-pasos'} aria-label={plegado ? 'Paso a paso' : undefined}>
+          {!plegado && <EncabezadoSeccion id="titulo-pasos">Coordinando la derivación</EncabezadoSeccion>}
           {cargando && (
             <PanelEstado role="status" aria-busy="true" style={{ minHeight: theme.alto.esqueletoLista }}>
               Preparando la derivación…
             </PanelEstado>
           )}
           {pasos.length > 0 && (
-            <Tarjeta>
-              <Filas como="ol" aria-live="polite">
-                {pasos.map((p) => {
-                  const interrumpido = !!error && p.estado === 'en_curso'
-                  const e = interrumpido ? { ...ESTADOS.error, etiqueta: 'No se pudo completar' } : ESTADOS[p.estado]
-                  const t = theme.tonos[e.tono]
-                  return (
-                    <div key={p.id} style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md }}>
-                      <span
-                        style={{
-                          width: theme.circulo,
-                          height: theme.circulo,
-                          borderRadius: theme.radius.pill,
-                          border: `${theme.hairline} solid ${t.texto}`,
-                          color: t.texto,
-                          display: 'grid',
-                          placeItems: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <e.Icono size={theme.icono.md} aria-hidden="true" className={p.estado === 'en_curso' && !interrumpido ? 'girando' : undefined} />
-                      </span>
-                      <div style={{ minWidth: 0 }}>
-                        <span style={{ color: t.texto, ...theme.font.etiqueta, fontWeight: theme.font.weight.medium }}>{e.etiqueta}</span>
-                        <p style={{ margin: 0, fontWeight: theme.font.weight.medium }}>{p.titulo}</p>
-                        {p.detalle && <p style={{ margin: 0, ...subhead }}>{p.detalle}</p>}
-                        {p.estado === 'reintento' && (
-                          <p style={{ margin: `${theme.space.xs} 0 0`, color: t.texto, fontSize: theme.font.size.subhead }}>
-                            El sistema no se detiene: busca otra opción por su cuenta.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
-              </Filas>
-            </Tarjeta>
+            plegado ? (
+              <details>
+                <summary className="pulsable" style={resumenPlegable}>Ver el paso a paso ({pasos.length})</summary>
+                {tarjetaPasos}
+              </details>
+            ) : tarjetaPasos
           )}
         </section>
 
