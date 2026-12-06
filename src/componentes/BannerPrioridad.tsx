@@ -18,15 +18,11 @@ export default function BannerPrioridad({ prioridad, children }: { prioridad: Pr
           alignItems: 'center',
           gap: theme.space.sm,
           padding: `${theme.space.xs} ${theme.space.fila}`,
-          border: `${theme.sello} solid ${t.texto}`,
           borderRadius: theme.radius.sm,
-          color: t.texto,
-          fontFamily: theme.font.mono,
+          background: t.texto,
+          color: theme.colors.primarioTexto,
           fontSize: theme.font.size.callout,
           fontWeight: theme.font.weight.semibold,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
-          transform: 'rotate(-1.5deg)',
         }}
       >
         <Icono size={theme.icono.md} aria-hidden="true" style={{ flexShrink: 0 }} />

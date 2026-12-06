@@ -174,7 +174,6 @@ export default function Paciente() {
                       marginTop: theme.space.xs,
                       color: theme.tonos.gris.texto,
                       fontSize: theme.font.size.caption,
-                      fontFamily: theme.font.mono,
                     }}
                   >
                     {horaActual}

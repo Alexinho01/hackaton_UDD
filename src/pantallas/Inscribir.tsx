@@ -172,7 +172,7 @@ export default function Inscribir() {
           <>
             <Tarjeta>
               <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.fila, padding: theme.space.md }}>
-                <h2 style={{ margin: 0, fontSize: theme.font.size.footnote, fontWeight: theme.font.weight.normal, textTransform: 'uppercase', color: theme.colors.textoSuave }}>Qué decir</h2>
+                <h2 style={{ margin: 0, fontSize: theme.font.size.footnote, fontWeight: theme.font.weight.medium, color: theme.colors.textoSuave }}>Qué decir</h2>
                 <ul style={{ display: 'flex', flexDirection: 'column', gap: theme.space.fila, margin: 0, padding: 0, listStyle: 'none' }}>
                   {GUIA.map(({ texto: punto, ejemplo, re }) => {
                     const listo = re.test(escuchado)
@@ -206,7 +206,7 @@ export default function Inscribir() {
               <p aria-live="polite" style={{ margin: 0, fontSize: theme.font.size.title3, fontStyle: 'italic' }}>{dictado.parcial}</p>
             )}
             {dictado.error && <Aviso tono="rojo" role="alert">{dictado.error}</Aviso>}
-            <label style={{ ...etiqueta, fontSize: theme.font.size.footnote, textTransform: 'uppercase' }}>
+            <label style={{ ...etiqueta, fontSize: theme.font.size.footnote, fontWeight: theme.font.weight.medium }}>
               Lo que se escuchó (puedes corregirlo o escribir)
               <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={5} style={{ ...campo, resize: 'vertical' }} />
             </label>

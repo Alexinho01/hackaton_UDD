@@ -19,20 +19,13 @@ interface Props {
   children: ReactNode
 }
 
-// dd·mm·aa en zona de Chile.
-const FECHA = () => new Date().toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'America/Santiago' }).replaceAll('-', '·').replaceAll('/', '·')
-
 const barra: CSSProperties = { background: theme.colors.barra }
 
 export default function Pantalla({ titulo, subtitulo, atras, rol, pie, children }: Props) {
   return (
     <main style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ position: 'sticky', top: 0, zIndex: 1, paddingTop: 'env(safe-area-inset-top)', borderBottom: `${theme.hairline} solid ${theme.colors.reglaFuerte}`, ...barra }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: theme.space.sm, padding: `${theme.space.sm} ${theme.space.md} 0` }}>
-          <span style={{ ...theme.font.etiqueta, fontWeight: theme.font.weight.medium, color: theme.colors.textoSuave, whiteSpace: 'nowrap' }}>DOCFLOW · {FECHA()}</span>
-          {rol && <span style={{ marginLeft: 'auto' }}><Insignia tono="gris">{rol}</Insignia></span>}
-        </div>
-        <div style={{ minHeight: atras ? theme.touchMin : theme.space.sm, display: 'flex', alignItems: 'center', padding: `0 ${theme.space.md}` }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 1, paddingTop: 'env(safe-area-inset-top)', borderBottom: `${theme.hairline} solid ${theme.colors.separador}`, ...barra }}>
+        <div style={{ minHeight: atras || rol ? theme.touchMin : theme.space.sm, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: theme.space.sm, padding: `0 ${theme.space.md}` }}>
           {atras && (
             <button
               type="button"
@@ -59,6 +52,7 @@ export default function Pantalla({ titulo, subtitulo, atras, rol, pie, children 
               {atras.texto}
             </button>
           )}
+          {rol && <span style={{ marginLeft: 'auto' }}><Insignia>{rol}</Insignia></span>}
         </div>
       </div>
 
