@@ -1,4 +1,4 @@
-/* Sin border-box, un botón al 100% más su padding se sale de los 390 px. */
+/* Sin border-box, un botón al 100% más su padding se sale de la pantalla. */
 *,
 *::before,
 *::after {
@@ -7,12 +7,13 @@
 
 html {
   overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  /* Igual que theme.colors.fondo: el rebote del scroll no deja una franja blanca. */
-  background: #f7f3ec;
+  /* Igual que theme.colors.fondo: el rebote del scroll no deja una franja de otro color. */
+  background: #f2f2f7;
 }
 
 input,
@@ -22,12 +23,39 @@ select {
   min-width: 0;
 }
 
-/* El anillo usa el marco oscuro: sobre el crema se ve, y queda fuera del botón verde. */
+/* Igual que theme.colors.primario. */
 :focus-visible {
-  outline: 3px solid #1f1b16;
+  outline: 2px solid #0969da;
   outline-offset: 2px;
 }
 
-button:active:not(:disabled) {
-  opacity: 0.92;
+.pulsable {
+  transition: opacity 150ms ease-out;
+}
+
+.pulsable:active:not(:disabled) {
+  opacity: 0.6;
+}
+
+.giro {
+  transition: transform 200ms ease-out;
+}
+
+.girando {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

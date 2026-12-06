@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCheck, MessageCircleOff, Square, Stethoscope, Volume2 } from 'lucide-react'
+import { CheckCheck, MessageCircleOff, Square, Stethoscope, Volume2 } from 'lucide-react'
 import { theme } from '../theme'
+import Aviso from '../componentes/Aviso'
+import Boton from '../componentes/Boton'
+import { Tarjeta } from '../componentes/Grupo'
+import Pantalla from '../componentes/Pantalla'
 import type { Paciente as PacienteT } from '../types'
 import pacientes from '../../data/pacientes.json'
 import redSalud from '../../data/red-salud.json'
@@ -22,30 +26,6 @@ const MENSAJE_EJEMPLO: Record<string, string> = {
 const leerEjemplo = (id: string) => MENSAJE_EJEMPLO[id] ?? null
 
 const horaActual = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' })
-
-const boton: CSSProperties = {
-  boxSizing: 'border-box',
-  maxWidth: '100%',
-  minHeight: theme.touchMin,
-  minWidth: theme.touchMin,
-  padding: `${theme.space.sm} ${theme.space.md}`,
-  borderRadius: theme.radius.md,
-  border: `1px solid ${theme.colors.primario}`,
-  background: theme.colors.superficie,
-  color: theme.colors.primario,
-  fontFamily: 'inherit',
-  fontSize: theme.font.size.md,
-  fontWeight: theme.font.weight.bold,
-  lineHeight: theme.font.lineHeight,
-  textAlign: 'center',
-  whiteSpace: 'normal',
-  cursor: 'pointer',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: theme.space.sm,
-}
-const botonPrimario: CSSProperties = { ...boton, background: theme.colors.primario, color: theme.colors.primarioTexto }
 
 export default function Paciente() {
   const { id = '' } = useParams()
@@ -84,87 +64,95 @@ export default function Paciente() {
 
   if (!paciente) {
     return (
-      <main style={{ maxWidth: '480px', margin: '0 auto' }}>
-        <div role="alert" style={{ background: theme.colors.alertaRojaFondo, border: `1px solid ${theme.colors.alertaRoja}`, borderRadius: theme.radius.md, padding: theme.space.md }}>
-          <p style={{ margin: `0 0 ${theme.space.md}`, color: theme.colors.alertaRoja, fontWeight: theme.font.weight.bold }}>
-            No encontramos a este paciente
-          </p>
-          <button type="button" style={{ ...botonPrimario, width: '100%' }} onClick={() => navigate('/')}>
-            Volver a la lista
-          </button>
-        </div>
-      </main>
+      <Pantalla pie={<Boton variante="primario" ancho="completo" onClick={() => navigate('/')}>Volver a la lista</Boton>}>
+        <Aviso tono="rojo" role="alert" style={{ fontWeight: theme.font.weight.semibold }}>No encontramos a este paciente</Aviso>
+      </Pantalla>
     )
   }
 
   const nombre = paciente.nombre.split(' ')[0]
 
   return (
-    <main style={{ maxWidth: '480px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: theme.space.sm }}>
-        <button type="button" style={{ ...boton, padding: 0, width: theme.touchMin, flexShrink: 0 }} onClick={() => navigate('/')} aria-label="Volver a la lista de pacientes">
-          <ArrowLeft size={22} aria-hidden="true" />
-        </button>
-        <p style={{ margin: 0, minWidth: 0, flex: 1, color: theme.colors.textoSuave, fontSize: theme.font.size.md }}>
-          Así le llega el mensaje a {nombre} en su celular ({paciente.telefono})
-        </p>
-      </div>
-
-      <section
-        aria-label={`Chat de ${redSalud.posta.nombre} con ${nombre}`}
-        style={{
-          border: `10px solid ${theme.colors.marcoCelular}`,
-          borderRadius: theme.radius.lg,
-          overflow: 'hidden',
-          background: theme.colors.whatsappFondo,
-          display: 'flex',
-          flexDirection: 'column',
-          minHeight: '640px',
-        }}
-      >
-        <header
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: theme.space.sm,
-            padding: `${theme.space.sm} ${theme.space.md}`,
-            background: theme.colors.whatsappEncabezado,
-            color: theme.colors.whatsappEncabezadoTexto,
-          }}
-        >
-          <span
+    <Pantalla
+      atras={{ onClick: () => navigate('/'), etiqueta: 'Volver a la lista de pacientes' }}
+      pie={
+        mensaje && (
+          <button
+            type="button"
+            className="pulsable"
+            onClick={escuchar}
+            aria-pressed={hablando}
             style={{
-              width: theme.touchMin,
-              height: theme.touchMin,
-              borderRadius: theme.radius.pill,
-              background: theme.colors.primarioSuave,
-              color: theme.colors.primario,
-              display: 'grid',
-              placeItems: 'center',
-              flexShrink: 0,
+              width: '100%',
+              minHeight: theme.touchGrande,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: theme.space.sm,
+              padding: `${theme.space.sm} ${theme.space.md}`,
+              border: 0,
+              borderRadius: theme.radius.md,
+              background: theme.colors.primario,
+              color: theme.colors.primarioTexto,
+              fontFamily: 'inherit',
+              fontSize: theme.font.size.title3,
+              fontWeight: theme.font.weight.semibold,
+              cursor: 'pointer',
             }}
           >
-            <Stethoscope size={24} aria-hidden="true" />
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: theme.font.size.md }}>{redSalud.posta.nombre}</h1>
-            <p style={{ margin: 0, fontSize: theme.font.size.sm }}>{redSalud.posta.telefono}</p>
-          </div>
-        </header>
+            {hablando ? <Square size={theme.icono.lg} aria-hidden="true" /> : <Volume2 size={theme.icono.xl} aria-hidden="true" />}
+            <span aria-live="polite">{cargandoVoz ? 'Cargando voz…' : hablando ? 'Detener' : 'Escuchar'}</span>
+          </button>
+        )
+      }
+    >
+      <p style={{ margin: `0 0 ${theme.space.md}`, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
+        Así le llega el mensaje a {nombre} en su celular ({paciente.telefono})
+      </p>
 
-        {mensaje ? (
-          <>
-            <ol style={{ listStyle: 'none', margin: 0, padding: theme.space.md, display: 'flex', flexDirection: 'column', gap: theme.space.sm, flex: 1 }}>
+      <section aria-label={`Chat de ${redSalud.posta.nombre} con ${nombre}`}>
+        <Tarjeta>
+          <header
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: theme.space.fila,
+              padding: theme.space.md,
+              borderBottom: `${theme.hairline} solid ${theme.colors.separador}`,
+            }}
+          >
+            <span
+              style={{
+                width: theme.touchMin,
+                height: theme.touchMin,
+                borderRadius: theme.radius.pill,
+                background: theme.tonos.azul.fondo,
+                color: theme.tonos.azul.texto,
+                display: 'grid',
+                placeItems: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Stethoscope size={theme.icono.lg} aria-hidden="true" />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <h1 style={{ margin: 0, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold, lineHeight: theme.font.lineHeightTitulo }}>
+                {redSalud.posta.nombre}
+              </h1>
+              <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>{redSalud.posta.telefono}</p>
+            </div>
+          </header>
+
+          {mensaje ? (
+            <ol style={{ listStyle: 'none', margin: 0, padding: theme.space.md, display: 'flex', flexDirection: 'column', gap: theme.space.sm }}>
               {mensaje.split(/\n\s*\n/).map((parrafo, i) => (
                 <li
                   key={i}
                   style={{
                     alignSelf: 'flex-start',
-                    maxWidth: '88%',
-                    background: theme.colors.superficie,
-                    borderRadius: theme.radius.md,
-                    borderTopLeftRadius: i === 0 ? theme.radius.sm : theme.radius.md,
-                    boxShadow: theme.shadow.card,
+                    maxWidth: theme.anchoBurbuja,
+                    background: theme.colors.burbuja,
+                    borderRadius: theme.radius.burbuja,
                     padding: `${theme.space.sm} ${theme.space.md}`,
                     lineHeight: theme.font.lineHeight,
                     whiteSpace: 'pre-wrap',
@@ -178,44 +166,33 @@ export default function Paciente() {
                       alignItems: 'center',
                       gap: theme.space.xs,
                       marginTop: theme.space.xs,
-                      color: theme.colors.textoSuave,
-                      fontSize: theme.font.size.sm,
+                      color: theme.tonos.gris.texto,
+                      fontSize: theme.font.size.caption,
                     }}
                   >
                     {horaActual}
-                    <CheckCheck size={16} aria-label="Leído" />
+                    <CheckCheck size={theme.icono.sm} aria-label="Leído" />
                   </span>
                 </li>
               ))}
             </ol>
-            <div style={{ padding: theme.space.md, background: theme.colors.superficieSuave }}>
-              <button
-                type="button"
-                onClick={escuchar}
-                aria-pressed={hablando}
-                style={{ ...botonPrimario, width: '100%', minHeight: theme.touchGrande, fontSize: theme.font.size.lg }}
-              >
-                {hablando ? <Square size={24} aria-hidden="true" /> : <Volume2 size={28} aria-hidden="true" />}
-                <span aria-live="polite">{cargandoVoz ? 'Cargando voz…' : hablando ? 'Detener' : 'Escuchar'}</span>
-              </button>
+          ) : (
+            <div
+              role="status"
+              aria-busy={cargando}
+              style={{ display: 'grid', placeItems: 'center', gap: theme.space.sm, padding: theme.space.lg, textAlign: 'center' }}
+            >
+              {!cargando && <MessageCircleOff size={theme.icono.xl} aria-hidden="true" color={theme.colors.textoSuave} />}
+              <p style={{ margin: 0, fontWeight: theme.font.weight.semibold }}>
+                {cargando ? `Cargando el mensaje de ${nombre}…` : `Todavía no hay mensaje para ${nombre}`}
+              </p>
+              {!cargando && (
+                <p style={{ margin: 0, color: theme.colors.textoSuave, fontSize: theme.font.size.subhead }}>Aparece acá cuando el profesional envíe las indicaciones o apruebe la derivación.</p>
+              )}
             </div>
-          </>
-        ) : (
-          <div
-            role="status"
-            aria-busy={cargando}
-            style={{ flex: 1, display: 'grid', placeItems: 'center', alignContent: 'center', gap: theme.space.sm, padding: theme.space.lg, textAlign: 'center' }}
-          >
-            {!cargando && <MessageCircleOff size={40} aria-hidden="true" color={theme.colors.textoSuave} />}
-            <p style={{ margin: 0, fontWeight: theme.font.weight.bold, fontSize: theme.font.size.md }}>
-              {cargando ? `Cargando el mensaje de ${nombre}…` : `Todavía no hay mensaje para ${nombre}`}
-            </p>
-            {!cargando && (
-              <p style={{ margin: 0, color: theme.colors.textoSuave, fontSize: theme.font.size.md }}>Aparece acá cuando el profesional envíe las indicaciones o apruebe la derivación.</p>
-            )}
-          </div>
-        )}
+          )}
+        </Tarjeta>
       </section>
-    </main>
+    </Pantalla>
   )
 }
