@@ -21,11 +21,12 @@ const remedio = (m: string) => m.split(' ')[0].toLowerCase()
 // Plantilla sin IA. No receta ni diagnostica: solo repite lo que el paciente ya toma.
 export function indicacionesPaciente(ficha: Ficha, paciente: Paciente): string {
   const menor = paciente.edad < 15
+  const lo = paciente.sexo === 'F' ? 'la' : 'lo'
   const nombre = primerNombre(paciente.nombre)
   const saludo = `Hola ${primerNombre(menor ? paciente.contactoFamiliar.nombre : paciente.nombre)}`
   const contacto = `Cualquier duda, llame a ${centro} al ${telefono}.`
   if (ficha.sugerencia.derivar) {
-    return `${saludo}. ${menor ? `A ${nombre} lo` : 'Lo'} derivamos para que lo vea un médico. Por este mismo chat le enviamos la hora y el lugar. ${contacto}`
+    return `${saludo}. ${menor ? `A ${nombre} ${lo}` : lo === 'la' ? 'La' : 'Lo'} derivamos para que ${lo} vea un médico. Por este mismo chat le enviamos la hora y el lugar. ${contacto}`
   }
   const contexto = `${ficha.motivoConsulta} ${ficha.sintomas.join(' ')} ${paciente.antecedentes.join(' ')}`.toLowerCase()
   const [, adulto, responsable] = SENALES.find(([re]) => re.test(contexto)) ?? ['', ...GENERICA]

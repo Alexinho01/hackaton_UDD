@@ -111,7 +111,9 @@ export default function Paciente() {
     >
       {mensaje && <PasosFlujo paso={derivacion ? 4 : 3} conDerivacion={!!derivacion} />}
       <p style={{ margin: `0 0 ${theme.space.md}`, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
-        Así le llega el mensaje a {nombre} en su celular ({paciente.telefono})
+        {paciente.edad < 15
+          ? `Así le llega el mensaje a ${paciente.contactoFamiliar.nombre.split(' ')[0]}, ${paciente.contactoFamiliar.relacion.toLowerCase()} de ${nombre}, en su celular (${paciente.contactoFamiliar.telefono})`
+          : `Así le llega el mensaje a ${nombre} en su celular (${paciente.telefono})`}
       </p>
 
       <section aria-label={`Chat de ${redSalud.posta.nombre} con ${nombre}`}>

@@ -177,21 +177,22 @@ export function crearHerramientas() {
       const urgente = ficha.sugerencia.prioridad === 'alta'
       const lugar = `${hospital.nombre}, ${hospital.direccion}, el ${formatoDia(hora)} a las ${formatoHora(hora)}`
       const llegada = `${traslado.tipo.toLowerCase()}, que sale de ${posta.nombre} a las ${formatoHora(traslado.salida)}`
-      const aviso = 'No es un diagnóstico: lo va a evaluar el equipo del hospital.'
+      const aviso = 'No es un diagnóstico: la evaluación la hace el equipo del hospital.'
+      const lo = paciente.sexo === 'F' ? 'la' : 'lo'
       // A un menor se le escribe a su familiar de contacto, y de él se habla en tercera persona.
       if (paciente.edad < 15) {
         const familiar = paciente.contactoFamiliar.nombre.split(' ')[0]
         return [
           `Hola ${familiar}. Por lo que vimos hoy en ${nombre} (${motivo}), es importante que un médico vea a ${nombre} ${urgente ? 'hoy mismo' : 'con más calma'}. ${aviso}`,
-          `A ${nombre} lo esperan en ${lugar}.`,
+          `A ${nombre} ${lo} esperan en ${lugar}.`,
           `${nombre} va a llegar en ${llegada}.`,
           `Que siga con sus medicamentos de siempre${meds}, salvo que el médico indique otra cosa. Lleven esos remedios y su carnet.`,
           `Cualquier duda, llamen a ${posta.nombre} al ${posta.telefono}.`,
         ].join('\n\n')
       }
       return [
-        `Hola ${nombre}. Por lo que nos contó hoy (${motivo}), ${urgente ? 'es importante que lo vea un médico hoy mismo' : 'queremos que lo vea un médico con más calma'}. ${aviso}`,
-        `Lo esperan en el ${lugar}.`,
+        `Hola ${nombre}. Por lo que nos contó hoy (${motivo}), ${urgente ? `es importante que ${lo} vea un médico hoy mismo` : `queremos que ${lo} vea un médico con más calma`}. ${aviso}`,
+        `${lo === 'la' ? 'La' : 'Lo'} esperan en el ${lugar}.`,
         `Va a llegar en ${llegada}. Avisamos a ${paciente.contactoFamiliar.nombre} (${paciente.contactoFamiliar.relacion.toLowerCase()}).`,
         `Siga tomando sus medicamentos de siempre${meds}, salvo que el médico le diga otra cosa. Lleve esos remedios y su carnet.`,
         `Cualquier duda, llame a ${posta.nombre} al ${posta.telefono}.`,

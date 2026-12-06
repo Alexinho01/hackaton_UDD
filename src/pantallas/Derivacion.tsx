@@ -232,16 +232,19 @@ export default function Derivacion() {
                   <dd style={{ margin: 0, minWidth: 0 }}>
                     {fin.traslado.tipo}, sale a las {horaCorta(fin.traslado.salida)}
                   </dd>
-                  <dt style={subhead}>Familia</dt>
+                  <dt style={subhead}>Avisamos a</dt>
                   <dd style={{ margin: 0, minWidth: 0 }}>
-                    {paciente.contactoFamiliar.nombre} ({paciente.contactoFamiliar.relacion.toLowerCase()}) avisada
+                    {paciente.contactoFamiliar.nombre} ({paciente.contactoFamiliar.relacion.toLowerCase()})
                   </dd>
                 </dl>
               </Tarjeta>
             </section>
 
             <section aria-labelledby="titulo-mensaje" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.sm }}>
-              <EncabezadoSeccion id="titulo-mensaje">Mensaje para {paciente.nombre.split(' ')[0]}</EncabezadoSeccion>
+              <EncabezadoSeccion id="titulo-mensaje">Mensaje para {paciente.edad < 15
+                  ? `${paciente.contactoFamiliar.nombre.split(' ')[0]} (${paciente.contactoFamiliar.relacion.toLowerCase()} de ${paciente.nombre.split(' ')[0]})`
+                  : paciente.nombre.split(' ')[0]}
+              </EncabezadoSeccion>
               {editando ? (
                 <textarea
                   aria-label="Texto del mensaje al paciente"
