@@ -158,7 +158,7 @@ function FilaDerivacion({ d }: { d: Derivacion }) {
           )}
           {d.pasos?.some((p) => p.id === 'decision') ? (
             <Seccion titulo="Derivación decidida por el profesional">
-              <p style={texto}>El asistente no sugería derivar; el equipo de salud de la posta lo decidió.</p>
+              <p style={texto}>El asistente no sugería derivar; el equipo de salud del centro lo decidió.</p>
             </Seccion>
           ) : (
             // La justificación repite las señales de arriba; al médico le basta la especialidad.

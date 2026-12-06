@@ -2,7 +2,7 @@ import { ClipboardList, Mic, UserCheck, type LucideIcon } from 'lucide-react'
 import Boton from '../componentes/Boton'
 import { Filas, Tarjeta } from '../componentes/Grupo'
 import Pantalla from '../componentes/Pantalla'
-import redSalud from '../../data/red-salud.json'
+import { useVolver } from '../estado/useVolver'
 import { theme } from '../theme'
 
 const PASOS: { Icono: LucideIcon; texto: string }[] = [
@@ -11,29 +11,21 @@ const PASOS: { Icono: LucideIcon; texto: string }[] = [
   { Icono: UserCheck, texto: 'Tú decides y el sistema coordina la derivación' },
 ]
 
-interface Props {
-  onEmpezar: () => void
-  onVerHospital: () => void
-}
-
-export default function Entrada({ onEmpezar, onVerHospital }: Props) {
+export default function Ayuda() {
+  const volver = useVolver('/')
   return (
     <Pantalla
-      titulo={redSalud.posta.nombre}
-      pie={
-        <>
-          <Boton variante="primario" ancho="completo" onClick={onEmpezar}>Empezar la atención</Boton>
-          <Boton variante="secundario" ancho="completo" onClick={onVerHospital}>Ver la vista del hospital</Boton>
-        </>
-      }
+      titulo="¿Cómo funciona?"
+      atras={{ onClick: volver, texto: 'Inicio' }}
+      pie={<Boton variante="primario" ancho="completo" onClick={volver}>Entendido</Boton>}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.lg }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
           <p style={{ margin: 0, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold, lineHeight: theme.font.lineHeightTitulo }}>
-            No hay médico permanente. El médico llega de ronda cada una a cuatro semanas.
+            En las zonas rurales hay centros de salud sin médico permanente. El médico llega de ronda y el técnico resuelve solo el resto del tiempo.
           </p>
           <p style={{ margin: 0, fontSize: theme.font.size.callout, color: theme.colors.textoSuave }}>
-            913 de las 1.106 postas rurales de Chile no tienen equipo profesional permanente (Minsal/OPS, 2024).
+            En Chile, 913 de las 1.106 postas rurales no tienen equipo profesional permanente (Minsal/OPS, 2024).
           </p>
         </div>
 
