@@ -58,3 +58,28 @@ Rama: `feeerog/paciente`
 5. **App instalable en el celular:** `public/manifest.webmanifest` (nombre, colores de `theme.ts`, `display: "standalone"`), íconos de 192 y 512 px, `<link rel="manifest">`, `theme-color` y `apple-touch-icon` en `index.html`, y viewport con `viewport-fit=cover`. Sin service worker (no hace falta para la demo).
 
 Listo cuando: la vista se ve como un celular, el audio se escucha, respeta `theme.ts` y la app se puede agregar a la pantalla de inicio del celular y abre en pantalla completa.
+
+---
+
+# Ronda 2 (después del deploy)
+
+La app ya está en https://hackaton-udd.vercel.app. Cada uno: `git pull && npm install`, rama nueva `usuario/feature`, y al terminar `checker` en OK → PR a `main`.
+
+## Clubbeb: dolor de pecho en las reglas
+Rama: `clubbeb/dolor-pecho`
+- En `api/_lib/reglas.ts` (o donde se evalúan síntomas), si la transcripción menciona dolor de pecho o dolor torácico (sin negación, ya existe la lógica de negación en `ficha-local.ts`) y el paciente tiene más de 40 años: alerta roja con `fuente: 'regla'`, razón breve ("Dolor de pecho en mayor de 40 años: descartar evento cardíaco"), y prioridad final alta con `derivar: true`, aunque la IA diga otra cosa.
+- Caso de prueba nuevo en `casos-prueba.ts`: Héctor Vargas, 67 años, dolor de pecho desde hace una hora.
+Listo cuando: Héctor sale con alerta roja y prioridad alta, con y sin IA.
+
+## GodSlayer32: textos para cualquier centro de salud
+Rama: `godslayer32/textos-centro`
+- En las pantallas, cambiar textos fijos que dicen solo "posta" o "TENS" por términos que sirvan a cualquier centro: "centro de salud", "profesional", "equipo de salud". El nombre del centro sale de `data/red-salud.json` (la demo sigue siendo Posta Rural Las Palmas).
+- No cambiar lógica ni tipos. Revisar con la skill `antislop-copywriting`.
+Listo cuando: ningún texto de la interfaz asume que el usuario es un TENS de posta rural, salvo el nombre del centro demo.
+
+## feeerog: revisión de UX y accesibilidad en el celular
+Rama: `feeerog/revision-ux`
+- Abrir https://hackaton-udd.vercel.app en el celular y recorrer el flujo completo: Inicio → Atención → Derivación → Paciente, y la Bandeja.
+- Con la skill `ui-ux-pro-max` (metodología WCAG), corregir en cada pantalla: contraste, tamaños táctiles de 44 px, foco visible, textos que se cortan a 390 px, estados de carga, vacío y error que se vean bien.
+- Solo estilos y textos; si algo requiere cambiar lógica, avisar.
+Listo cuando: las 5 pantallas pasan la revisión y no hay nada cortado a 390 px.
