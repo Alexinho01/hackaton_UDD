@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react'
 import type { Atencion, Derivacion, Ficha, Paciente } from '../types'
 
+export const CLAVE_CACHE = 'posta-rural/v2'
+
 export interface EstadoApp {
   pacientes: Paciente[]
   fichas: Record<string, Ficha>

@@ -17,6 +17,8 @@ interface Medio {
   telefono: string
   disponibleParaUrgencia: boolean
   horarios: string
+  salidas?: string[]
+  dias?: number[]
 }
 
 const hospitales: Hospital[] = [...redSalud.hospitales].sort((a, b) => a.minutosDesdePosta - b.minutosDesdePosta)
@@ -29,6 +31,37 @@ const MIN = 60_000
 const horaSantiago = (t: number) =>
   Number(new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', hour: 'numeric', hourCycle: 'h23' }).format(t))
 
+// Instante UTC de una hora de pared en Santiago (dos pasadas por el cambio de horario).
+function santiagoAUtc(y: number, mes: number, d: number, hh: number, mm: number) {
+  const pared = Date.UTC(y, mes, d, hh, mm)
+  let t = pared
+  for (let i = 0; i < 2; i++) {
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', { timeZone: REGION, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+        .formatToParts(t)
+        .map((x) => [x.type, Number(x.value)]),
+    )
+    t = pared - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t)
+  }
+  return t
+}
+const diaSemanaSantiago = (t: number) =>
+  ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone: REGION, weekday: 'short' }).format(t))
+
+// Salidas del medio dentro de las próximas 24 h, en orden.
+function salidasProximas24h(medio: Medio, ahora: number): number[] {
+  const hoy = new Date(ahora - 4 * 3600_000)
+  const res: number[] = []
+  for (let d = 0; d <= 2; d++) {
+    for (const s of medio.salidas ?? []) {
+      const [hh, mm] = s.split(':').map(Number)
+      const t = santiagoAUtc(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate() + d, hh, mm)
+      if (t > ahora && t <= ahora + 24 * 60 * MIN && (medio.dias ?? []).includes(diaSemanaSantiago(t))) res.push(t)
+    }
+  }
+  return res.sort((a, b) => a - b)
+}
+
 export const formatoHora = (iso: string) =>
   new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: REGION })
 const formatoDia = (iso: string) =>
@@ -40,6 +73,8 @@ export interface Traslado {
   salida: string
   telefono: string
   detalle: string
+  // Hora de atención ajustada si la salida del furgón obligó a moverla.
+  hora: string
 }
 
 // El estado de "ya dije que no hay cupo" vive en la closure: una derivación nueva parte de cero.
@@ -82,9 +117,32 @@ export function crearHerramientas() {
 
     async coordinarTraslado(hospital: Hospital, hora: string, prioridad: Prioridad): Promise<Traslado> {
       await demora()
-      const medio = medios.find((m) => m.disponibleParaUrgencia === (prioridad === 'alta')) ?? medios[0]
-      const salida = new Date(new Date(hora).getTime() - (hospital.minutosDesdePosta + 15) * MIN).toISOString()
-      return { tipo: medio.tipo, salida, telefono: medio.telefono, detalle: medio.horarios }
+      const viaje = (hospital.minutosDesdePosta + 15) * MIN
+      const llegada = new Date(hora).getTime()
+      const ambulancia = medios.find((m) => m.disponibleParaUrgencia) ?? medios[0]
+      const furgon = medios.find((m) => !m.disponibleParaUrgencia)
+      const enAmbulancia = (nota?: string): Traslado => ({
+        tipo: ambulancia.tipo,
+        salida: new Date(llegada - viaje).toISOString(),
+        telefono: ambulancia.telefono,
+        detalle: nota ? `${nota}. ${ambulancia.horarios}` : ambulancia.horarios,
+        hora,
+      })
+      if (prioridad === 'alta' || !furgon) return enAmbulancia()
+      const ahora = Date.now()
+      const salidas = salidasProximas24h(furgon, ahora)
+      if (!salidas.length) return enAmbulancia(`${furgon.tipo.split(' ')[0]} sin salida hoy; va en ${ambulancia.tipo.toLowerCase()}`)
+      // La salida más tardía que llega a tiempo; si ninguna alcanza, la primera y se corre la hora de atención.
+      const salida = salidas.findLast((s) => s + viaje <= llegada) ?? salidas[0]
+      const bloque = 30 * MIN
+      const horaFinal = salida + viaje <= llegada ? llegada : Math.ceil((salida + viaje) / bloque) * bloque
+      return {
+        tipo: furgon.tipo,
+        salida: new Date(salida).toISOString(),
+        telefono: furgon.telefono,
+        detalle: `Sale el ${formatoDia(new Date(salida).toISOString())}. ${furgon.horarios}`,
+        hora: new Date(horaFinal).toISOString(),
+      }
     },
 
     async avisarFamiliar(contacto: Paciente['contactoFamiliar'], resumen: string) {
@@ -102,16 +160,27 @@ export function crearHerramientas() {
       const nombre = paciente.nombre.split(' ')[0]
       const meds = paciente.medicamentos.length ? ` (${paciente.medicamentos.join(', ')})` : ''
       const motivo = ficha.motivoConsulta.toLowerCase()
-      const apertura =
-        ficha.sugerencia.prioridad === 'alta'
-          ? `Hola ${nombre}. Por lo que nos contó hoy (${motivo}), es importante que lo vea un médico hoy mismo. No es un diagnóstico: lo va a evaluar el equipo del hospital.`
-          : `Hola ${nombre}. Por lo que nos contó hoy (${motivo}), queremos que lo vea un médico con más calma. No es un diagnóstico: lo va a evaluar el equipo del hospital.`
+      const urgente = ficha.sugerencia.prioridad === 'alta'
+      const lugar = `${hospital.nombre}, ${hospital.direccion}, el ${formatoDia(hora)} a las ${formatoHora(hora)}`
+      const llegada = `${traslado.tipo.toLowerCase()}, que sale de ${posta.nombre} a las ${formatoHora(traslado.salida)}`
+      const aviso = 'No es un diagnóstico: lo va a evaluar el equipo del hospital.'
+      // A un menor se le escribe a su familiar de contacto, y de él se habla en tercera persona.
+      if (paciente.edad < 15) {
+        const familiar = paciente.contactoFamiliar.nombre.split(' ')[0]
+        return [
+          `Hola ${familiar}. Por lo que vimos hoy en ${nombre} (${motivo}), es importante que un médico vea a ${nombre} ${urgente ? 'hoy mismo' : 'con más calma'}. ${aviso}`,
+          `A ${nombre} lo esperan en ${lugar}.`,
+          `${nombre} va a llegar en ${llegada}.`,
+          `Que siga con sus medicamentos de siempre${meds}, salvo que el médico indique otra cosa. Lleven esos remedios y su carnet.`,
+          `Cualquier duda, llamen a ${posta.nombre} al ${posta.telefono}.`,
+        ].join('\n\n')
+      }
       return [
-        apertura,
-        `Lo esperan en el ${hospital.nombre}, ${hospital.direccion}, el ${formatoDia(hora)} a las ${formatoHora(hora)}.`,
-        `Va a llegar en ${traslado.tipo.toLowerCase()}, que sale de la posta a las ${formatoHora(traslado.salida)}. Avisamos a ${paciente.contactoFamiliar.nombre} (${paciente.contactoFamiliar.relacion.toLowerCase()}).`,
+        `Hola ${nombre}. Por lo que nos contó hoy (${motivo}), ${urgente ? 'es importante que lo vea un médico hoy mismo' : 'queremos que lo vea un médico con más calma'}. ${aviso}`,
+        `Lo esperan en el ${lugar}.`,
+        `Va a llegar en ${llegada}. Avisamos a ${paciente.contactoFamiliar.nombre} (${paciente.contactoFamiliar.relacion.toLowerCase()}).`,
         `Siga tomando sus medicamentos de siempre${meds}, salvo que el médico le diga otra cosa. Lleve esos remedios y su carnet.`,
-        `Cualquier duda, llame a la posta: ${posta.telefono}.`,
+        `Cualquier duda, llame a ${posta.nombre} al ${posta.telefono}.`,
       ].join('\n\n')
     },
   }
@@ -120,7 +189,7 @@ export function crearHerramientas() {
 export const definicionesHerramientas = [
   { name: 'buscar_hospital', description: 'Busca hospitales de la red que atiendan la especialidad, ordenados del más cercano al más lejano.' },
   { name: 'pedir_hora', description: 'Pide una hora de atención en un hospital. Puede responder sin cupo; en ese caso hay que probar otro hospital.' },
-  { name: 'coordinar_traslado', description: 'Reserva el traslado desde la posta al hospital para llegar a la hora confirmada.' },
+  { name: 'coordinar_traslado', description: 'Reserva el traslado desde el centro de salud al hospital para llegar a la hora confirmada.' },
   { name: 'avisar_familiar', description: 'Avisa al contacto familiar del paciente con un resumen corto.' },
   { name: 'enviar_a_medico', description: 'Envía la ficha al médico del hospital de destino.' },
   { name: 'redactar_mensaje_paciente', description: 'Redacta el mensaje en palabras simples para el paciente: por qué lo derivan, dónde, cuándo, cómo llega y qué hacer con sus remedios.' },
