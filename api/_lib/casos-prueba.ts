@@ -55,4 +55,10 @@ export const casosPrueba = [
     variantes: [],
     esperado: { signos: { paSistolica: 120, paDiastolica: 80, fc: 90, satO2: 98 }, derivar: true, prioridad: 'alta', senales: ['Dolor de pecho'], sinSenales: ['Posible preeclampsia'] },
   },
+  {
+    pacienteId: 'hector-vargas',
+    transcripcion: 'Don Héctor Vargas, 67 años, llega con dolor de pecho desde hace una hora, se le va al brazo izquierdo. Presión 150 con 95, pulso 102, saturación 95.',
+    variantes: ['don hector 67 años tiene dolor en el pecho hace una hora presión ciento cincuenta sobre noventa y cinco pulso 102 satura 95'],
+    esperado: { signos: { paSistolica: 150, paDiastolica: 95, fc: 102, satO2: 95 }, derivar: true, prioridad: 'alta', senales: ['Dolor de pecho'] },
+  },
 ]
