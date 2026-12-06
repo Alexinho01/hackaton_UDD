@@ -54,7 +54,9 @@ export function useDictado(alTextoFinal: (texto: string) => void) {
     r.lang = 'es-CL'
     r.continuous = true
     r.interimResults = true
+    // Un reconocedor reemplazado sigue disparando eventos (p. ej. onerror "aborted"); no deben pisar al nuevo.
     r.onresult = (evento) => {
+      if (reconocedor.current !== r) return
       let interino = ''
       for (let i = evento.resultIndex; i < evento.results.length; i++) {
         const resultado = evento.results[i]
@@ -64,13 +66,16 @@ export function useDictado(alTextoFinal: (texto: string) => void) {
       setParcial(interino)
     }
     r.onerror = (evento) => {
+      if (reconocedor.current !== r) return
       const mensaje = mensajeDeError(evento.error)
       if (mensaje) setError(mensaje)
-      if (reconocedor.current === r) reconocedor.current = null
+      reconocedor.current = null
       setEscuchando(false)
+      setParcial('')
     }
     r.onend = () => {
-      if (reconocedor.current === r) reconocedor.current = null
+      if (reconocedor.current !== r) return
+      reconocedor.current = null
       setEscuchando(false)
       setParcial('')
     }

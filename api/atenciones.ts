@@ -17,7 +17,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   if (req.method === 'POST') {
     const { ficha } = (req.body ?? {}) as { ficha?: Ficha }
-    if (!ficha?.pacienteId || !ficha.sugerencia) return res.status(400).json({ error: 'Falta la ficha de la atención' })
+    if (typeof ficha?.pacienteId !== 'string' || !ficha.pacienteId || !ficha.sugerencia) return res.status(400).json({ error: 'Falta la ficha de la atención' })
     try {
       return res.status(200).json(await crearAtencion(ficha))
     } catch (e) {

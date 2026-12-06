@@ -37,11 +37,13 @@ export function ProveedorEstado({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const ctl = new AbortController()
+    const inicio = new Date().toISOString()
     pedir<Atencion[]>('/api/atenciones')
       .then((remotas) => {
         if (ctl.signal.aborted) return
-        // Lo que aún no subió (id local) se conserva por encima de lo que llegó.
-        setAtenciones((previas) => [...previas.filter((a) => a.id.startsWith(PREFIJO_LOCAL)), ...remotas])
+        // Se conserva lo que aún no subió (id local) y lo guardado mientras esta lista venía en camino.
+        const ids = new Set(remotas.map((a) => a.id))
+        setAtenciones((previas) => [...previas.filter((a) => !ids.has(a.id) && (a.id.startsWith(PREFIJO_LOCAL) || a.creadaEn >= inicio)), ...remotas])
       })
       .catch(() => !ctl.signal.aborted && setError(ERROR_CARGAR))
       .finally(() => !ctl.signal.aborted && setCargando(false))

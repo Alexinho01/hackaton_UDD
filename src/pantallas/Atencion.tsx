@@ -96,6 +96,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
   const [transitorio, setTransitorio] = useState<'cargando' | 'error' | null>(null)
   const montada = useRef(true)
   const enCurso = useRef(false)
+  const guardando = useRef(false)
   useEffect(() => {
     montada.current = true
     return () => {
@@ -177,7 +178,8 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
   // La vista del paciente distingue lo aprobado de lo que no por este campo: con texto, el
   // profesional ya aprobó las indicaciones; vacío, el mensaje que manda es el de la derivación.
   function guardar(destino: string, indicacionesFinales: string) {
-    if (!vista) return
+    if (!vista || guardando.current) return
+    guardando.current = true
     guardarFicha({
       ...vista,
       motivoConsulta: motivo.trim(),
@@ -331,7 +333,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                   ) : (
                     <Filas>
                       {senales.map((alerta, i) => (
-                        <FilaAlerta key={alerta.senal} alerta={alerta} indice={i} />
+                        <FilaAlerta key={`${alerta.senal}-${i}`} alerta={alerta} indice={i} />
                       ))}
                     </Filas>
                   )}

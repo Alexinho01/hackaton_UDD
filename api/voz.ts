@@ -16,12 +16,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz}?output_format=mp3_44100_128`, {
       method: 'POST',
       headers: { 'xi-api-key': clave, 'content-type': 'application/json', accept: 'audio/mpeg' },
+      signal: AbortSignal.timeout(15_000),
       body: JSON.stringify({ text: texto, model_id: 'eleven_multilingual_v2', ...(conIdioma && { language_code: 'es' }) }),
     })
   try {
     let r = await pedir(true)
-    // Algunos modelos rechazan language_code con 422; se reintenta sin él.
-    if (!r.ok) r = await pedir(false)
+    // Algunos modelos rechazan language_code con 400/422; con otros errores (clave, cuota) reintentar solo gasta tiempo.
+    if (r.status === 400 || r.status === 422) r = await pedir(false)
     if (!r.ok) {
       console.error('ElevenLabs respondió', r.status)
       return res.status(502).json({ error: 'No pudimos generar la voz' })

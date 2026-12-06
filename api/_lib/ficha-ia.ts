@@ -2,7 +2,7 @@ import { zodResponseFormat } from 'openai/helpers/zod'
 import { z } from 'zod'
 import redSalud from '../../data/red-salud.json' with { type: 'json' }
 import type { Ficha, Paciente, SignosVitales } from '../../src/types.js'
-import { ESPECIALIDAD, normalizar } from './ficha-local.js'
+import { ESPECIALIDAD, normalizar, sugerir } from './ficha-local.js'
 import { getClient, modelo } from './ia.js'
 import { indicacionesPaciente } from './indicaciones.js'
 import { combinarAlertas, evaluarReglas } from './reglas.js'
@@ -105,6 +105,8 @@ export function armarFicha(paciente: Paciente, transcripcion: string, e: z.infer
   const clinica = reglas.find((a) => /preeclampsia|Dolor de pecho/.test(a.senal))
   if (clinica) sugerencia.especialidad = ESPECIALIDAD.find(([re]) => re.test(clinica.senal))![1](paciente)
   if (sugerencia.prioridad === 'alta' || alertas.some((a) => a.severidad === 'roja')) sugerencia.derivar = true
+  if (sugerencia.derivar && /^sin derivaci/i.test(sugerencia.especialidad.trim())) sugerencia.especialidad = alertas.length ? sugerir(alertas, paciente).especialidad : 'Medicina interna'
+  if (!/decide el equipo de salud\.?$/i.test(sugerencia.justificacion.trim())) sugerencia.justificacion = `${sugerencia.justificacion.trim()} Sugerencia: decide el equipo de salud.`
 
   const ficha: Ficha = {
     pacienteId: paciente.id,

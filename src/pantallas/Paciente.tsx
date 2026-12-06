@@ -27,8 +27,6 @@ const MENSAJE_EJEMPLO: Record<string, string> = {
 
 const leerEjemplo = (id: string) => MENSAJE_EJEMPLO[id] ?? null
 
-const horaActual = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' })
-
 export default function Paciente() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
@@ -75,6 +73,7 @@ export default function Paciente() {
   }
 
   const nombre = paciente.nombre.split(' ')[0]
+  const horaActual = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' })
 
   return (
     <Pantalla

@@ -16,7 +16,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'POST') {
     const { atencionId, derivacion } = (req.body ?? {}) as { atencionId?: string; derivacion?: Derivacion }
     if (!atencionId || typeof atencionId !== 'string') return res.status(400).json({ error: 'Falta el id de la atención' })
-    if (!derivacion?.id || !derivacion.ficha?.pacienteId || !derivacion.ficha.sugerencia) {
+    if (typeof derivacion?.id !== 'string' || !derivacion.id || typeof derivacion.ficha?.pacienteId !== 'string' || !derivacion.ficha.sugerencia) {
       return res.status(400).json({ error: 'Falta la derivación' })
     }
     try {

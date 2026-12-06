@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Check, LoaderCircle, RotateCcw, X, type LucideIcon } from 'lucide-react'
 import { theme } from '../theme'
@@ -40,7 +40,7 @@ export default function Derivacion() {
 
   useEffect(() => {
     // El abort evita que StrictMode deje dos lecturas del stream escribiendo el mismo estado.
-    if (!paciente || !ficha) return
+    if (cargandoEstado || !paciente || !ficha) return
     const ctl = new AbortController()
     ;(async () => {
       try {
@@ -57,6 +57,7 @@ export default function Derivacion() {
         }
         const lector = resp.body.pipeThrough(new TextDecoderStream()).getReader()
         let resto = ''
+        let terminado = false
         for (;;) {
           const { done, value } = await lector.read()
           if (done) break
@@ -69,18 +70,23 @@ export default function Derivacion() {
               setPasos((prev) => (prev.some((x) => x.id === p.id) ? prev.map((x) => (x.id === p.id ? p : x)) : [...prev, p]))
             }
             if (ev.fin) {
+              terminado = true
               setFin(ev.fin)
               setTexto(ev.fin.mensajePaciente.texto)
             }
-            if (ev.error) setError({ texto: ev.error, reintentable: true })
+            if (ev.error) {
+              terminado = true
+              setError({ texto: ev.error, reintentable: true })
+            }
           }
         }
+        if (!terminado && !ctl.signal.aborted) setError({ texto: 'La conexión se cortó antes de terminar', reintentable: true })
       } catch (e) {
         if (!ctl.signal.aborted) setError({ texto: (e as Error).message, reintentable: true })
       }
     })()
     return () => ctl.abort()
-  }, [intento, paciente, ficha])
+  }, [intento, paciente, ficha, cargandoEstado])
 
   const reintentar = () => {
     setPasos([])
@@ -88,8 +94,12 @@ export default function Derivacion() {
     setError(null)
     setIntento((n) => n + 1)
   }
+  const aprobando = useRef(false)
+  const [enviando, setEnviando] = useState(false)
   const aprobar = () => {
-    if (!fin || !paciente) return
+    if (!fin || !paciente || aprobando.current) return
+    aprobando.current = true
+    setEnviando(true)
     guardarDerivacion(paciente.id, { ...fin, mensajePaciente: { texto, aprobado: true } })
     navigate(`/listo/${paciente.id}`, { replace: true })
   }
@@ -136,7 +146,7 @@ export default function Derivacion() {
       atras={atras}
       pie={
         fin && (
-          <Boton variante="primario" ancho="completo" disabled={!texto.trim()} onClick={aprobar}>
+          <Boton variante="primario" ancho="completo" disabled={!texto.trim() || enviando} onClick={aprobar}>
             Aprobar y enviar
           </Boton>
         )

@@ -21,10 +21,13 @@ const INSIGNIAS: Record<EstadoPaciente, { etiqueta: string; tono: keyof typeof t
 
 const CLAVE_ENTRADA = 'entrada-vista'
 
-const fechaHoy = new Date()
-  .toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
-  .replace(',', '')
-  .replace(/^./, (c) => c.toUpperCase())
+const fechaDeHoy = () =>
+  new Date()
+    .toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Santiago' })
+    .replace(',', '')
+    .replace(/^./, (c) => c.toUpperCase())
+
+const faltan = (n: number) => (n === 0 ? 'No falta ningún paciente' : n === 1 ? 'Falta 1 paciente' : `Faltan ${n} pacientes`)
 
 export default function Inicio() {
   const navigate = useNavigate()
@@ -47,7 +50,7 @@ export default function Inicio() {
   if (entrada) return <Entrada onEmpezar={() => salirDeEntrada()} onVerHospital={() => salirDeEntrada('/bandeja')} />
 
   return (
-    <Pantalla rol="Vista del profesional" titulo={redSalud.posta.nombre} subtitulo={`${fechaHoy} · ${pendientes === 1 ? 'Falta 1 paciente' : `Faltan ${pendientes} pacientes`} por atender`}>
+    <Pantalla rol="Vista del profesional" titulo={redSalud.posta.nombre} subtitulo={`${fechaDeHoy()} · ${faltan(pendientes)} por atender`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
         <p style={{ margin: 0, fontSize: theme.font.size.callout, color: theme.colors.textoSuave }}>
           Toca un paciente y dicta la atención. El asistente arma la ficha, marca señales de alarma y sugiere si derivar; la decisión es del profesional.

@@ -31,6 +31,7 @@ async function obtenerAudio(texto: string) {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ texto }),
+    signal: AbortSignal.timeout(15_000),
   })
   if (!r.ok) throw new Error(`voz ${r.status}`)
   const blob = await r.blob()
@@ -38,10 +39,26 @@ async function obtenerAudio(texto: string) {
   return blob
 }
 
+// WAV vacío: sirve para que Safari marque el elemento como "iniciado por el usuario".
+const SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
+
+// Debe llamarse dentro del handler del toque, antes de cualquier await: iOS solo deja reproducir
+// después de un fetch con el elemento Audio y la síntesis que ya se activaron en ese gesto.
 // alEmpezar se llama cuando ya suena algo (ElevenLabs o respaldo); hasta entonces la UI muestra "cargando".
 export function reproducir(texto: string, alTerminar: () => void, alEmpezar?: () => void): () => void {
   let detenido = false
-  let detener = () => {}
+  const audio = new Audio(SILENCIO)
+  audio.play().catch(() => {})
+  sintesis?.speak(new SpeechSynthesisUtterance(''))
+  let url: string | null = null
+  const liberar = () => {
+    if (url) URL.revokeObjectURL(url)
+    url = null
+  }
+  let detener = () => {
+    audio.pause()
+    liberar()
+  }
   const terminar = () => {
     if (!detenido) alTerminar()
     detenido = true
@@ -50,17 +67,17 @@ export function reproducir(texto: string, alTerminar: () => void, alEmpezar?: ()
   obtenerAudio(texto)
     .then(async (blob) => {
       if (detenido) return
-      const url = URL.createObjectURL(blob)
-      const audio = new Audio(url)
-      const liberar = () => URL.revokeObjectURL(url)
+      url = URL.createObjectURL(blob)
       audio.onended = () => {
         liberar()
         terminar()
       }
-      detener = () => {
-        audio.pause()
+      // Un mp3 que no decodifica deja la UI en "reproduciendo" para siempre; se cambia a la voz del navegador.
+      audio.onerror = () => {
         liberar()
+        if (!detenido) detener = hablarConNavegador(texto, terminar)
       }
+      audio.src = url
       try {
         await audio.play()
         alEmpezar?.()
@@ -71,6 +88,7 @@ export function reproducir(texto: string, alTerminar: () => void, alEmpezar?: ()
     })
     .catch(() => {
       if (detenido) return
+      audio.pause()
       alEmpezar?.()
       detener = hablarConNavegador(texto, terminar)
     })

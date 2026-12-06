@@ -143,8 +143,8 @@ function FilaDerivacion({ d }: { d: Derivacion }) {
             ) : (
               <Tarjeta>
                 <Filas como="ul">
-                  {senales.map((a) => (
-                    <FilaAlerta key={a.senal} alerta={a} />
+                  {senales.map((a, i) => (
+                    <FilaAlerta key={`${a.senal}-${i}`} alerta={a} />
                   ))}
                 </Filas>
               </Tarjeta>

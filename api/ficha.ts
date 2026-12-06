@@ -9,6 +9,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Usa POST' })
   const { paciente, transcripcion } = (req.body ?? {}) as { paciente?: Paciente; transcripcion?: string }
   if (typeof transcripcion !== 'string' || !transcripcion.trim()) return res.status(400).json({ error: 'Falta la transcripción' })
+  if (transcripcion.length > 20_000) return res.status(400).json({ error: 'La transcripción es demasiado larga' })
   if (!paciente?.id) return res.status(400).json({ error: 'Falta el paciente' })
   try {
     if (iaDisponible()) {
