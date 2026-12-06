@@ -151,7 +151,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     pie = <Boton variante="primario" ancho="completo" onClick={() => armarFicha(texto)}>Reintentar</Boton>
   } else if (paso === 'indicaciones') {
     pie = (
-      <Boton variante="primario" ancho="completo" disabled={!indicaciones.trim()} onClick={() => guardar(`/paciente/${paciente.id}`, indicaciones.trim())}>
+      <Boton variante="primario" ancho="completo" disabled={!indicaciones.trim()} onClick={() => guardar(`/listo/${paciente.id}`, indicaciones.trim())}>
         Aprobar y enviar
       </Boton>
     )

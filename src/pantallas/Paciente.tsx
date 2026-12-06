@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CheckCheck, MessageCircleOff, Square, Stethoscope, Volume2 } from 'lucide-react'
 import { theme } from '../theme'
 import Aviso from '../componentes/Aviso'
@@ -31,6 +31,7 @@ const horaActual = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', min
 export default function Paciente() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const desdeListo = (useLocation().state as { desdeListo?: boolean } | null)?.desdeListo === true
   const paciente = (pacientes as PacienteT[]).find((p) => p.id === id)
   const { obtenerDerivacion, obtenerFicha, cargando } = useEstado()
   const derivacion = obtenerDerivacion(id)
@@ -75,7 +76,7 @@ export default function Paciente() {
 
   return (
     <Pantalla
-      atras={{ onClick: () => navigate('/'), etiqueta: 'Volver a la lista de pacientes' }}
+      atras={{ onClick: () => (desdeListo ? navigate(-1) : navigate('/')), etiqueta: desdeListo ? 'Volver al resumen' : 'Volver a la lista de pacientes' }}
       pie={
         mensaje && (
           <button
