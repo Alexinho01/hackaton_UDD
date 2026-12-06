@@ -21,6 +21,7 @@ const formatoHora = new Intl.DateTimeFormat('es-CL', {
   month: '2-digit',
   hour: '2-digit',
   minute: '2-digit',
+  hourCycle: 'h23',
 })
 
 const texto: CSSProperties = { margin: 0, fontSize: theme.font.size.sm }
