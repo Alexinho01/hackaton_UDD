@@ -34,7 +34,7 @@ const faltan = (n: number) => (n === 0 ? 'No falta ningún paciente' : n === 1 ?
 
 type Busqueda = { tipo: 'invalido' } | { tipo: 'no_inscrito'; rut: string } | { tipo: 'encontrado'; paciente: Paciente }
 
-function BuscarRut({ pacientes, onAtender }: { pacientes: Paciente[]; onAtender: (id: string) => void }) {
+function BuscarRut({ pacientes, onAtender, onInscribir }: { pacientes: Paciente[]; onAtender: (id: string) => void; onInscribir: (rut: string) => void }) {
   const [rut, setRut] = useState('')
   const [busqueda, setBusqueda] = useState<Busqueda | null>(null)
   const buscar = (e: FormEvent) => {
@@ -78,7 +78,13 @@ function BuscarRut({ pacientes, onAtender }: { pacientes: Paciente[]; onAtender:
         {busqueda?.tipo === 'no_inscrito' && (
           <Aviso tono="naranja" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
             <strong>El RUT {busqueda.rut} no está inscrito en {redSalud.posta.nombre}</strong>
-            <span style={{ color: theme.colors.texto }}>Para atenderlo, primero hay que inscribirlo en la posta.</span>
+            <span style={{ color: theme.colors.texto }}>Para atenderlo, primero hay que inscribirlo en la posta. Toma un minuto: se dictan sus datos.</span>
+            <span style={{ marginTop: theme.space.sm }}>
+              <Boton variante="primario" ancho="completo" onClick={() => onInscribir(busqueda.rut)}>
+                <Mic size={theme.icono.md} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: theme.space.sm }} />
+                Inscribir por voz
+              </Boton>
+            </span>
           </Aviso>
         )}
         {busqueda?.tipo === 'encontrado' && <TarjetaPaciente paciente={busqueda.paciente} onAtender={() => onAtender(busqueda.paciente.id)} />}
@@ -136,7 +142,7 @@ export default function Inicio() {
   return (
     <Pantalla rol="Vista del profesional" titulo={redSalud.posta.nombre} subtitulo={`${fechaDeHoy()} · ${faltan(pendientes)} por atender`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
-        <BuscarRut pacientes={pacientes} onAtender={(id) => navigate(`/atencion/${id}`)} />
+        <BuscarRut pacientes={pacientes} onAtender={(id) => navigate(`/atencion/${id}`)} onInscribir={(rut) => navigate('/inscribir', { state: { rut } })} />
 
         {error && (
           <Aviso tono="naranja" role="alert" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>

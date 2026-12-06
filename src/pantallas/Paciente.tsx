@@ -8,8 +8,6 @@ import Boton from '../componentes/Boton'
 import { Tarjeta } from '../componentes/Grupo'
 import Pantalla from '../componentes/Pantalla'
 import PasosFlujo from '../componentes/PasosFlujo'
-import type { Paciente as PacienteT } from '../types'
-import pacientes from '../../data/pacientes.json'
 import redSalud from '../../data/red-salud.json'
 import { useEstado } from '../estado/contexto'
 import { reproducir } from '../servicios/voz'
@@ -32,8 +30,8 @@ export default function Paciente() {
   const navigate = useNavigate()
   const volver = useVolver('/')
   const desdeListo = (useLocation().state as { desdeListo?: boolean } | null)?.desdeListo === true
-  const paciente = (pacientes as PacienteT[]).find((p) => p.id === id)
-  const { obtenerDerivacion, obtenerFicha, cargando } = useEstado()
+  const { obtenerPaciente, obtenerDerivacion, obtenerFicha, cargando } = useEstado()
+  const paciente = obtenerPaciente(id)
   const derivacion = obtenerDerivacion(id)
   // El ejemplo trae una hora fija: mostrarlo mientras carga pisa la hora que acaba de agendar.
   const ejemplo = cargando || !paciente ? null : leerEjemplo(paciente.id)
