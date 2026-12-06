@@ -97,8 +97,12 @@ export default function Inscribir() {
 
   if (!rutValido(rut)) {
     return (
-      <Pantalla titulo="Inscribir paciente" atras={{ onClick: volver, texto: 'Volver al inicio' }}>
-        <PanelEstado>Falta un RUT válido. Búscalo primero en el inicio.</PanelEstado>
+      <Pantalla
+        titulo="Inscribir paciente"
+        atras={{ onClick: volver, texto: 'Volver al inicio' }}
+        pie={<Boton variante="primario" ancho="completo" onClick={() => navigate('/pacientes', { replace: true, state: { buscarRut: true } })}>Buscar por RUT</Boton>}
+      >
+        <PanelEstado>Primero busca su RUT: así sabemos que no está inscrito.</PanelEstado>
       </Pantalla>
     )
   }

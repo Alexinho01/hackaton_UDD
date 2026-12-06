@@ -140,14 +140,14 @@ export default function Hoy() {
                 ) : (
                   <PanelEstado style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
                     <span>No quedan pacientes por atender hoy</span>
-                    <Boton variante="primario" ancho="completo" onClick={() => navigate('/inscribir')}>Inscribir paciente nuevo</Boton>
+                    <Boton variante="primario" ancho="completo" onClick={() => navigate('/pacientes', { state: { buscarRut: true } })}>Inscribir paciente nuevo</Boton>
                   </PanelEstado>
                 )}
 
                 <Lista>
                   <Fila Icono={Search} texto="Buscar por RUT" onClick={() => navigate('/pacientes', { state: { buscarRut: true } })} />
                   <Fila Icono={Users} texto="Ver todos los pacientes" onClick={() => navigate('/pacientes')} />
-                  {siguiente && <Fila Icono={UserPlus} texto="Inscribir paciente nuevo" onClick={() => navigate('/inscribir')} />}
+                  {siguiente && <Fila Icono={UserPlus} texto="Inscribir paciente nuevo" onClick={() => navigate('/pacientes', { state: { buscarRut: true } })} />}
                 </Lista>
             </>
           </>
