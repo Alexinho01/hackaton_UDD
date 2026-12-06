@@ -1,11 +1,11 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { CircleCheck, Mic, MicOff } from 'lucide-react'
+import { CircleCheck, Mic } from 'lucide-react'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
+import BannerPrioridad from '../componentes/BannerPrioridad'
 import Boton from '../componentes/Boton'
 import FilaAlerta, { ListaSugerencias } from '../componentes/FilaAlerta'
 import { Filas, Tarjeta } from '../componentes/Grupo'
-import Insignia from '../componentes/Insignia'
 import Pantalla from '../componentes/Pantalla'
 import PasosFlujo from '../componentes/PasosFlujo'
 import { campo } from '../componentes/estilos'
@@ -73,6 +73,15 @@ function Cabecera({ paciente }: { paciente: Paciente }) {
 const ES_IOS =
   typeof navigator !== 'undefined' &&
   (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+
+// Barras animadas con CSS; con movimiento reducido queda un punto rojo fijo (estilos.css).
+function Onda() {
+  return (
+    <span className="onda" aria-hidden="true">
+      <span /><span /><span /><span />
+    </span>
+  )
+}
 
 function AtencionPaciente({ paciente }: { paciente: Paciente }) {
   const navigate = useNavigate()
@@ -150,6 +159,12 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
         Armar ficha
       </Boton>
     )
+  } else if (paso === 'revisar' && vista) {
+    pie = vista.sugerencia.derivar ? (
+      <Boton variante="primario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar</Boton>
+    ) : (
+      <Boton variante="primario" ancho="completo" onClick={() => setPaso('indicaciones')}>Cerrar sin derivar</Boton>
+    )
   } else if (paso === 'error') {
     pie = <Boton variante="primario" ancho="completo" onClick={() => armarFicha(texto)}>Reintentar</Boton>
   } else if (paso === 'indicaciones') {
@@ -218,13 +233,14 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                   background: dictado.escuchando ? theme.tonos.rojo.fondo : theme.colors.primarioSuave,
                 }}
               >
-                {dictado.escuchando ? <MicOff size={theme.icono.xl} aria-hidden="true" /> : <Mic size={theme.icono.xl} aria-hidden="true" />}
-                {dictado.escuchando ? 'Detener · Escuchando…' : 'Dictar'}
+                {dictado.escuchando ? <Onda /> : <Mic size={theme.icono.xl} aria-hidden="true" />}
+                {dictado.escuchando ? 'Detener dictado' : 'Dictar'}
               </button>
             ) : (
               <Aviso tono="gris">Este navegador no permite dictar. Escribe la atención a mano.</Aviso>
             )}
 
+            <p aria-live="polite" className="sr-only">{dictado.escuchando ? 'Escuchando' : ''}</p>
             {dictado.error && <Aviso tono="rojo" role="alert">{dictado.error}</Aviso>}
           </div>
         )}
@@ -250,8 +266,25 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
           <div style={columna}>
             {esEjemplo && <Aviso tono="naranja" role="status">No pudimos conectar con el servidor. Esta es una ficha de ejemplo: revísala con más cuidado.</Aviso>}
 
+            <section aria-label="Sugerencia del asistente">
+              {vista.sugerencia.derivar ? (
+                <BannerPrioridad prioridad={vista.sugerencia.prioridad}>
+                  <strong style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>{vista.sugerencia.especialidad}</strong>
+                  <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.texto }}>{vista.sugerencia.justificacion}</span>
+                </BannerPrioridad>
+              ) : (
+                <Tarjeta>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, padding: theme.space.md }}>
+                    <strong style={{ fontWeight: theme.font.weight.semibold }}>La IA no sugiere derivar</strong>
+                    <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>{vista.sugerencia.justificacion}</span>
+                  </div>
+                </Tarjeta>
+              )}
+            </section>
+
             <div aria-live="polite" style={columna}>
-              <section aria-label="Señales de alarma" style={columna}>
+              <section aria-labelledby="titulo-senales" style={columna}>
+                <h2 id="titulo-senales" style={{ margin: 0, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold }}>Señales de alarma</h2>
                 <Tarjeta>
                   {senales.length === 0 ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: theme.space.fila, padding: theme.space.md, background: theme.tonos.verde.fondo, color: theme.tonos.verde.texto, fontWeight: theme.font.weight.semibold }}>
@@ -284,30 +317,11 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               )}
             </div>
 
-            <section aria-labelledby="titulo-sugerencia">
-              <Tarjeta>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, padding: theme.space.md }}>
-                  <h2 id="titulo-sugerencia" style={{ margin: 0, fontSize: theme.font.size.callout, fontWeight: theme.font.weight.normal, color: theme.colors.textoSuave }}>Sugerencia del asistente</h2>
-                  {vista.sugerencia.derivar ? (
-                    <>
-                      <Insignia tono={theme.tonoPrioridad[vista.sugerencia.prioridad]}>Prioridad {vista.sugerencia.prioridad}</Insignia>
-                      <strong style={{ fontWeight: theme.font.weight.semibold }}>{vista.sugerencia.especialidad}</strong>
-                      <span style={{ fontSize: theme.font.size.subhead }}>{vista.sugerencia.justificacion}</span>
-                    </>
-                  ) : (
-                    <>
-                      <strong style={{ fontWeight: theme.font.weight.semibold }}>La IA no sugiere derivar</strong>
-                      <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>{vista.sugerencia.justificacion}</span>
-                    </>
-                  )}
-                </div>
-              </Tarjeta>
-            </section>
-
-            <div style={columna}>
-              <Boton variante="primario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar</Boton>
+            {vista.sugerencia.derivar ? (
               <Boton variante="secundario" ancho="completo" onClick={() => setPaso('indicaciones')}>Cerrar sin derivar</Boton>
-            </div>
+            ) : (
+              <Boton variante="secundario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar igual</Boton>
+            )}
 
             <section aria-labelledby="titulo-datos" style={columna}>
               <div>

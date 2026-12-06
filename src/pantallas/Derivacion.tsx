@@ -8,7 +8,7 @@ import Aviso, { PanelEstado } from '../componentes/Aviso'
 import Boton from '../componentes/Boton'
 import { EncabezadoSeccion, Filas, Tarjeta } from '../componentes/Grupo'
 import PasosFlujo from '../componentes/PasosFlujo'
-import Insignia from '../componentes/Insignia'
+import BannerPrioridad from '../componentes/BannerPrioridad'
 import Pantalla from '../componentes/Pantalla'
 import { campo } from '../componentes/estilos'
 
@@ -144,7 +144,9 @@ export default function Derivacion() {
     >
       <PasosFlujo paso={3} conDerivacion />
       <div style={columna}>
-        <Insignia tono={theme.tonoPrioridad[prioridad]}>Prioridad {prioridad}</Insignia>
+        <BannerPrioridad prioridad={prioridad}>
+          <span style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>{ficha.sugerencia.especialidad}</span>
+        </BannerPrioridad>
 
         <section aria-labelledby="titulo-pasos">
           <EncabezadoSeccion id="titulo-pasos">Coordinando la derivación</EncabezadoSeccion>
