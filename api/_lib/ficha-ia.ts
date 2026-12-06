@@ -22,7 +22,13 @@ const Extraccion = z.object({
     glicemia: num,
   }),
   medicamentosActuales: z.array(z.string()),
-  alertas: z.array(z.object({ senal: z.string(), razon: z.string(), severidad: z.enum(['roja', 'amarilla']) })),
+  alertas: z.array(
+    z.object({
+      senal: z.string().describe('Título corto de la alerta, 2 a 6 palabras, ej. "Presión alta en embarazo". No es la severidad'),
+      razon: z.string(),
+      severidad: z.enum(['roja', 'amarilla']),
+    }),
+  ),
   sugerencia: z.object({
     derivar: z.boolean(),
     prioridad: z.enum(['alta', 'media', 'baja']),
@@ -37,12 +43,16 @@ const SYSTEM = `Eres un asistente para el TENS de una posta rural en Chile. Reci
 Reglas:
 - Extrae solo lo que el TENS dijo. Si un signo vital no se mencionó, déjalo en null. No inventes valores, síntomas ni medicamentos.
 - Los medicamentos actuales son los que el TENS menciona o los del paciente que siguen vigentes; no agregues otros.
-- Marca señales de alarma (roja = riesgo inmediato, amarilla = vigilar o derivar sin urgencia) con una razón breve que cite el dato y el contexto del paciente (edad, antecedentes).
-- Un sistema de reglas ya alerta por umbrales de signos vitales aislados (presión, saturación, pulso, temperatura, glicemia). No repitas esas alertas. Marca solo lo que esas reglas no ven: combinaciones de signos con síntomas, duración del cuadro, antecedentes, medicamentos o alergias. Si no hay nada que agregar, deja la lista vacía.
+- Marca señales de alarma (roja = riesgo inmediato, amarilla = vigilar o derivar sin urgencia) con una razón breve que cite el dato y el contexto del paciente (edad, antecedentes). En cada alerta, senal es un título corto de 2 a 6 palabras (ej. "Presión alta en embarazo") y la severidad va solo en el campo severidad; nunca pongas "roja" ni "amarilla" en senal.
+- Un sistema de reglas ya alerta por umbrales de signos vitales aislados (presión, saturación, pulso, temperatura, glicemia), preeclampsia en embarazo y dolor de pecho. No repitas esas alertas. Marca solo lo que esas reglas no ven: combinaciones de signos con síntomas, duración del cuadro, antecedentes, medicamentos o alergias. Si no hay nada que agregar, deja la lista vacía.
 - Sugiere si derivar, con prioridad (alta, media o baja) y especialidad. Si no corresponde derivar, la especialidad es "Sin derivación".
 - Nunca diagnostiques ni recetes. Habla de señales y sugerencias, no de enfermedades confirmadas ni de dosis.
 - Español de Chile, lenguaje clínico simple y frases cortas.
-- indicacionesPaciente es el mensaje final al paciente, tipo WhatsApp, español chileno simple y cercano, 3 a 5 frases: qué sigue haciendo con sus medicamentos actuales, cuándo volver a control y qué señales lo hacen volver antes o ir a urgencia según el motivo (diabetes: glicemia, sed, visión; fiebre: no baja, decaimiento, dificultad para respirar; presión: dolor de pecho, mareo fuerte). Incluye el teléfono de la posta. No diagnostiques ni recetes nada nuevo. Si derivar es true, solo avisa que lo derivamos y que siga las indicaciones del TENS. Si el paciente tiene menos de 15 años, dirígete al adulto responsable por su nombre y habla del niño en tercera persona.
+- indicacionesPaciente es el mensaje final al paciente, tipo WhatsApp: español chileno simple, trato de "usted" (nunca "tú"), 3 a 5 frases. Empieza con "Hola" y el primer nombre. Nunca menciones al TENS ni términos internos (ficha, alertas, reglas, prioridad). Nunca diagnostiques ni recetes nada nuevo.
+  - Si derivar es false: qué sigue haciendo con sus medicamentos actuales, pedir hora de control en la posta y qué señales lo hacen volver antes o ir a urgencia según el motivo (diabetes: glicemia, sed, visión; fiebre: no baja, decaimiento, dificultad para respirar; presión: dolor de pecho, mareo fuerte).
+  - Si derivar es true: avisa que lo derivamos para que lo vea un médico y que por este mismo chat le llegan la hora y el lugar. No des más indicaciones clínicas.
+  - Cierra con el teléfono de la posta. Si el paciente tiene menos de 15 años, dirígete al adulto responsable por su nombre y habla del niño en tercera persona.
+  - Ejemplo (derivar true): "Hola Camila. La derivamos para que la vea un médico. Por este mismo chat le enviamos la hora y el lugar. Cualquier duda, llame a la posta al +56 2 2835 0140." (ajusta el género al paciente)
 - La justificación termina siempre con "Sugerencia: decide el TENS."`
 
 const sinNulos = (s: Record<string, number | null>): SignosVitales =>
@@ -70,11 +80,24 @@ ${transcripcion}`,
   }, { timeout: 10_000, maxRetries: 0 })
   const eleccion = res.choices[0]
   if (eleccion?.finish_reason === 'content_filter') throw new Error('La IA rechazó la solicitud')
-  const e = Extraccion.parse(JSON.parse(eleccion?.message.content ?? ''))
+  return armarFicha(paciente, transcripcion, Extraccion.parse(JSON.parse(eleccion?.message.content ?? '')))
+}
 
+const SEVERIDADES = ['roja', 'amarilla', 'verde']
+
+// Si el modelo pone la severidad (o nada) en el título, se usa el comienzo de la razón.
+const limpiarAlertas = (alertas: z.infer<typeof Extraccion>['alertas']) =>
+  alertas.flatMap((a) => {
+    const senal = a.senal.trim()
+    if (senal && !SEVERIDADES.includes(senal.toLowerCase())) return [{ ...a, senal }]
+    const titulo = a.razon.trim().split(/\s+/).slice(0, 6).join(' ')
+    return titulo ? [{ ...a, senal: titulo }] : []
+  })
+
+export function armarFicha(paciente: Paciente, transcripcion: string, e: z.infer<typeof Extraccion>): Ficha {
   const signos = sinNulos(e.signos)
   const reglas = evaluarReglas(signos, paciente, normalizar(transcripcion.toLowerCase()))
-  const alertas = combinarAlertas(reglas, e.alertas.map((a) => ({ ...a, fuente: 'ia' as const })))
+  const alertas = combinarAlertas(reglas, limpiarAlertas(e.alertas).map((a) => ({ ...a, fuente: 'ia' as const })))
   const sugerencia = reglas.some((a) => a.severidad === 'roja')
     ? { ...e.sugerencia, derivar: true, prioridad: 'alta' as const }
     : e.sugerencia
