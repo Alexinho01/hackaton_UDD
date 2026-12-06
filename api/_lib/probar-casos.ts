@@ -1,8 +1,8 @@
 // Uso: npx tsx api/_lib/probar-casos.ts
 import { readFileSync } from 'node:fs'
-import type { Paciente } from '../../src/types.ts'
-import { casosPrueba } from './casos-prueba.ts'
-import { generarFicha } from './ficha-local.ts'
+import type { Paciente } from '../../src/types.js'
+import { casosPrueba } from './casos-prueba.js'
+import { generarFicha } from './ficha-local.js'
 
 const pacientes: Paciente[] = JSON.parse(readFileSync(new URL('../../data/pacientes.json', import.meta.url), 'utf8'))
 let fallas = 0

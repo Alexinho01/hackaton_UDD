@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import type { Ficha, Paciente } from '../src/types.ts'
-import { ejecutarAgente } from './_lib/agente.ts'
+import type { Ficha, Paciente } from '../src/types.js'
+import { ejecutarAgente } from './_lib/agente.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Usa POST' })

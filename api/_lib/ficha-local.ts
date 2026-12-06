@@ -1,6 +1,6 @@
-import type { Ficha, Paciente, Prioridad, SignosVitales } from '../../src/types.ts'
-import { indicacionesPaciente } from './indicaciones.ts'
-import { evaluarReglas } from './reglas.ts'
+import type { Ficha, Paciente, Prioridad, SignosVitales } from '../../src/types.js'
+import { indicacionesPaciente } from './indicaciones.js'
+import { evaluarReglas } from './reglas.js'
 
 const num = (t: string, re: RegExp) => {
   const m = t.match(re)

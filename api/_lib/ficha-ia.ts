@@ -1,10 +1,10 @@
 import { zodResponseFormat } from 'openai/helpers/zod'
 import { z } from 'zod'
-import redSalud from '../../data/red-salud.json'
-import type { Ficha, Paciente, SignosVitales } from '../../src/types.ts'
-import { getClient, modelo } from './ia.ts'
-import { indicacionesPaciente } from './indicaciones.ts'
-import { combinarAlertas, evaluarReglas } from './reglas.ts'
+import redSalud from '../../data/red-salud.json' with { type: 'json' }
+import type { Ficha, Paciente, SignosVitales } from '../../src/types.js'
+import { getClient, modelo } from './ia.js'
+import { indicacionesPaciente } from './indicaciones.js'
+import { combinarAlertas, evaluarReglas } from './reglas.js'
 
 const num = z.number().nullable()
 

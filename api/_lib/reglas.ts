@@ -1,4 +1,4 @@
-import type { Alerta, Paciente, SignosVitales } from '../../src/types.ts'
+import type { Alerta, Paciente, SignosVitales } from '../../src/types.js'
 
 export function evaluarReglas(signos: SignosVitales, paciente: Paciente): Alerta[] {
   const { paSistolica: sis, paDiastolica: dia, satO2, fc, temperatura: temp, glicemia } = signos

@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import type { Paciente } from '../src/types.ts'
-import { generarFichaIA } from './_lib/ficha-ia.ts'
-import { generarFicha } from './_lib/ficha-local.ts'
-import { generarFichaSimulada } from './_lib/ficha-simulada.ts'
-import { iaDisponible } from './_lib/ia.ts'
+import type { Paciente } from '../src/types.js'
+import { generarFichaIA } from './_lib/ficha-ia.js'
+import { generarFicha } from './_lib/ficha-local.js'
+import { generarFichaSimulada } from './_lib/ficha-simulada.js'
+import { iaDisponible } from './_lib/ia.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Usa POST' })

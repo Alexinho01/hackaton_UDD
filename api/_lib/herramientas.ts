@@ -1,6 +1,6 @@
-import type { Ficha, Paciente, Prioridad } from '../../src/types.ts'
-import redSalud from '../../data/red-salud.json'
-import traslados from '../../data/traslados.json'
+import type { Ficha, Paciente, Prioridad } from '../../src/types.js'
+import redSalud from '../../data/red-salud.json' with { type: 'json' }
+import traslados from '../../data/traslados.json' with { type: 'json' }
 
 interface Hospital {
   id: string

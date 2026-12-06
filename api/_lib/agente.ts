@@ -1,7 +1,7 @@
 import type OpenAI from 'openai'
-import type { Derivacion, Ficha, Paciente, PasoDerivacion } from '../../src/types.ts'
-import { crearHerramientas, definicionesHerramientas, formatoHora, type Hospital, type Traslado } from './herramientas.ts'
-import { getClient, iaDisponible, modelo } from './ia.ts'
+import type { Derivacion, Ficha, Paciente, PasoDerivacion } from '../../src/types.js'
+import { crearHerramientas, definicionesHerramientas, formatoHora, type Hospital, type Traslado } from './herramientas.js'
+import { getClient, iaDisponible, modelo } from './ia.js'
 
 export type Emitir = (paso: PasoDerivacion) => void
 

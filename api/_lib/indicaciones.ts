@@ -1,5 +1,5 @@
-import type { Ficha, Paciente } from '../../src/types.ts'
-import redSalud from '../../data/red-salud.json'
+import type { Ficha, Paciente } from '../../src/types.js'
+import redSalud from '../../data/red-salud.json' with { type: 'json' }
 
 const { telefono } = redSalud.posta
 

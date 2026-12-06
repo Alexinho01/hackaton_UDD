@@ -1,6 +1,6 @@
-import type { Alerta, Ficha, Paciente } from '../../src/types.ts'
-import { generarFicha, normalizar } from './ficha-local.ts'
-import { combinarAlertas } from './reglas.ts'
+import type { Alerta, Ficha, Paciente } from '../../src/types.js'
+import { generarFicha, normalizar } from './ficha-local.js'
+import { combinarAlertas } from './reglas.js'
 
 // Sin las variables IA_* la demo igual muestra alertas de ambas fuentes.
 // shortcut: dos patrones fijos en vez de IA; se reemplaza al configurar la key.

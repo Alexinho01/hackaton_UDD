@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import type { Ficha } from '../src/types.ts'
-import { crearAtencion, listarAtenciones } from './_lib/db.ts'
+import type { Ficha } from '../src/types.js'
+import { crearAtencion, listarAtenciones } from './_lib/db.js'
 
 const FALLO_BASE = 'No pudimos acceder a la base de datos. Inténtalo de nuevo.'
 

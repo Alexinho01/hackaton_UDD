@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Atencion, Derivacion, Ficha } from '../../src/types.ts'
+import type { Atencion, Derivacion, Ficha } from '../../src/types.js'
 
 const ORDEN_PRIORIDAD = { alta: 0, media: 1, baja: 2 }
 
