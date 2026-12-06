@@ -172,6 +172,26 @@ function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorr
   )
 }
 
+import { PREFIJO_BORRADOR } from '../estado/borrador'
+
+interface Borrador {
+  texto: string
+  ficha?: Ficha
+  motivo: string
+  sintomas: string
+  signos: SignosVitales
+  medicamentos: string
+  indicaciones: string
+}
+
+function leerBorrador(clave: string): Borrador | null {
+  try {
+    return JSON.parse(localStorage.getItem(clave) ?? 'null') as Borrador | null
+  } catch {
+    return null
+  }
+}
+
 // Guía de qué dictar; cada punto se marca cuando el texto ya lo menciona.
 const GUIA: { texto: string; ejemplo: string; re: RegExp }[] = [
   { texto: 'Motivo y desde cuándo', ejemplo: '«viene por mareo desde ayer»', re: /\b(viene|consulta|control|dolor|fiebre|mareo|tos|v[oó]mito|desde|hace \w+ (d[ií]as?|horas?|semanas?))/i },
@@ -244,16 +264,31 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       montada.current = false
     }
   }, [])
-  const [texto, setTexto] = useState(existente?.transcripcion ?? '')
+  // La ficha solo se guarda al decidir; el borrador evita perder lo dictado y corregido si el
+  // profesional sale antes (flecha, otra app, recarga).
+  const claveBorrador = `${PREFIJO_BORRADOR}${paciente.id}`
+  const [borrador] = useState(() => leerBorrador(claveBorrador))
+  const [texto, setTexto] = useState(borrador?.texto ?? existente?.transcripcion ?? '')
   const [corrigiendo, setCorrigiendo] = useState(false)
-  const [ficha, setFicha] = useState<Ficha | undefined>(existente)
+  const [ficha, setFicha] = useState<Ficha | undefined>(borrador?.ficha ?? existente)
   const [esEjemplo, setEsEjemplo] = useState(false)
   const [detalleError, setDetalleError] = useState('')
-  const [motivo, setMotivo] = useState(existente?.motivoConsulta ?? '')
-  const [sintomas, setSintomas] = useState(existente?.sintomas.join('\n') ?? '')
-  const [signos, setSignos] = useState<SignosVitales>(existente?.signos ?? {})
-  const [medicamentos, setMedicamentos] = useState(existente?.medicamentosActuales.join('\n') ?? '')
-  const [indicaciones, setIndicaciones] = useState(existente?.indicacionesPaciente ?? '')
+  const [motivo, setMotivo] = useState(borrador?.motivo ?? existente?.motivoConsulta ?? '')
+  const [sintomas, setSintomas] = useState(borrador?.sintomas ?? existente?.sintomas.join('\n') ?? '')
+  const [signos, setSignos] = useState<SignosVitales>(borrador?.signos ?? existente?.signos ?? {})
+  const [medicamentos, setMedicamentos] = useState(borrador?.medicamentos ?? existente?.medicamentosActuales.join('\n') ?? '')
+  const [indicaciones, setIndicaciones] = useState(borrador?.indicaciones ?? existente?.indicacionesPaciente ?? '')
+
+  useEffect(() => {
+    if (guardando.current) return
+    const vacio = !texto.trim() && !ficha
+    try {
+      if (vacio) localStorage.removeItem(claveBorrador)
+      else localStorage.setItem(claveBorrador, JSON.stringify({ texto, ficha, motivo, sintomas, signos, medicamentos, indicaciones } satisfies Borrador))
+    } catch {
+      // Sin espacio o en modo privado: se sigue trabajando, solo que sin borrador.
+    }
+  }, [claveBorrador, texto, ficha, motivo, sintomas, signos, medicamentos, indicaciones])
 
   const dictado = useDictado((t) => setTexto((previo) => (previo ? `${previo} ${t}` : t)))
 
@@ -304,7 +339,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
 
   // El paso vive en la URL para que el atrás nativo retroceda de paso; sin ficha no hay nada que revisar.
   const pedido = params.get('paso')
-  const pasoUrl = pedido === 'dictar' || pedido === 'revisar' || pedido === 'indicaciones' ? pedido : existente ? 'revisar' : 'dictar'
+  const pasoUrl = pedido === 'dictar' || pedido === 'revisar' || pedido === 'indicaciones' ? pedido : existente || borrador?.ficha ? 'revisar' : 'dictar'
   const paso: Paso = transitorio ?? (pasoUrl !== 'dictar' && !vista ? 'dictar' : pasoUrl)
   const desde = (location.state as { desde?: Paso } | null)?.desde
 
@@ -334,6 +369,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       medicamentosActuales: lineas(medicamentos),
       indicacionesPaciente: indicacionesFinales,
     })
+    localStorage.removeItem(claveBorrador)
     navigate(destino, { replace: true })
   }
 
