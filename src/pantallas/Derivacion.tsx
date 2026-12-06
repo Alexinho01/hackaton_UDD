@@ -92,7 +92,7 @@ export default function Derivacion() {
   const ficha = obtenerFicha(id)
   const [pasos, setPasos] = useState<PasoDerivacion[]>([])
   const [fin, setFin] = useState<DerivacionT | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ texto: string; reintentable: boolean } | null>(null)
   const [intento, setIntento] = useState(0)
   const [editando, setEditando] = useState(false)
   const [texto, setTexto] = useState('')
@@ -109,7 +109,11 @@ export default function Derivacion() {
           body: JSON.stringify({ ficha: ficha, paciente: paciente }),
           signal: ctl.signal,
         })
-        if (!resp.ok || !resp.body) throw new Error('El servidor no respondió')
+        if (!resp.ok || !resp.body) {
+          const cuerpo = (await resp.json().catch(() => null)) as { error?: string } | null
+          setError({ texto: cuerpo?.error ?? 'El servidor no respondió', reintentable: resp.status >= 500 })
+          return
+        }
         const lector = resp.body.pipeThrough(new TextDecoderStream()).getReader()
         let resto = ''
         for (;;) {
@@ -127,11 +131,11 @@ export default function Derivacion() {
               setFin(ev.fin)
               setTexto(ev.fin.mensajePaciente.texto)
             }
-            if (ev.error) setError(ev.error)
+            if (ev.error) setError({ texto: ev.error, reintentable: true })
           }
         }
       } catch (e) {
-        if (!ctl.signal.aborted) setError((e as Error).message)
+        if (!ctl.signal.aborted) setError({ texto: (e as Error).message, reintentable: true })
       }
     })()
     return () => ctl.abort()
@@ -260,10 +264,16 @@ export default function Derivacion() {
           <p style={{ margin: `0 0 ${theme.space.sm}`, color: theme.colors.alertaRoja, fontWeight: theme.font.weight.bold }}>
             No pudimos completar la derivación
           </p>
-          <p style={{ margin: `0 0 ${theme.space.md}` }}>{error}</p>
-          <button type="button" style={botonPrimario} onClick={reintentar}>
-            Reintentar
-          </button>
+          <p style={{ margin: `0 0 ${theme.space.md}` }}>{error.texto}</p>
+          {error.reintentable ? (
+            <button type="button" style={botonPrimario} onClick={reintentar}>
+              Reintentar
+            </button>
+          ) : (
+            <button type="button" style={botonPrimario} onClick={() => navigate(`/atencion/${paciente.id}`)}>
+              Volver a la ficha
+            </button>
+          )}
         </div>
       )}
 
