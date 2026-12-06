@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import Boton from '../componentes/Boton'
 import datosPacientes from '../../data/pacientes.json'
 import { theme } from '../theme'
@@ -179,6 +181,7 @@ function Tarjeta({ d }: { d: Derivacion }) {
 }
 
 export default function Bandeja() {
+  const navigate = useNavigate()
   const [lista, setLista] = useState<Derivacion[] | null>(null)
   const [fallo, setFallo] = useState(false)
 
@@ -208,7 +211,29 @@ export default function Bandeja() {
 
   return (
     <main style={{ maxWidth: theme.anchoMax, margin: '0 auto' }}>
-      <h1 style={{ margin: `0 0 ${theme.space.md}`, fontSize: theme.font.size.xl }}>Derivaciones recibidas</h1>
+      {/* La app corre en standalone: sin esta vuelta no hay botón atrás y la bandeja queda sin salida. */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: theme.space.sm, margin: `0 0 ${theme.space.md}` }}>
+        <button
+          type="button"
+          onClick={() => navigate('/')}
+          aria-label="Volver a la lista de pacientes"
+          style={{
+            minWidth: theme.touchMin,
+            minHeight: theme.touchMin,
+            display: 'grid',
+            placeItems: 'center',
+            background: theme.colors.superficie,
+            color: theme.colors.primario,
+            border: `1px solid ${theme.colors.primario}`,
+            borderRadius: theme.radius.md,
+            cursor: 'pointer',
+            flexShrink: 0,
+          }}
+        >
+          <ArrowLeft size={22} aria-hidden="true" />
+        </button>
+        <h1 style={{ margin: 0, fontSize: theme.font.size.xl }}>Derivaciones recibidas</h1>
+      </div>
 
       {lista && (
         <div style={{ display: 'flex', gap: theme.space.sm, flexWrap: 'wrap', marginBottom: theme.space.md }}>

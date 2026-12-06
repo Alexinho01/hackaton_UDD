@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Stethoscope } from 'lucide-react'
+import Boton from '../componentes/Boton'
 import { useEstado } from '../estado/contexto'
 import { theme } from '../theme'
 
@@ -45,6 +47,16 @@ export default function Inicio() {
         <h1 style={{ margin: 0, fontSize: theme.font.size.xl, lineHeight: theme.font.lineHeight }}>Posta Rural Las Palmas</h1>
         <p style={{ margin: 0, color: theme.colors.textoSuave, fontSize: theme.font.size.md }}>Pacientes de hoy</p>
       </header>
+
+      {/* Única entrada a la bandeja: sin esto solo se llega escribiendo la URL. */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: theme.space.md }}>
+        <Boton variante="secundario" onClick={() => navigate('/bandeja')}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: theme.space.sm }}>
+            <Stethoscope size={20} aria-hidden="true" />
+            Bandeja del médico
+          </span>
+        </Boton>
+      </div>
 
       {error && <p role="alert" style={aviso}>{error}</p>}
 
