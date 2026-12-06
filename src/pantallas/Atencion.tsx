@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { CircleCheck, Mic } from 'lucide-react'
+import { CircleAlert, CircleCheck, Mic, Pencil } from 'lucide-react'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
 import BannerPrioridad from '../componentes/BannerPrioridad'
 import Boton from '../componentes/Boton'
@@ -69,6 +69,109 @@ function Cabecera({ paciente }: { paciente: Paciente }) {
   )
 }
 
+const enlace: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: theme.space.xs,
+  minHeight: theme.touchMin,
+  padding: `0 ${theme.space.sm}`,
+  border: 0,
+  background: 'none',
+  color: theme.colors.primario,
+  fontFamily: 'inherit',
+  fontSize: theme.font.size.callout,
+  fontWeight: theme.font.weight.semibold,
+  cursor: 'pointer',
+}
+
+const numero = (n: number) => String(n).replace('.', ',')
+
+// El color de cada signo sale de las mismas reglas de la ficha, evaluadas con ese signo solo.
+function tonoSigno(signos: SignosVitales, paciente: Paciente) {
+  const alertas = evaluarReglas(signos, paciente)
+  if (alertas.some((a) => a.severidad === 'roja')) return theme.tonos.rojo
+  if (alertas.length) return theme.tonos.naranja
+  return null
+}
+
+function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorregir }: {
+  paciente: Paciente
+  motivo: string
+  sintomas: string[]
+  signos: SignosVitales
+  medicamentos: string[]
+  onCorregir: () => void
+}) {
+  const { paSistolica: sis, paDiastolica: dia } = signos
+  const chips: { nombre: string; valor: string; unidad: string; solo: SignosVitales }[] = [
+    ...(sis || dia ? [{ nombre: 'Presión', valor: `${sis ?? '?'}/${dia ?? '?'}`, unidad: 'mmHg', solo: { paSistolica: sis, paDiastolica: dia } }] : []),
+    ...(signos.fc ? [{ nombre: 'Pulso', valor: String(signos.fc), unidad: 'lpm', solo: { fc: signos.fc } }] : []),
+    ...(signos.satO2 ? [{ nombre: 'Saturación', valor: String(signos.satO2), unidad: '%', solo: { satO2: signos.satO2 } }] : []),
+    ...(signos.temperatura ? [{ nombre: 'Temperatura', valor: numero(signos.temperatura), unidad: '°C', solo: { temperatura: signos.temperatura } }] : []),
+    ...(signos.glicemia ? [{ nombre: 'Glicemia', valor: String(signos.glicemia), unidad: 'mg/dL', solo: { glicemia: signos.glicemia } }] : []),
+    ...(signos.fr ? [{ nombre: 'Respiración', valor: String(signos.fr), unidad: 'rpm', solo: { fr: signos.fr } }] : []),
+  ]
+  return (
+    <section aria-labelledby="titulo-entendido">
+      <Tarjeta>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md, padding: theme.space.md }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: theme.space.sm }}>
+            <h2 id="titulo-entendido" style={{ ...etiqueta, margin: 0, fontWeight: theme.font.weight.normal }}>Lo que entendió el asistente</h2>
+            <button type="button" className="pulsable" onClick={onCorregir} style={{ ...enlace, marginRight: `-${theme.space.sm}` }}>
+              <Pencil size={theme.icono.sm} aria-hidden="true" />
+              Corregir
+            </button>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.sm }}>
+            <strong style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>{motivo || 'Sin motivo de consulta'}</strong>
+            {sintomas.length > 0 && (
+              <ul aria-label="Síntomas" style={{ display: 'flex', flexWrap: 'wrap', gap: theme.space.xs, margin: 0, padding: 0, listStyle: 'none' }}>
+                {sintomas.map((s) => (
+                  <li key={s} style={{ padding: `${theme.space.xs} ${theme.space.sm}`, borderRadius: theme.radius.pill, background: theme.tonos.gris.fondo, fontSize: theme.font.size.subhead }}>{s}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {chips.length === 0 ? (
+            <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>No se dictaron signos vitales.</p>
+          ) : (
+            <ul aria-label="Signos vitales" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: theme.space.sm, margin: 0, padding: 0, listStyle: 'none' }}>
+              {chips.map(({ nombre, valor, unidad, solo }) => {
+                const tono = tonoSigno(solo, paciente)
+                return (
+                  <li
+                    key={nombre}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 0,
+                      minWidth: 0,
+                      padding: theme.space.sm,
+                      borderRadius: theme.radius.md,
+                      background: tono?.fondo ?? theme.tonos.gris.fondo,
+                      color: tono?.texto ?? theme.colors.texto,
+                    }}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: theme.space.xs, fontSize: theme.font.size.footnote, color: tono?.texto ?? theme.colors.textoSuave }}>
+                      {nombre}
+                      {tono && <CircleAlert size={theme.icono.sm} role="img" aria-label="fuera de rango" style={{ flexShrink: 0 }} />}
+                    </span>
+                    <span style={{ fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold, fontVariantNumeric: 'tabular-nums' }}>{valor}</span>
+                    <span style={{ fontSize: theme.font.size.footnote }}>{unidad}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {medicamentos.length > 0 && (
+            <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>Toma: {medicamentos.join(' · ')}</p>
+          )}
+        </div>
+      </Tarjeta>
+    </section>
+  )
+}
+
 // Safari en iOS falla seguido con el dictado continuo, sobre todo después de reproducir audio.
 // El iPad nuevo se presenta como Mac, por eso el chequeo de pantalla táctil.
 const ES_IOS =
@@ -104,6 +207,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     }
   }, [])
   const [texto, setTexto] = useState(existente?.transcripcion ?? '')
+  const [corrigiendo, setCorrigiendo] = useState(false)
   const [ficha, setFicha] = useState<Ficha | undefined>(existente)
   const [esEjemplo, setEsEjemplo] = useState(false)
   const [detalleError, setDetalleError] = useState('')
@@ -129,6 +233,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       setSignos(resultado.ficha.signos)
       setMedicamentos(resultado.ficha.medicamentosActuales.join('\n'))
       setIndicaciones(resultado.ficha.indicacionesPaciente)
+      setCorrigiendo(false)
       // Si salió de la pantalla mientras cargaba, navegar acá lo arrastraría de vuelta.
       if (!montada.current) return
       setTransitorio(null)
@@ -312,7 +417,9 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               {vista.sugerencia.derivar ? (
                 <BannerPrioridad prioridad={vista.sugerencia.prioridad}>
                   <strong style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>{vista.sugerencia.especialidad}</strong>
-                  <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.texto }}>{vista.sugerencia.justificacion}</span>
+                  {senales.length === 0 && (
+                    <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.texto }}>{vista.sugerencia.justificacion}</span>
+                  )}
                 </BannerPrioridad>
               ) : (
                 <Tarjeta>
@@ -342,33 +449,13 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                   )}
                 </Tarjeta>
               </section>
-              {sugerenciasIA.length > 0 && (
-                <section aria-label="Sugerencias de la IA para el médico" style={columna}>
-                  <strong style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>Sugerencias de la IA para el médico</strong>
-                  <ListaSugerencias
-                    alertas={sugerenciasIA}
-                    aviso={
-                      signosCambiaron && (
-                        <p style={{ margin: 0, fontSize: theme.font.size.footnote, color: theme.colors.textoSuave }}>
-                          La IA hizo estas sugerencias con los datos dictados, antes de tu corrección.
-                        </p>
-                      )
-                    }
-                  />
-                </section>
-              )}
             </div>
 
-            {vista.sugerencia.derivar ? (
-              <Boton variante="secundario" ancho="completo" onClick={() => ir('indicaciones')}>Cerrar sin derivar</Boton>
-            ) : (
-              <Boton variante="secundario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar igual</Boton>
-            )}
-
+            {corrigiendo ? (
             <section aria-labelledby="titulo-datos" style={columna}>
               <div>
                 <h2 id="titulo-datos" style={{ margin: 0, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold }}>Datos de la ficha</h2>
-                <p style={{ margin: `${theme.space.xs} 0 0`, fontSize: theme.font.size.callout, color: theme.colors.textoSuave }}>Corrige lo que el dictado haya entendido mal</p>
+                <p style={{ margin: `${theme.space.xs} 0 0`, fontSize: theme.font.size.callout, color: theme.colors.textoSuave }}>Corrige lo que el dictado haya entendido mal. Las alarmas se recalculan solas.</p>
               </div>
             <label style={etiqueta}>
               Motivo de consulta
@@ -401,10 +488,47 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               Medicamentos actuales (uno por línea)
               <textarea value={medicamentos} onChange={(e) => setMedicamentos(e.target.value)} rows={4} style={{ ...campo, resize: 'vertical' }} />
             </label>
+            <Boton variante="secundario" ancho="completo" onClick={() => setCorrigiendo(false)}>Listo, ver resumen</Boton>
             </section>
+            ) : (
+              <ResumenFicha
+                paciente={paciente}
+                motivo={motivo.trim()}
+                sintomas={lineas(sintomas)}
+                signos={signos}
+                medicamentos={lineas(medicamentos)}
+                onCorregir={() => setCorrigiendo(true)}
+              />
+            )}
+
+            {sugerenciasIA.length > 0 && (
+                <section aria-label="Sugerencias de la IA para el médico" style={columna}>
+                  <strong style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>Sugerencias de la IA para el médico</strong>
+                  <ListaSugerencias
+                    alertas={sugerenciasIA}
+                    aviso={
+                      signosCambiaron && (
+                        <p style={{ margin: 0, fontSize: theme.font.size.footnote, color: theme.colors.textoSuave }}>
+                          La IA hizo estas sugerencias con los datos dictados, antes de tu corrección.
+                        </p>
+                      )
+                    }
+                  />
+                </section>
+              )}
+
+            {vista.sugerencia.derivar ? (
+              <Boton variante="secundario" ancho="completo" onClick={() => ir('indicaciones')}>Cerrar sin derivar</Boton>
+            ) : (
+              <Boton variante="secundario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar igual</Boton>
+            )}
+
 
             {/* Sin esto, un paciente con ficha guardada nunca vuelve a mostrar el dictado. */}
-            <Boton variante="secundario" ancho="completo" onClick={() => atrasA('dictar')}>Dictar de nuevo</Boton>
+            <button type="button" className="pulsable" onClick={() => atrasA('dictar')} style={{ ...enlace, alignSelf: 'center', fontWeight: theme.font.weight.normal }}>
+              <Mic size={theme.icono.sm} aria-hidden="true" />
+              Dictar de nuevo
+            </button>
           </div>
         )}
 
