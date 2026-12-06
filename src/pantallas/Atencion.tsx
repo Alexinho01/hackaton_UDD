@@ -39,13 +39,28 @@ const avisoBase: CSSProperties = {
   borderRadius: theme.radius.md,
   fontSize: theme.font.size.md,
 }
-const avisoRojo: CSSProperties = { ...avisoBase, background: theme.colors.alertaRojaFondo, color: theme.colors.alertaRoja }
-const avisoAmarillo: CSSProperties = { ...avisoBase, background: theme.colors.alertaAmarillaFondo, color: theme.colors.alertaAmarilla }
+const avisoRojo: CSSProperties = { ...avisoBase, background: theme.colors.alertaRojaFondo, color: theme.colors.alertaRoja, border: `1px solid ${theme.colors.alertaRoja}` }
+const avisoAmarillo: CSSProperties = { ...avisoBase, background: theme.colors.alertaAmarillaFondo, color: theme.colors.alertaAmarilla, border: `1px solid ${theme.colors.alertaAmarilla}` }
 
-const etiqueta: CSSProperties = { display: 'flex', flexDirection: 'column', gap: theme.space.xs, fontSize: theme.font.size.md, fontWeight: theme.font.weight.medium }
+const panel: CSSProperties = {
+  margin: 0,
+  padding: theme.space.lg,
+  textAlign: 'center',
+  background: theme.colors.superficie,
+  color: theme.colors.texto,
+  border: `1px solid ${theme.colors.borde}`,
+  borderRadius: theme.radius.md,
+  boxShadow: theme.shadow.card,
+  fontSize: theme.font.size.md,
+  fontWeight: theme.font.weight.medium,
+}
+
+const etiqueta: CSSProperties = { display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0, fontSize: theme.font.size.md, fontWeight: theme.font.weight.medium }
 
 const campo: CSSProperties = {
   width: '100%',
+  maxWidth: '100%',
+  minWidth: 0,
   boxSizing: 'border-box',
   minHeight: theme.touchMin,
   padding: theme.space.sm,
@@ -175,15 +190,21 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               aria-pressed={dictado.escuchando}
               onClick={dictado.escuchando ? dictado.detener : dictado.iniciar}
               style={{
+                boxSizing: 'border-box',
                 width: '100%',
+                maxWidth: '100%',
                 minHeight: theme.touchGrande,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                flexWrap: 'wrap',
                 gap: theme.space.sm,
+                padding: `${theme.space.sm} ${theme.space.md}`,
                 fontFamily: 'inherit',
                 fontSize: theme.font.size.lg,
                 fontWeight: theme.font.weight.bold,
+                lineHeight: theme.font.lineHeight,
+                textAlign: 'center',
                 cursor: 'pointer',
                 borderRadius: theme.radius.md,
                 color: dictado.escuchando ? theme.colors.alertaRoja : theme.colors.primarioTexto,
@@ -195,7 +216,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               {dictado.escuchando ? 'Detener · Escuchando…' : 'Dictar'}
             </button>
           ) : (
-            <p style={{ ...avisoBase, background: theme.colors.superficieSuave, color: theme.colors.textoSuave }}>
+            <p style={{ ...avisoBase, background: theme.colors.superficie, color: theme.colors.texto, border: `1px solid ${theme.colors.borde}` }}>
               Este navegador no permite dictar. Escribe la atención a mano.
             </p>
           )}
@@ -209,7 +230,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       )}
 
       {paso === 'cargando' && (
-        <div role="status" style={{ ...columna, padding: theme.space.lg, textAlign: 'center' }}>
+        <div role="status" aria-busy="true" style={{ ...panel, display: 'flex', flexDirection: 'column', gap: theme.space.sm }}>
           <p style={{ margin: 0, fontSize: theme.font.size.lg, fontWeight: theme.font.weight.bold }}>Armando la ficha…</p>
           <p style={{ margin: 0, color: theme.colors.textoSuave }}>La IA ordena lo que dictaste; tú revisas y decides.</p>
         </div>
@@ -232,14 +253,14 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
 
           <section aria-label="Alertas" style={columna}>
             {ficha.alertas.length === 0 ? (
-              <p style={{ ...avisoBase, background: theme.colors.okFondo, color: theme.colors.ok, fontWeight: theme.font.weight.bold }}>
+              <p style={{ ...avisoBase, background: theme.colors.okFondo, color: theme.colors.ok, border: `1px solid ${theme.colors.ok}`, fontWeight: theme.font.weight.bold }}>
                 Sin señales de alarma
               </p>
             ) : (
               ficha.alertas.map((alerta) => {
                 const sev = SEVERIDAD[alerta.severidad]
                 return (
-                  <div key={alerta.senal} style={{ ...tarjeta, background: sev.fondo, color: sev.color }}>
+                  <div key={alerta.senal} style={{ ...tarjeta, background: sev.fondo, color: sev.color, border: `1px solid ${sev.color}` }}>
                     <span style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.medium }}>
                       {sev.etiqueta} · {alerta.fuente === 'regla' ? 'Regla' : 'IA'}
                     </span>
@@ -320,7 +341,7 @@ export default function Atencion() {
   if (!paciente) {
     return (
       <main style={{ maxWidth: theme.anchoMax, margin: '0 auto', ...columna }}>
-        <p role="alert" style={{ ...avisoRojo, textAlign: 'center' }}>No encontramos a este paciente</p>
+        <p role="alert" style={{ ...avisoRojo, textAlign: 'center', fontWeight: theme.font.weight.bold }}>No encontramos a este paciente</p>
         <Boton variante="primario" ancho="completo" onClick={() => navigate('/')}>Volver al inicio</Boton>
       </main>
     )
@@ -330,7 +351,7 @@ export default function Atencion() {
   if (cargando) {
     return (
       <main style={{ maxWidth: theme.anchoMax, margin: '0 auto', ...columna }}>
-        <p role="status" style={{ textAlign: 'center', color: theme.colors.textoSuave }}>Cargando la atención…</p>
+        <p role="status" aria-busy="true" style={panel}>Cargando la atención…</p>
       </main>
     )
   }

@@ -34,8 +34,12 @@ const tarjeta: CSSProperties = {
   padding: theme.space.md,
 }
 const boton: CSSProperties = {
+  boxSizing: 'border-box',
+  width: '100%',
+  maxWidth: '100%',
   minHeight: theme.touchMin,
-  padding: `0 ${theme.space.md}`,
+  minWidth: theme.touchMin,
+  padding: `${theme.space.sm} ${theme.space.md}`,
   borderRadius: theme.radius.md,
   border: `1px solid ${theme.colors.primario}`,
   background: theme.colors.superficie,
@@ -43,7 +47,34 @@ const boton: CSSProperties = {
   fontFamily: 'inherit',
   fontSize: theme.font.size.md,
   fontWeight: theme.font.weight.bold,
+  lineHeight: theme.font.lineHeight,
+  textAlign: 'center',
+  whiteSpace: 'normal',
   cursor: 'pointer',
+}
+
+const panel: CSSProperties = {
+  margin: 0,
+  padding: theme.space.lg,
+  textAlign: 'center',
+  background: theme.colors.superficie,
+  color: theme.colors.texto,
+  border: `1px solid ${theme.colors.borde}`,
+  borderRadius: theme.radius.md,
+  boxShadow: theme.shadow.card,
+  fontSize: theme.font.size.md,
+  fontWeight: theme.font.weight.medium,
+}
+
+const avisoRojo: CSSProperties = {
+  margin: 0,
+  padding: theme.space.md,
+  borderRadius: theme.radius.md,
+  background: theme.colors.alertaRojaFondo,
+  color: theme.colors.alertaRoja,
+  border: `1px solid ${theme.colors.alertaRoja}`,
+  fontSize: theme.font.size.md,
+  fontWeight: theme.font.weight.bold,
 }
 const botonPrimario: CSSProperties = { ...boton, background: theme.colors.primario, color: theme.colors.primarioTexto }
 
@@ -120,8 +151,8 @@ export default function Derivacion() {
 
   if (!paciente) {
     return (
-      <main style={{ maxWidth: theme.anchoMax, margin: '0 auto' }}>
-        <p>No encontramos a este paciente</p>
+      <main style={{ maxWidth: theme.anchoMax, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
+        <p role="alert" style={avisoRojo}>No encontramos a este paciente</p>
         <Boton variante="primario" ancho="completo" onClick={() => navigate('/')}>Volver al inicio</Boton>
       </main>
     )
@@ -131,7 +162,7 @@ export default function Derivacion() {
   if (cargandoEstado) {
     return (
       <main style={{ maxWidth: theme.anchoMax, margin: '0 auto' }}>
-        <p role="status" style={{ margin: 0, color: theme.colors.textoSuave }}>Cargando la ficha…</p>
+        <p role="status" aria-busy="true" style={panel}>Cargando la ficha…</p>
       </main>
     )
   }
@@ -139,7 +170,7 @@ export default function Derivacion() {
     return (
       <main style={{ maxWidth: theme.anchoMax, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
         <h1 style={{ margin: 0, fontSize: theme.font.size.lg }}>{paciente.nombre}</h1>
-        <p style={{ margin: 0, color: theme.colors.textoSuave }}>
+        <p style={panel}>
           Todavía no hay una ficha para derivar. Atiende al paciente y vuelve desde ahí.
         </p>
         <Boton variante="primario" ancho="completo" onClick={() => navigate(`/atencion/${paciente.id}`)}>
@@ -178,7 +209,11 @@ export default function Derivacion() {
         <h2 id="titulo-pasos" style={{ fontSize: theme.font.size.md, margin: `0 0 ${theme.space.sm}` }}>
           Coordinando la derivación
         </h2>
-        {cargando && <p style={{ ...tarjeta, margin: 0, color: theme.colors.textoSuave }}>Preparando la derivación…</p>}
+        {cargando && (
+          <p role="status" aria-busy="true" style={{ ...panel, margin: 0 }}>
+            Preparando la derivación…
+          </p>
+        )}
         <ol aria-live="polite" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {pasos.map((p, i) => {
             const e = ESTADOS[p.estado]
@@ -236,17 +271,17 @@ export default function Derivacion() {
             <h2 id="titulo-resumen" style={{ fontSize: theme.font.size.md, margin: `0 0 ${theme.space.sm}` }}>
               Resumen
             </h2>
-            <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: `${theme.space.xs} ${theme.space.md}` }}>
+            <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr)', gap: `${theme.space.xs} ${theme.space.md}` }}>
               <dt style={{ color: theme.colors.textoSuave }}>Hospital</dt>
-              <dd style={{ margin: 0 }}>{fin.hospital}</dd>
+              <dd style={{ margin: 0, minWidth: 0 }}>{fin.hospital}</dd>
               <dt style={{ color: theme.colors.textoSuave }}>Hora</dt>
-              <dd style={{ margin: 0 }}>{hora(fin.hora)}</dd>
+              <dd style={{ margin: 0, minWidth: 0 }}>{hora(fin.hora)}</dd>
               <dt style={{ color: theme.colors.textoSuave }}>Traslado</dt>
-              <dd style={{ margin: 0 }}>
+              <dd style={{ margin: 0, minWidth: 0 }}>
                 {fin.traslado.tipo}, sale a las {horaCorta(fin.traslado.salida)}
               </dd>
               <dt style={{ color: theme.colors.textoSuave }}>Familia</dt>
-              <dd style={{ margin: 0 }}>
+              <dd style={{ margin: 0, minWidth: 0 }}>
                 {paciente.contactoFamiliar.nombre} ({paciente.contactoFamiliar.relacion.toLowerCase()}) avisada
               </dd>
             </dl>
@@ -279,11 +314,26 @@ export default function Derivacion() {
               </div>
             )}
             <p style={{ color: theme.colors.textoSuave, fontSize: theme.font.size.sm }}>Revísalo antes de enviarlo: decide el TENS.</p>
-            <div style={{ display: 'flex', gap: theme.space.sm, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.sm }}>
               <button type="button" style={boton} onClick={() => setEditando((v) => !v)}>
                 {editando ? 'Listo' : 'Editar'}
               </button>
-              <button type="button" style={{ ...botonPrimario, flex: 1 }} onClick={aprobar} disabled={!texto.trim()}>
+              <button
+                type="button"
+                style={{
+                  ...botonPrimario,
+                  ...(texto.trim()
+                    ? null
+                    : {
+                        background: theme.colors.superficieSuave,
+                        color: theme.colors.textoSuave,
+                        borderColor: theme.colors.borde,
+                        cursor: 'not-allowed',
+                      }),
+                }}
+                onClick={aprobar}
+                disabled={!texto.trim()}
+              >
                 Aprobar y enviar
               </button>
             </div>

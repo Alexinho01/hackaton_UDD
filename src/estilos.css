@@ -1,0 +1,33 @@
+/* Sin border-box, un botón al 100% más su padding se sale de los 390 px. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-wrap: break-word;
+}
+
+body {
+  margin: 0;
+  /* Igual que theme.colors.fondo: el rebote del scroll no deja una franja blanca. */
+  background: #f7f3ec;
+}
+
+input,
+textarea,
+select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* El anillo usa el marco oscuro: sobre el crema se ve, y queda fuera del botón verde. */
+:focus-visible {
+  outline: 3px solid #1f1b16;
+  outline-offset: 2px;
+}
+
+button:active:not(:disabled) {
+  opacity: 0.92;
+}

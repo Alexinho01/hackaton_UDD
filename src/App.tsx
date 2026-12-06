@@ -26,7 +26,7 @@ export default function App() {
         background: theme.colors.fondo,
         color: theme.colors.texto,
         fontFamily: theme.font.family,
-        padding: theme.space.lg,
+        padding: `max(${theme.space.lg}, env(safe-area-inset-top)) max(${theme.space.md}, env(safe-area-inset-right)) max(${theme.space.lg}, env(safe-area-inset-bottom)) max(${theme.space.md}, env(safe-area-inset-left))`,
       }}
     >
       <ProveedorEstado>

@@ -32,14 +32,19 @@ export default function Boton({ children, onClick, variante, disabled = false, t
       onClick={onClick}
       disabled={disabled}
       style={{
+        boxSizing: 'border-box',
+        maxWidth: '100%',
         minHeight: theme.touchMin,
         minWidth: theme.touchMin,
         width: ancho === 'completo' ? '100%' : 'auto',
-        padding: `0 ${theme.space.md}`,
+        padding: `${theme.space.sm} ${theme.space.md}`,
         borderRadius: theme.radius.md,
         fontFamily: 'inherit',
         fontSize: theme.font.size.md,
         fontWeight: theme.font.weight.bold,
+        lineHeight: theme.font.lineHeight,
+        textAlign: 'center',
+        whiteSpace: 'normal',
         cursor: 'pointer',
         ...VARIANTES[variante],
         ...(disabled ? DESHABILITADO : null),
