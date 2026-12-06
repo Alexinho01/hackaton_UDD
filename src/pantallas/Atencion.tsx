@@ -1,5 +1,5 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CircleCheck, Mic } from 'lucide-react'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
 import BannerPrioridad from '../componentes/BannerPrioridad'
@@ -11,6 +11,7 @@ import PasosFlujo from '../componentes/PasosFlujo'
 import { campo } from '../componentes/estilos'
 import { useDictado } from '../estado/useDictado'
 import { useEstado } from '../estado/contexto'
+import { useVolver } from '../estado/useVolver'
 import { pedirFicha } from '../servicios/ficha'
 import { normalizar, sugerir } from '../../api/_lib/ficha-local'
 import { combinarAlertas, evaluarReglas } from '../../api/_lib/reglas'
@@ -85,10 +86,22 @@ function Onda() {
 
 function AtencionPaciente({ paciente }: { paciente: Paciente }) {
   const navigate = useNavigate()
+  const volver = useVolver('/')
+  const location = useLocation()
+  const [params] = useSearchParams()
   const { obtenerFicha, guardarFicha } = useEstado()
   const existente = obtenerFicha(paciente.id)
 
-  const [paso, setPaso] = useState<Paso>(existente ? 'revisar' : 'dictar')
+  // cargando y error no van en la URL: no son un lugar al que se pueda volver.
+  const [transitorio, setTransitorio] = useState<'cargando' | 'error' | null>(null)
+  const montada = useRef(true)
+  const enCurso = useRef(false)
+  useEffect(() => {
+    montada.current = true
+    return () => {
+      montada.current = false
+    }
+  }, [])
   const [texto, setTexto] = useState(existente?.transcripcion ?? '')
   const [ficha, setFicha] = useState<Ficha | undefined>(existente)
   const [esEjemplo, setEsEjemplo] = useState(false)
@@ -102,8 +115,10 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
   const dictado = useDictado((t) => setTexto((previo) => (previo ? `${previo} ${t}` : t)))
 
   async function armarFicha(dictada: string) {
+    if (enCurso.current) return
+    enCurso.current = true
     dictado.detener()
-    setPaso('cargando')
+    setTransitorio('cargando')
     try {
       const resultado = await pedirFicha(paciente, dictada)
       setFicha(resultado.ficha)
@@ -113,10 +128,16 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       setSignos(resultado.ficha.signos)
       setMedicamentos(resultado.ficha.medicamentosActuales.join('\n'))
       setIndicaciones(resultado.ficha.indicacionesPaciente)
-      setPaso('revisar')
+      // Si salió de la pantalla mientras cargaba, navegar acá lo arrastraría de vuelta.
+      if (!montada.current) return
+      setTransitorio(null)
+      ir('revisar')
     } catch (e) {
+      if (!montada.current) return
       setDetalleError(e instanceof Error ? e.message : 'Error desconocido')
-      setPaso('error')
+      setTransitorio('error')
+    } finally {
+      enCurso.current = false
     }
   }
 
@@ -134,6 +155,22 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     }
   }, [ficha, signos, paciente])
 
+  // El paso vive en la URL para que el atrás nativo retroceda de paso; sin ficha no hay nada que revisar.
+  const pedido = params.get('paso')
+  const pasoUrl = pedido === 'dictar' || pedido === 'revisar' || pedido === 'indicaciones' ? pedido : existente ? 'revisar' : 'dictar'
+  const paso: Paso = transitorio ?? (pasoUrl !== 'dictar' && !vista ? 'dictar' : pasoUrl)
+  const desde = (location.state as { desde?: Paso } | null)?.desde
+
+  function ir(destino: 'revisar' | 'indicaciones') {
+    navigate(`?paso=${destino}`, { state: { desde: pasoUrl } })
+  }
+  // Si el paso anterior ya está en el historial se retrocede a él; si no, se reemplaza para no duplicarlo.
+  function atrasA(destino: 'dictar' | 'revisar') {
+    if (desde === destino) navigate(-1)
+    else navigate(`?paso=${destino}`, { replace: true })
+  }
+  const flecha = () => (paso === 'indicaciones' ? atrasA('revisar') : paso === 'revisar' && desde === 'dictar' ? navigate(-1) : volver())
+
   const senales = vista?.alertas.filter((a) => a.fuente === 'regla') ?? []
   const sugerenciasIA = vista?.alertas.filter((a) => a.fuente === 'ia') ?? []
 
@@ -149,7 +186,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       medicamentosActuales: lineas(medicamentos),
       indicacionesPaciente: indicacionesFinales,
     })
-    navigate(destino)
+    navigate(destino, { replace: true })
   }
 
   let pie: ReactNode = null
@@ -163,7 +200,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     pie = vista.sugerencia.derivar ? (
       <Boton variante="primario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar</Boton>
     ) : (
-      <Boton variante="primario" ancho="completo" onClick={() => setPaso('indicaciones')}>Cerrar sin derivar</Boton>
+      <Boton variante="primario" ancho="completo" onClick={() => ir('indicaciones')}>Cerrar sin derivar</Boton>
     )
   } else if (paso === 'error') {
     pie = <Boton variante="primario" ancho="completo" onClick={() => armarFicha(texto)}>Reintentar</Boton>
@@ -180,7 +217,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     <Pantalla
       titulo={paciente.nombre}
       subtitulo={`${paciente.edad} años · ${paciente.localidad}`}
-      atras={{ onClick: () => navigate('/'), etiqueta: 'Volver a la lista de pacientes' }}
+      atras={{ onClick: flecha, etiqueta: 'Volver a la lista de pacientes' }}
       rol="Vista del profesional"
       pie={pie}
     >
@@ -258,7 +295,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               <strong>No pudimos armar la ficha</strong>
               <p style={{ margin: 0 }}>{detalleError}</p>
             </Aviso>
-            <Boton variante="secundario" ancho="completo" onClick={() => setPaso('dictar')}>Volver a dictar</Boton>
+            <Boton variante="secundario" ancho="completo" onClick={() => setTransitorio(null)}>Volver a dictar</Boton>
           </div>
         )}
 
@@ -318,7 +355,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
             </div>
 
             {vista.sugerencia.derivar ? (
-              <Boton variante="secundario" ancho="completo" onClick={() => setPaso('indicaciones')}>Cerrar sin derivar</Boton>
+              <Boton variante="secundario" ancho="completo" onClick={() => ir('indicaciones')}>Cerrar sin derivar</Boton>
             ) : (
               <Boton variante="secundario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar igual</Boton>
             )}
@@ -362,7 +399,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
             </section>
 
             {/* Sin esto, un paciente con ficha guardada nunca vuelve a mostrar el dictado. */}
-            <Boton variante="secundario" ancho="completo" onClick={() => setPaso('dictar')}>Dictar de nuevo</Boton>
+            <Boton variante="secundario" ancho="completo" onClick={() => atrasA('dictar')}>Dictar de nuevo</Boton>
           </div>
         )}
 
@@ -380,7 +417,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               placeholder={`Qué hace ${paciente.nombre.split(' ')[0]} con sus medicamentos, cuándo vuelve a control y con qué señales vuelve antes.`}
               style={{ ...campo, resize: 'vertical' }}
             />
-            <Boton variante="secundario" ancho="completo" onClick={() => setPaso('revisar')}>Volver a la ficha</Boton>
+            <Boton variante="secundario" ancho="completo" onClick={() => atrasA('revisar')}>Volver a la ficha</Boton>
           </div>
         )}
       </div>
@@ -396,7 +433,7 @@ export default function Atencion() {
 
   if (!paciente) {
     return (
-      <Pantalla pie={<Boton variante="primario" ancho="completo" onClick={() => navigate('/')}>Volver al inicio</Boton>}>
+      <Pantalla pie={<Boton variante="primario" ancho="completo" onClick={() => navigate('/', { replace: true })}>Volver al inicio</Boton>}>
         <Aviso tono="rojo" role="alert" style={{ textAlign: 'center', fontWeight: theme.font.weight.semibold }}>No encontramos a este paciente</Aviso>
       </Pantalla>
     )

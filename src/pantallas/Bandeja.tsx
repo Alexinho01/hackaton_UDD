@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { useVolver } from '../estado/useVolver'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
 import Boton from '../componentes/Boton'
 import FilaAlerta, { ListaSugerencias } from '../componentes/FilaAlerta'
@@ -169,7 +170,7 @@ function FilaDerivacion({ d }: { d: Derivacion }) {
 }
 
 export default function Bandeja() {
-  const navigate = useNavigate()
+  const volver = useVolver('/')
   const desdeListo = (useLocation().state as { desdeListo?: boolean } | null)?.desdeListo === true
   const [lista, setLista] = useState<Derivacion[] | null>(null)
   const [fallo, setFallo] = useState(false)
@@ -216,7 +217,7 @@ export default function Bandeja() {
   const conteo = (p: Prioridad) => lista?.filter((d) => d.ficha.sugerencia.prioridad === p).length ?? 0
 
   return (
-    <Pantalla rol="Vista del hospital" titulo="Derivaciones recibidas" atras={desdeListo ? { texto: 'Volver al resumen', onClick: () => navigate(-1) } : { texto: 'Volver al inicio', onClick: () => navigate('/') }}>
+    <Pantalla rol="Vista del hospital" titulo="Derivaciones recibidas" atras={{ texto: desdeListo ? 'Volver al resumen' : 'Volver al inicio', onClick: volver }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
         {lista && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: theme.space.sm }}>

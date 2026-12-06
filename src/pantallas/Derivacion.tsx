@@ -91,14 +91,14 @@ export default function Derivacion() {
   const aprobar = () => {
     if (!fin || !paciente) return
     guardarDerivacion(paciente.id, { ...fin, mensajePaciente: { texto, aprobado: true } })
-    navigate(`/listo/${paciente.id}`)
+    navigate(`/listo/${paciente.id}`, { replace: true })
   }
 
-  const atras = { texto: 'Volver al inicio', onClick: () => navigate('/') }
+  const atras = { texto: 'Volver al inicio', onClick: () => navigate('/', { replace: true }) }
 
   if (!paciente) {
     return (
-      <Pantalla pie={<Boton variante="primario" ancho="completo" onClick={() => navigate('/')}>Volver al inicio</Boton>}>
+      <Pantalla pie={<Boton variante="primario" ancho="completo" onClick={() => navigate('/', { replace: true })}>Volver al inicio</Boton>}>
         <Aviso tono="rojo" role="alert" style={{ fontWeight: theme.font.weight.semibold }}>No encontramos a este paciente</Aviso>
       </Pantalla>
     )

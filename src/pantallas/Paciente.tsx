@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useVolver } from '../estado/useVolver'
 import { CheckCheck, MessageCircleOff, Square, Stethoscope, Volume2 } from 'lucide-react'
 import { theme } from '../theme'
 import Aviso from '../componentes/Aviso'
@@ -31,6 +32,7 @@ const horaActual = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', min
 export default function Paciente() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const volver = useVolver('/')
   const desdeListo = (useLocation().state as { desdeListo?: boolean } | null)?.desdeListo === true
   const paciente = (pacientes as PacienteT[]).find((p) => p.id === id)
   const { obtenerDerivacion, obtenerFicha, cargando } = useEstado()
@@ -66,7 +68,7 @@ export default function Paciente() {
 
   if (!paciente) {
     return (
-      <Pantalla pie={<Boton variante="primario" ancho="completo" onClick={() => navigate('/')}>Volver a la lista</Boton>}>
+      <Pantalla pie={<Boton variante="primario" ancho="completo" onClick={() => navigate('/', { replace: true })}>Volver a la lista</Boton>}>
         <Aviso tono="rojo" role="alert" style={{ fontWeight: theme.font.weight.semibold }}>No encontramos a este paciente</Aviso>
       </Pantalla>
     )
@@ -76,7 +78,7 @@ export default function Paciente() {
 
   return (
     <Pantalla
-      atras={{ onClick: () => (desdeListo ? navigate(-1) : navigate('/')), etiqueta: desdeListo ? 'Volver al resumen' : 'Volver a la lista de pacientes' }}
+      atras={{ onClick: volver, etiqueta: desdeListo ? 'Volver al resumen' : 'Volver a la lista de pacientes' }}
       pie={
         mensaje && (
           <button
