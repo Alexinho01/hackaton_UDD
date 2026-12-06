@@ -5,6 +5,7 @@ import Inicio from './pantallas/Inicio'
 import Atencion from './pantallas/Atencion'
 import Derivacion from './pantallas/Derivacion'
 import Paciente from './pantallas/Paciente'
+import Bandeja from './pantallas/Bandeja'
 import { ProveedorEstado } from './estado/EstadoApp'
 
 // Sin esto se llega a la pantalla siguiente con el scroll de la anterior: al aprobar
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/atencion/:pacienteId" element={<Atencion />} />
           <Route path="/derivacion/:id" element={<Derivacion />} />
           <Route path="/paciente/:id" element={<Paciente />} />
+          <Route path="/bandeja" element={<Bandeja />} />
         </Routes>
       </ProveedorEstado>
     </div>
