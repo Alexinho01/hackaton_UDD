@@ -1,8 +1,8 @@
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
+import { zodResponseFormat } from 'openai/helpers/zod'
 import { z } from 'zod'
 import redSalud from '../../data/red-salud.json'
 import type { Ficha, Paciente, SignosVitales } from '../../src/types.ts'
-import { getClient } from './claude.ts'
+import { getClient, modelo } from './ia.ts'
 import { indicacionesPaciente } from './indicaciones.ts'
 import { combinarAlertas, evaluarReglas } from './reglas.ts'
 
@@ -47,15 +47,12 @@ Reglas:
 const sinNulos = (s: Record<string, number | null>): SignosVitales =>
   Object.fromEntries(Object.entries(s).filter(([, v]) => v !== null)) as SignosVitales
 
-export async function generarFichaClaude(paciente: Paciente, transcripcion: string): Promise<Ficha> {
-  const res = await getClient().beta.messages.parse({
-    model: 'claude-opus-5-5',
-    max_tokens: 8000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    output_config: { effort: 'low', format: zodOutputFormat(Extraccion) },
-    system: SYSTEM,
+export async function generarFichaIA(paciente: Paciente, transcripcion: string): Promise<Ficha> {
+  const res = await getClient().chat.completions.create({
+    model: modelo(),
+    response_format: zodResponseFormat(Extraccion, 'ficha'),
     messages: [
+      { role: 'system', content: SYSTEM },
       {
         role: 'user',
         content: `Paciente: ${paciente.edad} años, sexo ${paciente.sexo}.
@@ -69,10 +66,10 @@ Transcripción de la atención:
 ${transcripcion}`,
       },
     ],
-  }, { timeout: 8000, maxRetries: 0 })
-  if (res.stop_reason === 'refusal') throw new Error(`Claude rechazó la solicitud (${res.stop_details?.category ?? 'sin categoría'})`)
-  const e = res.parsed_output
-  if (!e) throw new Error('Claude no devolvió una ficha válida')
+  })
+  const eleccion = res.choices[0]
+  if (eleccion?.finish_reason === 'content_filter') throw new Error('La IA rechazó la solicitud')
+  const e = Extraccion.parse(JSON.parse(eleccion?.message.content ?? ''))
 
   const signos = sinNulos(e.signos)
   const reglas = evaluarReglas(signos, paciente)
@@ -80,6 +77,7 @@ ${transcripcion}`,
   const sugerencia = reglas.some((a) => a.severidad === 'roja')
     ? { ...e.sugerencia, derivar: true, prioridad: 'alta' as const }
     : e.sugerencia
+  if (sugerencia.prioridad === 'alta' || alertas.some((a) => a.severidad === 'roja')) sugerencia.derivar = true
 
   const ficha: Ficha = {
     pacienteId: paciente.id,

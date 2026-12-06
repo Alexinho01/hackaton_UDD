@@ -38,7 +38,7 @@ export function evaluarReglas(signos: SignosVitales, paciente: Paciente): Alerta
   return alertas
 }
 
-// La IA tiene prohibido repetir lo que cubren los umbrales (ver prompt en ficha-claude.ts);
+// La IA tiene prohibido repetir lo que cubren los umbrales (ver prompt en ficha-ia.ts);
 // esto solo descarta el caso en que igual repita una alerta con el mismo nombre.
 export function combinarAlertas(reglas: Alerta[], ia: Alerta[]): Alerta[] {
   const nombres = new Set(reglas.map((a) => a.senal.trim().toLowerCase()))

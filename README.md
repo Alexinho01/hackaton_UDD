@@ -22,7 +22,7 @@ La IA sugiere y nunca diagnostica ni receta. El TENS corrige y confirma la ficha
 
 ## Las alarmas se revisan dos veces
 
-Las reglas clínicas viven en código y no dependen de ningún modelo: presión de 180/110 o más, saturación bajo 92 %, pulso sobre 120 o bajo 50, fiebre de 39 °C o más en un niño menor de 5 o en un adulto mayor de 65. Una presión de 160/100 pesa más en un paciente sobre 75 años, y la alerta lo dice. Sobre esa base, Claude agrega lo que las reglas no ven. Cada alerta muestra si viene de una regla o de la IA, así el TENS sabe cuánto pesa.
+Las reglas clínicas viven en código y no dependen de ningún modelo: presión de 180/110 o más, saturación bajo 92 %, pulso sobre 120 o bajo 50, fiebre de 39 °C o más en un niño menor de 5 o en un adulto mayor de 65. Una presión de 160/100 pesa más en un paciente sobre 75 años, y la alerta lo dice. Sobre esa base, la IA agrega lo que las reglas no ven. Cada alerta muestra si viene de una regla o de la IA, así el TENS sabe cuánto pesa.
 
 ## Cómo correrlo
 
@@ -33,7 +33,7 @@ npm run dev
 
 Abre http://localhost:5173. Sin variables de entorno la app funciona igual: las fichas se arman con las reglas clínicas locales, el agente usa herramientas simuladas y las atenciones quedan en memoria del servidor.
 
-Para conectar Claude y la base compartida, copia `.env.example` a `.env` y completa `ANTHROPIC_API_KEY`, `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. Las claves solo las leen las funciones de `api/`, nunca el navegador.
+Para conectar la IA y la base compartida, copia `.env.example` a `.env` y completa `IA_API_KEY`, `IA_BASE_URL`, `IA_MODELO`, `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. Sin la IA, la ficha se arma con las reglas y el agente sigue un orden fijo. Las claves solo las leen las funciones de `api/`, nunca el navegador.
 
 El dictado usa la Web Speech API, que pide un contexto seguro: funciona en `localhost` y en https, en Chrome. Para probarlo en un celular por USB, `adb reverse tcp:5173 tcp:5173` deja el `localhost` del computador disponible en el teléfono.
 
@@ -41,7 +41,7 @@ Demo en vivo: _(pendiente, va el link de Vercel)_
 
 ## Stack
 
-Vite, React y TypeScript con React Router en el navegador. Las funciones de `api/` corren en Vercel y son las únicas que hablan con Claude (`claude-opus-5-5`) y con Supabase. El dictado y el audio salen de las APIs del navegador: Web Speech API en `es-CL` para escuchar, `speechSynthesis` para leer. Todo el color, el espaciado y la tipografía salen de un solo `src/theme.ts`. Íconos de `lucide-react`.
+Vite, React y TypeScript con React Router en el navegador. Las funciones de `api/` corren en Vercel y son las únicas que hablan con el modelo de IA (`inkling-2-mini` de Velum, vía API compatible con OpenAI) y con Supabase. El dictado y el audio salen de las APIs del navegador: Web Speech API en `es-CL` para escuchar, `speechSynthesis` para leer. Todo el color, el espaciado y la tipografía salen de un solo `src/theme.ts`. Íconos de `lucide-react`.
 
 La arquitectura completa, con los contratos y los endpoints, está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). El diagrama para revisión rápida está en [docs/DIAGRAMA.md](docs/DIAGRAMA.md).
 
@@ -56,6 +56,6 @@ Las integraciones con hospitales, ambulancias y SMS están simuladas en `api/_li
 | | |
 |---|---|
 | [@GodSlayer32](https://github.com/GodSlayer32) | Inicio, Atención y estado global |
-| [@Clubbeb](https://github.com/Clubbeb) | `/api/ficha`, reglas clínicas y cliente de Claude |
+| [@Clubbeb](https://github.com/Clubbeb) | `/api/ficha`, reglas clínicas y ficha con IA |
 | [@Alexinho01](https://github.com/Alexinho01) | `/api/derivacion`, herramientas simuladas, Derivación y bandeja |
 | [@feeerog](https://github.com/feeerog) | `theme.ts`, datos demo y vista del paciente |

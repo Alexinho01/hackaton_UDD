@@ -24,7 +24,7 @@ flowchart LR
     H["Herramientas simuladas<br/>buscar_hospital · pedir_hora<br/>coordinar_traslado · avisar_familiar<br/>enviar_a_medico · redactar_mensaje_paciente"]
   end
 
-  CL["API de Claude<br/>claude-opus-5-5"]
+  CL["API de IA<br/>(Velum, inkling-2-mini)"]
   D[("data/*.json<br/>pacientes · red de salud<br/>traslados")]
 
   MIC -- texto --> TENS
@@ -51,10 +51,10 @@ flowchart LR
 |---|---|---|
 | Frontend | Vite + React + TS, React Router. **Diseño mobile-first**: se diseña para 390 px de ancho y luego se adapta a tablet y escritorio. Instalable en el celular (manifest + ícono, pantalla completa) | El TENS usa celular o tablet; en la demo se muestra en un celular real o en un marco de celular en el proyector |
 | Backend | Vercel Functions en `api/` | La clave de Claude nunca llega al navegador; deploy en un paso |
-| Modelo | `claude-opus-5-5` para todo | Mejor calidad clínica y de agente; un solo modelo, un solo prompt cache |
-| Ficha | `messages.parse` con salida estructurada (Zod), effort `low` | JSON válido siempre, respuesta rápida |
-| Agente | Tool Runner del SDK (`client.beta.messages.toolRunner`) con herramientas Zod, effort `medium` | Nosotros controlamos el loop y transmitimos cada paso; sin infraestructura extra |
-| Rechazos | `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`) | Si un clasificador de seguridad corta una respuesta médica, otra versión la contesta |
+| Modelo | Velum Labs `inkling-2-mini` vía API compatible con OpenAI (SDK `openai` con `baseURL`; variables `IA_API_KEY`, `IA_BASE_URL`, `IA_MODELO`) | Un solo modelo para ficha y agente; cambiar de proveedor es cambiar variables |
+| Ficha | `chat.completions` con `response_format` json_schema estricto (desde Zod); respaldo por reglas si la IA falla o no está configurada | JSON válido siempre; la demo no depende de la red |
+| Agente | Loop manual de tool calling (máx. 12 vueltas) con las herramientas simuladas; si la IA falla o no termina, cae al orden fijo | Nosotros controlamos el loop y transmitimos cada paso; sin infraestructura extra |
+| Rechazos | Cualquier error o rechazo de la IA activa el respaldo: ficha por reglas y agente en orden fijo | El TENS siempre recibe una ficha y una derivación completas |
 | Streaming al front | Respuesta NDJSON (una línea JSON por paso) leída con `fetch` + `ReadableStream` | La línea de tiempo se llena en vivo; más simple que WebSockets |
 | Dictado | Web Speech API (`lang: "es-CL"`) | Gratis, sin backend. Funciona en Chrome; la demo se hace en Chrome |
 | Audio al paciente | `speechSynthesis` del navegador | Gratis; voz es-ES/es-US es suficiente |

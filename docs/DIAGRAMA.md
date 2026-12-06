@@ -30,7 +30,7 @@ flowchart TB
     DERS["/api/derivaciones"]
   end
 
-  CLAUDE["API de Claude<br/>claude-opus-5-5"]
+  CLAUDE["API de IA<br/>(Velum, inkling-2-mini)"]
   BD[("Supabase<br/>atenciones y derivaciones<br/>sin claves: memoria")]
   JSON[("data/*.json<br/>pacientes · red de salud · traslados")]
 
@@ -38,7 +38,7 @@ flowchart TB
   INI --> ATE
   ATE -- "paciente + transcripción" --> FICHA
   FICHA --> REGLAS
-  FICHA -. "si hay ANTHROPIC_API_KEY" .-> CLAUDE
+  FICHA -. "si hay IA_API_KEY" .-> CLAUDE
   FICHA -- "ficha con alertas<br/>marcadas regla o IA" --> ATE
   ATE -- "el TENS acepta derivar" --> DER
   DER --> AGENTE
