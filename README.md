@@ -1,4 +1,4 @@
-# Posta Rural
+# DocFlow
 
 **En una posta rural, el TENS atiende solo y coordina cada derivación por teléfono.** Esta app le deja dictar la atención, le arma la ficha, le marca las señales de alarma y coordina la derivación completa, sin sacarle la decisión de las manos.
 
