@@ -26,6 +26,8 @@ export const posta = redSalud.posta
 const demora = () => new Promise((r) => setTimeout(r, 500 + Math.random() * 1000))
 const REGION = 'America/Santiago'
 const MIN = 60_000
+const horaSantiago = (t: number) =>
+  Number(new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', hour: 'numeric', hourCycle: 'h23' }).format(t))
 
 export const formatoHora = (iso: string) =>
   new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: REGION })
@@ -64,7 +66,18 @@ export function crearHerramientas() {
       }
       const margen = (hospital.minutosDesdePosta + 45) * MIN
       const bloque = 30 * MIN
-      return { ok: true, hora: new Date(Math.ceil((Date.now() + margen) / bloque) * bloque).toISOString() }
+      let hora = Math.ceil((Date.now() + margen) / bloque) * bloque
+      // Urgencia atiende 24 h; lo programado no se agenda de noche: pasa a las 09:00 siguientes.
+      if (prioridad !== 'alta') {
+        const fueraDeHorario = (t: number) => {
+          const h = horaSantiago(t)
+          return h < 8 || h >= 20
+        }
+        if (fueraDeHorario(hora)) {
+          while (!(horaSantiago(hora) === 9 && new Date(hora).getUTCMinutes() === 0)) hora += bloque
+        }
+      }
+      return { ok: true, hora: new Date(hora).toISOString() }
     },
 
     async coordinarTraslado(hospital: Hospital, hora: string, prioridad: Prioridad): Promise<Traslado> {
