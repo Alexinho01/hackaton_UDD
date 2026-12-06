@@ -1,6 +1,6 @@
 [
   {
-    "id": "luis-carrasco", "nombre": "Luis Carrasco Fuentes", "edad": 78, "sexo": "M",
+    "id": "luis-carrasco", "rut": "4.523.871-7", "nombre": "Luis Carrasco Fuentes", "edad": 78, "sexo": "M",
     "localidad": "Las Palmas Centro", "telefono": "+56 9 8123 4471",
     "contactoFamiliar": { "nombre": "Marcela Carrasco", "relacion": "Hija", "telefono": "+56 9 7765 2310" },
     "antecedentes": ["Hipertensión arterial", "Diabetes tipo 2", "Infarto previo (2019)"],
@@ -8,7 +8,7 @@
     "alergias": ["Penicilina"]
   },
   {
-    "id": "rosa-munoz", "nombre": "Rosa Muñoz Araya", "edad": 54, "sexo": "F",
+    "id": "rosa-munoz", "rut": "9.184.362-5", "nombre": "Rosa Muñoz Araya", "edad": 54, "sexo": "F",
     "localidad": "El Peumo", "telefono": "+56 9 6612 8035",
     "contactoFamiliar": { "nombre": "Jorge Pizarro", "relacion": "Esposo", "telefono": "+56 9 5540 9172" },
     "antecedentes": ["Diabetes tipo 2", "Dislipidemia"],
@@ -16,7 +16,7 @@
     "alergias": []
   },
   {
-    "id": "tomas-pena", "nombre": "Tomás Peña Soto", "edad": 6, "sexo": "M",
+    "id": "tomas-pena", "rut": "26.417.893-2", "nombre": "Tomás Peña Soto", "edad": 6, "sexo": "M",
     "localidad": "Las Palmas Centro", "telefono": "+56 9 9034 1127",
     "contactoFamiliar": { "nombre": "Daniela Soto", "relacion": "Madre", "telefono": "+56 9 9034 1127" },
     "antecedentes": ["Asma leve"],
@@ -24,7 +24,7 @@
     "alergias": []
   },
   {
-    "id": "elena-rojas", "nombre": "Elena Rojas Vera", "edad": 86, "sexo": "F",
+    "id": "elena-rojas", "rut": "3.287.154-2", "nombre": "Elena Rojas Vera", "edad": 86, "sexo": "F",
     "localidad": "Los Quillayes", "telefono": "+56 9 7421 6608",
     "contactoFamiliar": { "nombre": "Patricio Rojas", "relacion": "Hijo", "telefono": "+56 9 8890 3345" },
     "antecedentes": ["Hipertensión arterial", "Artrosis de rodilla"],
@@ -32,7 +32,7 @@
     "alergias": ["Ibuprofeno"]
   },
   {
-    "id": "hector-vargas", "nombre": "Héctor Vargas Núñez", "edad": 67, "sexo": "M",
+    "id": "hector-vargas", "rut": "6.312.458-3", "nombre": "Héctor Vargas Núñez", "edad": 67, "sexo": "M",
     "localidad": "El Peumo", "telefono": "+56 9 6350 7719",
     "contactoFamiliar": { "nombre": "Sandra Núñez", "relacion": "Esposa", "telefono": "+56 9 6350 7720" },
     "antecedentes": ["EPOC", "Extabaquismo"],
@@ -40,7 +40,7 @@
     "alergias": []
   },
   {
-    "id": "camila-herrera", "nombre": "Camila Herrera Díaz", "edad": 29, "sexo": "F",
+    "id": "camila-herrera", "rut": "19.376.520-3", "nombre": "Camila Herrera Díaz", "edad": 29, "sexo": "F",
     "localidad": "Las Palmas Centro", "telefono": "+56 9 8456 2093",
     "contactoFamiliar": { "nombre": "Ana Díaz", "relacion": "Madre", "telefono": "+56 9 8456 2094" },
     "antecedentes": ["Embarazo de 28 semanas"],
@@ -48,7 +48,7 @@
     "alergias": []
   },
   {
-    "id": "benjamin-torres", "nombre": "Benjamín Torres Lagos", "edad": 4, "sexo": "M",
+    "id": "benjamin-torres", "rut": "27.104.386-4", "nombre": "Benjamín Torres Lagos", "edad": 4, "sexo": "M",
     "localidad": "Los Quillayes", "telefono": "+56 9 7102 5586",
     "contactoFamiliar": { "nombre": "Francisca Lagos", "relacion": "Madre", "telefono": "+56 9 7102 5586" },
     "antecedentes": [],

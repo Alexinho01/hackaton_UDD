@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ChevronRight, CircleCheck, Mic } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { ChevronRight, Mic, Search } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import Boton from '../componentes/Boton'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
@@ -8,6 +8,9 @@ import Insignia from '../componentes/Insignia'
 import Pantalla from '../componentes/Pantalla'
 import { useEstado } from '../estado/contexto'
 import Entrada from './Entrada'
+import { campo } from '../componentes/estilos'
+import { formatearRut, limpiarRut, rutValido } from '../estado/rut'
+import type { Paciente } from '../types'
 import redSalud from '../../data/red-salud.json'
 import { theme } from '../theme'
 
@@ -29,6 +32,87 @@ const fechaDeHoy = () =>
 
 const faltan = (n: number) => (n === 0 ? 'No falta ningún paciente' : n === 1 ? 'Falta 1 paciente' : `Faltan ${n} pacientes`)
 
+type Busqueda = { tipo: 'invalido' } | { tipo: 'no_inscrito'; rut: string } | { tipo: 'encontrado'; paciente: Paciente }
+
+function BuscarRut({ pacientes, onAtender }: { pacientes: Paciente[]; onAtender: (id: string) => void }) {
+  const [rut, setRut] = useState('')
+  const [busqueda, setBusqueda] = useState<Busqueda | null>(null)
+  const buscar = (e: FormEvent) => {
+    e.preventDefault()
+    if (!rutValido(rut)) return setBusqueda({ tipo: 'invalido' })
+    const paciente = pacientes.find((p) => limpiarRut(p.rut) === limpiarRut(rut))
+    setBusqueda(paciente ? { tipo: 'encontrado', paciente } : { tipo: 'no_inscrito', rut: formatearRut(rut) })
+  }
+  return (
+    <section aria-labelledby="titulo-buscar" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
+      <Tarjeta>
+        <form onSubmit={buscar} style={{ display: 'flex', flexDirection: 'column', gap: theme.space.sm, padding: theme.space.md }}>
+          <h2 id="titulo-buscar" style={{ margin: 0, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold }}>¿A quién atiendes?</h2>
+          <label htmlFor="rut" style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>RUT del paciente</label>
+          <div style={{ display: 'flex', gap: theme.space.sm }}>
+            <input
+              id="rut"
+              value={rut}
+              onChange={(e) => {
+                setRut(formatearRut(e.target.value))
+                setBusqueda(null)
+              }}
+              placeholder="12.345.678-9"
+              autoComplete="off"
+              enterKeyHint="search"
+              aria-invalid={busqueda?.tipo === 'invalido'}
+              aria-describedby="resultado-rut"
+              style={{ ...campo, flex: 1, minWidth: 0, fontSize: theme.font.size.title3, fontVariantNumeric: 'tabular-nums' }}
+            />
+            <Boton variante="primario" type="submit" disabled={limpiarRut(rut).length < 2}>
+              <Search size={theme.icono.md} aria-label="Buscar" />
+            </Boton>
+          </div>
+        </form>
+      </Tarjeta>
+
+      <div id="resultado-rut" aria-live="polite">
+        {busqueda?.tipo === 'invalido' && (
+          <Aviso tono="rojo" role="alert">Ese RUT no es válido. Revisa el dígito verificador.</Aviso>
+        )}
+        {busqueda?.tipo === 'no_inscrito' && (
+          <Aviso tono="naranja" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
+            <strong>El RUT {busqueda.rut} no está inscrito en {redSalud.posta.nombre}</strong>
+            <span style={{ color: theme.colors.texto }}>Para atenderlo, primero hay que inscribirlo en la posta.</span>
+          </Aviso>
+        )}
+        {busqueda?.tipo === 'encontrado' && <TarjetaPaciente paciente={busqueda.paciente} onAtender={() => onAtender(busqueda.paciente.id)} />}
+      </div>
+    </section>
+  )
+}
+
+function TarjetaPaciente({ paciente, onAtender }: { paciente: Paciente; onAtender: () => void }) {
+  return (
+    <Tarjeta>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md, padding: theme.space.md }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
+          <span style={{ fontSize: theme.font.size.footnote, textTransform: 'uppercase', color: theme.tonos.verde.texto }}>Inscrito en la posta</span>
+          <p style={{ margin: 0, fontSize: theme.font.size.title, fontWeight: theme.font.weight.bold }}>{paciente.nombre}</p>
+          <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
+            {paciente.edad} años · {paciente.localidad}
+            {paciente.antecedentes.length > 0 && ` · ${paciente.antecedentes.join(', ')}`}
+          </span>
+          {paciente.alergias.length > 0 && (
+            <span style={{ fontSize: theme.font.size.subhead, fontWeight: theme.font.weight.semibold, color: theme.tonos.rojo.texto }}>
+              Alergias: {paciente.alergias.join(', ')}
+            </span>
+          )}
+        </div>
+        <Boton variante="primario" ancho="completo" onClick={onAtender}>
+          <Mic size={theme.icono.md} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: theme.space.sm }} />
+          Atender ahora
+        </Boton>
+      </div>
+    </Tarjeta>
+  )
+}
+
 export default function Inicio() {
   const navigate = useNavigate()
   const { pacientes, fichas, derivaciones, error } = useEstado()
@@ -46,50 +130,13 @@ export default function Inicio() {
     })
     .sort((a, b) => INSIGNIAS[a.estado].orden - INSIGNIAS[b.estado].orden)
   const pendientes = filas.filter((f) => f.estado === 'sin_atender').length
-  // Los datos vienen en el orden de llegada del día: el primero sin atender es el que sigue.
-  const siguiente = filas.find((f) => f.estado === 'sin_atender')?.paciente
-  const resto = filas.filter((f) => f.paciente !== siguiente)
 
   if (entrada) return <Entrada onEmpezar={() => salirDeEntrada()} onVerHospital={() => salirDeEntrada('/bandeja')} />
 
   return (
     <Pantalla rol="Vista del profesional" titulo={redSalud.posta.nombre} subtitulo={`${fechaDeHoy()} · ${faltan(pendientes)} por atender`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
-        {siguiente ? (
-          <section aria-labelledby="titulo-siguiente">
-            <Tarjeta>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md, padding: theme.space.md }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
-                  <span style={{ fontSize: theme.font.size.footnote, textTransform: 'uppercase', color: theme.colors.textoSuave }}>Siguiente paciente</span>
-                  <h2 id="titulo-siguiente" style={{ margin: 0, fontSize: theme.font.size.title, fontWeight: theme.font.weight.bold }}>{siguiente.nombre}</h2>
-                  <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
-                    {siguiente.edad} años · {siguiente.localidad}
-                    {siguiente.antecedentes.length > 0 && ` · ${siguiente.antecedentes.join(', ')}`}
-                  </span>
-                  {siguiente.alergias.length > 0 && (
-                    <span style={{ fontSize: theme.font.size.subhead, fontWeight: theme.font.weight.semibold, color: theme.tonos.rojo.texto }}>
-                      Alergias: {siguiente.alergias.join(', ')}
-                    </span>
-                  )}
-                </div>
-                <Boton variante="primario" ancho="completo" onClick={() => navigate(`/atencion/${siguiente.id}`)}>
-                  <Mic size={theme.icono.md} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: theme.space.sm }} />
-                  Atender ahora
-                </Boton>
-                <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
-                  Dictas la atención, el asistente arma la ficha y marca las alarmas. Tú decides si derivar.
-                </p>
-              </div>
-            </Tarjeta>
-          </section>
-        ) : (
-          filas.length > 0 && (
-            <Aviso tono="verde" role="status" style={{ display: 'flex', alignItems: 'center', gap: theme.space.fila, fontWeight: theme.font.weight.semibold }}>
-              <CircleCheck size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0 }} />
-              Atendiste a todos los pacientes de hoy
-            </Aviso>
-          )
-        )}
+        <BuscarRut pacientes={pacientes} onAtender={(id) => navigate(`/atencion/${id}`)} />
 
         {error && (
           <Aviso tono="naranja" role="alert" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
@@ -101,12 +148,12 @@ export default function Inicio() {
         {filas.length === 0 ? (
           <PanelEstado>No hay pacientes cargados en este centro de salud</PanelEstado>
         ) : (
-          resto.length > 0 && (
+          filas.length > 0 && (
           <section aria-labelledby="titulo-resto">
-          <EncabezadoSeccion id="titulo-resto">{siguiente ? 'Resto del día' : 'Pacientes de hoy'}</EncabezadoSeccion>
+          <EncabezadoSeccion id="titulo-resto">Agendados hoy</EncabezadoSeccion>
           <Tarjeta>
             <Filas como="ul">
-              {resto.map(({ paciente, estado, motivo }) => (
+              {filas.map(({ paciente, estado, motivo }) => (
                 <button
                   key={paciente.id}
                   type="button"
@@ -130,7 +177,7 @@ export default function Inicio() {
                   <span style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0, flex: 1 }}>
                     <span style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>{paciente.nombre}</span>
                     <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
-                      {paciente.edad} años · {paciente.localidad}
+                      {paciente.edad} años · RUT {paciente.rut}
                     </span>
                     {motivo && <span style={{ fontSize: theme.font.size.subhead }}>{motivo}</span>}
                   </span>
