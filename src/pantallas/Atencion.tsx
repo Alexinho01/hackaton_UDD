@@ -551,13 +551,13 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                 </section>
               )}
 
-            {/* Sin pie fijo y con el mismo peso visual: un botón siempre a la vista empuja a seguir la sugerencia. */}
+            {/* Sin pie fijo: un botón siempre a la vista empuja a seguir la sugerencia antes de revisar. */}
             <section aria-labelledby="titulo-decision" style={{ ...columna, gap: theme.space.sm }}>
               <h2 id="titulo-decision" style={{ margin: 0, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold }}>Tu decisión</h2>
               <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>El asistente sugiere; decides tú después de revisar la ficha.</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: theme.space.sm }}>
                 <Boton variante="secundario" ancho="completo" onClick={() => ir('indicaciones')}>No derivar</Boton>
-                <Boton variante="secundario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar</Boton>
+                <Boton variante="primario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar</Boton>
               </div>
             </section>
 
