@@ -1,7 +1,7 @@
 export type Prioridad = 'alta' | 'media' | 'baja';
 
 export interface Paciente {
-  id: string; nombre: string; edad: number; sexo: 'F' | 'M';
+  id: string; rut: string; nombre: string; edad: number; sexo: 'F' | 'M';
   localidad: string; telefono: string;
   contactoFamiliar: { nombre: string; relacion: string; telefono: string };
   antecedentes: string[]; medicamentos: string[]; alergias: string[];
