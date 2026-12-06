@@ -5,6 +5,7 @@ import Inicio from './pantallas/Inicio'
 import Atencion from './pantallas/Atencion'
 import Derivacion from './pantallas/Derivacion'
 import Paciente from './pantallas/Paciente'
+import Listo from './pantallas/Listo'
 import Bandeja from './pantallas/Bandeja'
 import { ProveedorEstado } from './estado/EstadoApp'
 
@@ -40,7 +41,8 @@ export default function App() {
           <Route path="/" element={<Inicio />} />
           <Route path="/atencion/:pacienteId" element={<Atencion />} />
           <Route path="/derivacion/:id" element={<Derivacion />} />
-          <Route path="/paciente/:id" element={<Paciente />} />
+          <Route path="/listo/:id" element={<Listo />} />
+        <Route path="/paciente/:id" element={<Paciente />} />
           <Route path="/bandeja" element={<Bandeja />} />
         </Routes>
       </ProveedorEstado>

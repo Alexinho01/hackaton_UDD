@@ -7,6 +7,7 @@ import { useEstado } from '../estado/contexto'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
 import Boton from '../componentes/Boton'
 import { EncabezadoSeccion, Filas, Tarjeta } from '../componentes/Grupo'
+import PasosFlujo from '../componentes/PasosFlujo'
 import Insignia from '../componentes/Insignia'
 import Pantalla from '../componentes/Pantalla'
 import { campo } from '../componentes/estilos'
@@ -90,7 +91,7 @@ export default function Derivacion() {
   const aprobar = () => {
     if (!fin || !paciente) return
     guardarDerivacion(paciente.id, { ...fin, mensajePaciente: { texto, aprobado: true } })
-    navigate(`/paciente/${paciente.id}`)
+    navigate(`/listo/${paciente.id}`)
   }
 
   const atras = { texto: 'Volver al inicio', onClick: () => navigate('/') }
@@ -129,6 +130,7 @@ export default function Derivacion() {
 
   return (
     <Pantalla
+      rol="Vista del profesional"
       titulo={paciente.nombre}
       subtitulo={`${paciente.edad} años · ${ficha.motivoConsulta}`}
       atras={atras}
@@ -140,6 +142,7 @@ export default function Derivacion() {
         )
       }
     >
+      <PasosFlujo paso={3} conDerivacion />
       <div style={columna}>
         <Insignia tono={theme.tonoPrioridad[prioridad]}>Prioridad {prioridad}</Insignia>
 

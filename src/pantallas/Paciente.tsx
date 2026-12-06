@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CheckCheck, MessageCircleOff, Square, Stethoscope, Volume2 } from 'lucide-react'
 import { theme } from '../theme'
 import Aviso from '../componentes/Aviso'
 import Boton from '../componentes/Boton'
 import { Tarjeta } from '../componentes/Grupo'
 import Pantalla from '../componentes/Pantalla'
+import PasosFlujo from '../componentes/PasosFlujo'
 import type { Paciente as PacienteT } from '../types'
 import pacientes from '../../data/pacientes.json'
 import redSalud from '../../data/red-salud.json'
@@ -30,6 +31,7 @@ const horaActual = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', min
 export default function Paciente() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const desdeListo = (useLocation().state as { desdeListo?: boolean } | null)?.desdeListo === true
   const paciente = (pacientes as PacienteT[]).find((p) => p.id === id)
   const { obtenerDerivacion, obtenerFicha, cargando } = useEstado()
   const derivacion = obtenerDerivacion(id)
@@ -74,7 +76,7 @@ export default function Paciente() {
 
   return (
     <Pantalla
-      atras={{ onClick: () => navigate('/'), etiqueta: 'Volver a la lista de pacientes' }}
+      atras={{ onClick: () => (desdeListo ? navigate(-1) : navigate('/')), etiqueta: desdeListo ? 'Volver al resumen' : 'Volver a la lista de pacientes' }}
       pie={
         mensaje && (
           <button
@@ -106,6 +108,7 @@ export default function Paciente() {
         )
       }
     >
+      {mensaje && <PasosFlujo paso={derivacion ? 4 : 3} conDerivacion={!!derivacion} />}
       <p style={{ margin: `0 0 ${theme.space.md}`, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
         Así le llega el mensaje a {nombre} en su celular ({paciente.telefono})
       </p>
