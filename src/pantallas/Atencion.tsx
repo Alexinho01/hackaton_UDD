@@ -1,10 +1,12 @@
-import { useState, type CSSProperties } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Mic, MicOff } from 'lucide-react'
 import Boton from '../componentes/Boton'
 import { useDictado } from '../estado/useDictado'
 import { useEstado } from '../estado/contexto'
 import { pedirFicha } from '../servicios/ficha'
+import { normalizar, sugerir } from '../../api/_lib/ficha-local'
+import { combinarAlertas, evaluarReglas } from '../../api/_lib/reglas'
 import { theme } from '../theme'
 import type { Alerta, Ficha, Paciente, Prioridad, SignosVitales } from '../types'
 
@@ -175,12 +177,26 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     }
   }
 
+  // Los signos corregidos por el profesional vuelven a pasar por las reglas; las alertas de IA se conservan.
+  const { vista, signosCambiaron } = useMemo(() => {
+    if (!ficha) return { vista: undefined, signosCambiaron: false }
+    const reglas = evaluarReglas(signos, paciente, normalizar(ficha.transcripcion.toLowerCase()))
+    const alertas = combinarAlertas(reglas, ficha.alertas.filter((a) => a.fuente === 'ia'))
+    const cambiaron = JSON.stringify(signos) !== JSON.stringify(ficha.signos)
+    // Solo reglas: las alertas de IA citan los signos dictados y ensuciarían la justificación.
+    const sugerencia = cambiaron ? sugerir(reglas, paciente) : ficha.sugerencia
+    return {
+      vista: { ...ficha, alertas, sugerencia },
+      signosCambiaron: cambiaron,
+    }
+  }, [ficha, signos, paciente])
+
   // La vista del paciente distingue lo aprobado de lo que no por este campo: con texto, el
   // profesional ya aprobó las indicaciones; vacío, el mensaje que manda es el de la derivación.
   function guardar(destino: string, indicacionesFinales: string) {
-    if (!ficha) return
+    if (!vista) return
     guardarFicha({
-      ...ficha,
+      ...vista,
       motivoConsulta: motivo.trim(),
       sintomas: lineas(sintomas),
       signos,
@@ -272,17 +288,17 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
         </div>
       )}
 
-      {paso === 'revisar' && ficha && (
+      {paso === 'revisar' && vista && (
         <div style={columna}>
           {esEjemplo && <p role="status" style={avisoAmarillo}>No pudimos conectar con el servidor. Esta es una ficha de ejemplo: revísala con más cuidado.</p>}
 
-          <section aria-label="Alertas" style={columna}>
-            {ficha.alertas.length === 0 ? (
+          <section aria-label="Alertas" aria-live="polite" style={columna}>
+            {vista.alertas.length === 0 ? (
               <p style={{ ...avisoBase, background: theme.colors.okFondo, color: theme.colors.ok, border: `1px solid ${theme.colors.ok}`, fontWeight: theme.font.weight.bold }}>
                 Sin señales de alarma
               </p>
             ) : (
-              ficha.alertas.map((alerta) => {
+              vista.alertas.map((alerta) => {
                 const sev = SEVERIDAD[alerta.severidad]
                 return (
                   <div key={alerta.senal} style={{ ...tarjeta, background: sev.fondo, color: sev.color, border: `1px solid ${sev.color}` }}>
@@ -294,6 +310,11 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                   </div>
                 )
               })
+            )}
+            {signosCambiaron && vista.alertas.some((a) => a.fuente === 'ia') && (
+              <p style={{ margin: 0, fontSize: theme.font.size.sm, color: theme.colors.textoSuave }}>
+                La IA revisó los datos dictados, antes de tu corrección.
+              </p>
             )}
           </section>
 
@@ -330,18 +351,18 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
           </label>
 
           <section aria-label="Sugerencia de la IA" style={{ ...tarjeta, background: theme.colors.superficie, border: `1px solid ${theme.colors.borde}` }}>
-            {ficha.sugerencia.derivar ? (
+            {vista.sugerencia.derivar ? (
               <>
-                <span style={{ ...insignia, background: PRIORIDAD[ficha.sugerencia.prioridad].fondo, color: PRIORIDAD[ficha.sugerencia.prioridad].color }}>
-                  Prioridad {ficha.sugerencia.prioridad}
+                <span style={{ ...insignia, background: PRIORIDAD[vista.sugerencia.prioridad].fondo, color: PRIORIDAD[vista.sugerencia.prioridad].color }}>
+                  Prioridad {vista.sugerencia.prioridad}
                 </span>
-                <strong>{ficha.sugerencia.especialidad}</strong>
-                <span>{ficha.sugerencia.justificacion}</span>
+                <strong>{vista.sugerencia.especialidad}</strong>
+                <span>{vista.sugerencia.justificacion}</span>
               </>
             ) : (
               <>
                 <strong>La IA no sugiere derivar</strong>
-                <span style={{ color: theme.colors.textoSuave }}>{ficha.sugerencia.justificacion}</span>
+                <span style={{ color: theme.colors.textoSuave }}>{vista.sugerencia.justificacion}</span>
               </>
             )}
           </section>

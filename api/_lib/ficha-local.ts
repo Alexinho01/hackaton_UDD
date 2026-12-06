@@ -1,4 +1,4 @@
-import type { Ficha, Paciente, Prioridad, SignosVitales } from '../../src/types.js'
+import type { Alerta, Ficha, Paciente, Prioridad, SignosVitales } from '../../src/types.js'
 import { indicacionesPaciente } from './indicaciones.js'
 import { evaluarReglas, negado } from './reglas.js'
 
@@ -57,6 +57,18 @@ export const ESPECIALIDAD: [RegExp, (p: Paciente) => string][] = [
   [/Presión|Glicemia/, () => 'Medicina interna'],
 ]
 
+export function sugerir(alertas: Alerta[], paciente: Paciente): Ficha['sugerencia'] {
+  const principal = alertas.find((a) => a.severidad === 'roja') ?? alertas[0]
+  const prioridad: Prioridad = !principal ? 'baja' : principal.severidad === 'roja' ? 'alta' : 'media'
+  const especialidad = principal
+    ? (ESPECIALIDAD.find(([re]) => re.test(principal.senal))?.[1](paciente) ?? 'Medicina interna')
+    : 'Sin derivación'
+  const justificacion = principal
+    ? `${principal.senal}: ${principal.razon}. Sugerencia: decide el equipo de salud.`
+    : 'Sin señales de alarma en los signos registrados. Sugerencia: decide el equipo de salud.'
+  return { derivar: !!principal, prioridad, especialidad, justificacion }
+}
+
 export function generarFicha(paciente: Paciente, transcripcion: string): Ficha {
   const t = normalizar(transcripcion.toLowerCase())
   const signos = extraerSignos(t)
@@ -72,14 +84,7 @@ export function generarFicha(paciente: Paciente, transcripcion: string): Ficha {
       : 'Consulta general'
 
   const alertas = evaluarReglas(signos, paciente, t)
-  const principal = alertas.find((a) => a.severidad === 'roja') ?? alertas[0]
-  const prioridad: Prioridad = !principal ? 'baja' : principal.severidad === 'roja' ? 'alta' : 'media'
-  const especialidad = principal
-    ? (ESPECIALIDAD.find(([re]) => re.test(principal.senal))?.[1](paciente) ?? 'Medicina interna')
-    : 'Sin derivación'
-  const justificacion = principal
-    ? `${principal.senal}: ${principal.razon}. Sugerencia: decide el equipo de salud.`
-    : 'Sin señales de alarma en los signos dictados. Sugerencia: decide el equipo de salud.'
+  const sugerencia = sugerir(alertas, paciente)
 
   const ficha: Ficha = {
     pacienteId: paciente.id,
@@ -89,7 +94,7 @@ export function generarFicha(paciente: Paciente, transcripcion: string): Ficha {
     signos,
     medicamentosActuales: paciente.medicamentos,
     alertas,
-    sugerencia: { derivar: !!principal, prioridad, especialidad, justificacion },
+    sugerencia,
     indicacionesPaciente: '',
   }
   ficha.indicacionesPaciente = indicacionesPaciente(ficha, paciente)
