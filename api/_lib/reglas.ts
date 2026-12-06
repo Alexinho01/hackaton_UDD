@@ -10,12 +10,12 @@ const afirmado = (t: string, re: RegExp) => {
 
 const EMBARAZO = /embarazad|embarazo|gestante|gestaci[oó]n/
 const SEMANAS = /(\d{1,2})\s+semanas/
-const SENALES_EMBARAZO = [
-  /dolor de cabeza|cefalea/,
-  /visi[oó]n borrosa|lucecitas|ve (?:luces|manchas|borroso)/,
-  /v[oó]mito|vomit/,
-  /dolor (?:en )?(?:la )?boca del est[oó]mago|epigastr/,
-  /convulsi/,
+const SENALES_EMBARAZO: [string, RegExp][] = [
+  ['dolor de cabeza', /dolor de cabeza|cefalea/],
+  ['visión alterada', /visi[oó]n borrosa|lucecitas|ve (?:luces|manchas|borroso)/],
+  ['vómitos', /v[oó]mito|vomit/],
+  ['dolor en la boca del estómago', /dolor (?:en )?(?:la )?boca del est[oó]mago|epigastr/],
+  ['convulsión', /convulsi/],
 ]
 const DOLOR_TORACICO = /dolor (?:de|en el|en mi) pecho|dolor tor[aá]cico|opresi[oó]n (?:en|de) (?:el|mi)? ?pecho|presi[oó]n en el pecho/
 
@@ -58,12 +58,14 @@ export function evaluarReglas(signos: SignosVitales, paciente: Paciente, texto =
   const semanas = embarazoEnSemanas(texto, paciente)
   if (semanas !== null && semanas >= 20) {
     const presion = (sis ?? 0) >= 140 || (dia ?? 0) >= 90
-    const sintomas = SENALES_EMBARAZO.some((re) => afirmado(texto, re))
-    if (presion || sintomas) {
-      const estado = semanas === Infinity ? 'embarazada, semanas no indicadas' : `embarazada de ${semanas} semanas`
+    const sintomas = SENALES_EMBARAZO.filter(([, re]) => afirmado(texto, re)).map(([nombre]) => nombre)
+    if (presion || sintomas.length) {
+      const embarazo = semanas === Infinity ? 'Embarazo sin semanas indicadas' : `Embarazo de ${semanas} semanas`
+      const hallazgos = [...(presion ? [`presión ${pa}`] : []), ...sintomas]
+      const lista = hallazgos.length > 1 ? `${hallazgos.slice(0, -1).join(', ')} y ${hallazgos.at(-1)}` : hallazgos[0]
       regla(
         'Posible preeclampsia: derivar a urgencia',
-        `Paciente ${estado}${presion ? ` con presión ${pa}` : ''}${sintomas ? ' y síntomas de alarma (dolor de cabeza, vómitos, visión alterada, dolor en la boca del estómago o convulsión)' : ''}. Es una señal de alarma en el embarazo`,
+        `${embarazo} con ${lista}. Es una señal de alarma en el embarazo`,
         'roja',
       )
     }
