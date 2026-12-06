@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Check, LoaderCircle, RotateCcw, X, type LucideIcon } from 'lucide-react'
 import { theme } from '../theme'
@@ -94,8 +94,12 @@ export default function Derivacion() {
     setError(null)
     setIntento((n) => n + 1)
   }
+  const aprobando = useRef(false)
+  const [enviando, setEnviando] = useState(false)
   const aprobar = () => {
-    if (!fin || !paciente) return
+    if (!fin || !paciente || aprobando.current) return
+    aprobando.current = true
+    setEnviando(true)
     guardarDerivacion(paciente.id, { ...fin, mensajePaciente: { texto, aprobado: true } })
     navigate(`/listo/${paciente.id}`, { replace: true })
   }
@@ -142,7 +146,7 @@ export default function Derivacion() {
       atras={atras}
       pie={
         fin && (
-          <Boton variante="primario" ancho="completo" disabled={!texto.trim()} onClick={aprobar}>
+          <Boton variante="primario" ancho="completo" disabled={!texto.trim() || enviando} onClick={aprobar}>
             Aprobar y enviar
           </Boton>
         )
