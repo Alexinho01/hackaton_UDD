@@ -159,7 +159,8 @@ export default function Derivacion() {
             <Tarjeta>
               <Filas como="ol" aria-live="polite">
                 {pasos.map((p) => {
-                  const e = ESTADOS[p.estado]
+                  const interrumpido = !!error && p.estado === 'en_curso'
+                  const e = interrumpido ? { ...ESTADOS.error, etiqueta: 'No se pudo completar' } : ESTADOS[p.estado]
                   const t = theme.tonos[e.tono]
                   return (
                     <div key={p.id} style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md }}>
@@ -175,7 +176,7 @@ export default function Derivacion() {
                           flexShrink: 0,
                         }}
                       >
-                        <e.Icono size={theme.icono.md} aria-hidden="true" className={p.estado === 'en_curso' ? 'girando' : undefined} />
+                        <e.Icono size={theme.icono.md} aria-hidden="true" className={p.estado === 'en_curso' && !interrumpido ? 'girando' : undefined} />
                       </span>
                       <div style={{ minWidth: 0 }}>
                         <span style={{ color: t.texto, fontWeight: theme.font.weight.semibold, fontSize: theme.font.size.caption }}>{e.etiqueta}</span>

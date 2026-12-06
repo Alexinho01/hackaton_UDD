@@ -53,7 +53,12 @@ export default function Inicio() {
           Toca un paciente y dicta la atención. El asistente arma la ficha, marca señales de alarma y sugiere si derivar; la decisión es del profesional.
         </p>
 
-        {error && <Aviso tono="naranja" role="alert">{error}</Aviso>}
+        {error && (
+          <Aviso tono="naranja" role="alert" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
+            <p style={{ margin: 0 }}>{error}</p>
+            <Boton variante="secundario" ancho="completo" onClick={() => window.location.reload()}>Reintentar</Boton>
+          </Aviso>
+        )}
 
         {filas.length === 0 ? (
           <PanelEstado>No hay pacientes cargados en este centro de salud</PanelEstado>
