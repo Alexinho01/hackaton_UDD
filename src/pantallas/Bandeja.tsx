@@ -140,7 +140,7 @@ function FilaDerivacion({ d }: { d: Derivacion }) {
           </Seccion>
           <Seccion titulo="Señales de alarma">
             {senales.length === 0 ? (
-              <p style={texto}>Sin señales de alarma</p>
+              <p style={texto}>{ficha.sugerencia?.derivar ? 'Ninguna regla fija se activó; la prioridad la sugirió la IA' : 'Sin señales de alarma'}</p>
             ) : (
               <Tarjeta>
                 <Filas como="ul">

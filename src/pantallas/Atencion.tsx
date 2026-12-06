@@ -506,7 +506,19 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               <section aria-labelledby="titulo-senales" style={columna}>
                 <h2 id="titulo-senales" style={{ margin: 0, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold }}>Señales de alarma</h2>
                 <Tarjeta>
-                  {senales.length === 0 ? (
+                  {senales.length === 0 && vista.sugerencia.derivar ? (
+                    // Las señales salen de umbrales fijos; la IA puede ver un riesgo que esas reglas no cubren.
+                    // Un "sin alarma" en verde junto a una prioridad alta se lee como contradicción.
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: theme.space.fila, padding: theme.space.md, background: theme.tonos.gris.fondo, color: theme.colors.texto }}>
+                      <CircleAlert size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0, color: theme.tonos.gris.texto }} />
+                      <span style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
+                        <strong style={{ fontWeight: theme.font.weight.semibold }}>Ninguna regla fija se activó</strong>
+                        <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
+                          La IA igual sugiere prioridad {vista.sugerencia.prioridad} por lo dictado. Revisa su justificación arriba.
+                        </span>
+                      </span>
+                    </div>
+                  ) : senales.length === 0 ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: theme.space.fila, padding: theme.space.md, background: theme.tonos.verde.fondo, color: theme.tonos.verde.texto, fontWeight: theme.font.weight.semibold }}>
                       <CircleCheck size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0 }} />
                       Sin señales de alarma
