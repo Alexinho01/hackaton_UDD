@@ -78,8 +78,8 @@ export function generarFicha(paciente: Paciente, transcripcion: string): Ficha {
     ? (ESPECIALIDAD.find(([re]) => re.test(principal.senal))?.[1](paciente) ?? 'Medicina interna')
     : 'Sin derivación'
   const justificacion = principal
-    ? `${principal.senal}: ${principal.razon}. Sugerencia: decide el TENS.`
-    : 'Sin señales de alarma en los signos dictados. Sugerencia: decide el TENS.'
+    ? `${principal.senal}: ${principal.razon}. Sugerencia: decide el equipo de salud.`
+    : 'Sin señales de alarma en los signos dictados. Sugerencia: decide el equipo de salud.'
 
   const ficha: Ficha = {
     pacienteId: paciente.id,
