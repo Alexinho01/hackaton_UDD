@@ -21,7 +21,15 @@ function obtenerConstructor(): ConstructorReconocedor | undefined {
 }
 
 const ERROR_PERMISO = 'No pudimos usar el micrófono. Revisa el permiso del navegador.'
-const ERROR_GENERICO = 'Falló el dictado. Puedes escribir la atención a mano.'
+
+function mensajeDeError(codigo: string): string | null {
+  if (codigo === 'aborted') return null
+  if (codigo === 'not-allowed' || codigo === 'service-not-allowed') return ERROR_PERMISO
+  if (codigo === 'no-speech') return 'No escuchamos nada. Toca Dictar y habla cerca del celular.'
+  if (codigo === 'audio-capture') return 'Otra app está usando el micrófono. Ciérrala y vuelve a tocar Dictar.'
+  if (codigo === 'network') return 'El dictado necesita internet. Revisa la conexión o escribe la atención a mano.'
+  return `Falló el dictado (${codigo}). Puedes escribir la atención a mano.`
+}
 
 export function useDictado(alTextoFinal: (texto: string) => void) {
   const Constructor = obtenerConstructor()
@@ -39,7 +47,9 @@ export function useDictado(alTextoFinal: (texto: string) => void) {
   useEffect(() => () => reconocedor.current?.abort(), [])
 
   const iniciar = useCallback(() => {
-    if (!Constructor || reconocedor.current) return
+    if (!Constructor) return
+    // En Chrome de Android a veces llega el error sin un onend después; sin esto el botón quedaba muerto.
+    reconocedor.current?.abort()
     const r = new Constructor()
     r.lang = 'es-CL'
     r.continuous = true
@@ -54,17 +64,25 @@ export function useDictado(alTextoFinal: (texto: string) => void) {
       setParcial(interino)
     }
     r.onerror = (evento) => {
-      setError(evento.error === 'not-allowed' || evento.error === 'service-not-allowed' ? ERROR_PERMISO : ERROR_GENERICO)
+      const mensaje = mensajeDeError(evento.error)
+      if (mensaje) setError(mensaje)
+      if (reconocedor.current === r) reconocedor.current = null
+      setEscuchando(false)
     }
     r.onend = () => {
-      reconocedor.current = null
+      if (reconocedor.current === r) reconocedor.current = null
       setEscuchando(false)
       setParcial('')
     }
     setError(null)
     reconocedor.current = r
-    r.start()
-    setEscuchando(true)
+    try {
+      r.start()
+      setEscuchando(true)
+    } catch {
+      reconocedor.current = null
+      setError(mensajeDeError('start'))
+    }
   }, [Constructor])
 
   const detener = useCallback(() => {
