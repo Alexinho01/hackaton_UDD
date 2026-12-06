@@ -37,7 +37,7 @@ Para conectar la IA y la base compartida, copia `.env.example` a `.env` y comple
 
 El dictado usa la Web Speech API, que pide un contexto seguro: funciona en `localhost` y en https, en Chrome. Para probarlo en un celular por USB, `adb reverse tcp:5173 tcp:5173` deja el `localhost` del computador disponible en el teléfono.
 
-Demo en vivo: _(pendiente, va el link de Vercel)_
+Demo en vivo: https://hackaton-udd.vercel.app
 
 ## Stack
 
