@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
+import Insignia from './Insignia'
 import { theme } from '../theme'
 
 interface Atras {
@@ -13,6 +14,7 @@ interface Props {
   titulo?: string
   subtitulo?: string
   atras?: Atras
+  rol?: string
   pie?: ReactNode
   children: ReactNode
 }
@@ -23,11 +25,11 @@ const translucida: CSSProperties = {
   WebkitBackdropFilter: theme.blurBarra,
 }
 
-export default function Pantalla({ titulo, subtitulo, atras, pie, children }: Props) {
+export default function Pantalla({ titulo, subtitulo, atras, rol, pie, children }: Props) {
   return (
     <main style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
       <div style={{ position: 'sticky', top: 0, zIndex: 1, paddingTop: 'env(safe-area-inset-top)', ...translucida }}>
-        <div style={{ minHeight: theme.touchMin, display: 'flex', alignItems: 'center', padding: `0 ${theme.space.md}` }}>
+        <div style={{ minHeight: theme.touchMin, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: theme.space.sm, padding: `0 ${theme.space.md}` }}>
           {atras && (
             <button
               type="button"
@@ -53,6 +55,7 @@ export default function Pantalla({ titulo, subtitulo, atras, pie, children }: Pr
               {atras.texto}
             </button>
           )}
+          {rol && <span style={{ marginLeft: 'auto' }}><Insignia tono="gris">{rol}</Insignia></span>}
         </div>
       </div>
 
