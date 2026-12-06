@@ -140,6 +140,12 @@ function Cabecera({ paciente }: { paciente: Paciente }) {
   )
 }
 
+// Safari en iOS falla seguido con el dictado continuo, sobre todo después de reproducir audio.
+// El iPad nuevo se presenta como Mac, por eso el chequeo de pantalla táctil.
+const ES_IOS =
+  typeof navigator !== 'undefined' &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+
 function AtencionPaciente({ paciente }: { paciente: Paciente }) {
   const navigate = useNavigate()
   const { obtenerFicha, guardarFicha } = useEstado()
@@ -221,6 +227,11 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               style={{ ...campo, resize: 'vertical' }}
             />
           </label>
+          {ES_IOS && (
+            <p style={{ margin: 0, fontSize: theme.font.size.sm, color: theme.colors.textoSuave }}>
+              En iPhone, toca el cuadro de texto y dicta con el micrófono del teclado. Funciona mejor que el botón Dictar.
+            </p>
+          )}
           <p aria-live="polite" style={{ margin: 0, minHeight: theme.space.lg, color: theme.colors.textoSuave, fontStyle: 'italic' }}>
             {dictado.parcial}
           </p>
