@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { CircleAlert, CircleCheck, Mic, Pencil } from 'lucide-react'
+import { Circle, CircleAlert, CircleCheck, Mic, Pencil } from 'lucide-react'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
 import BannerPrioridad from '../componentes/BannerPrioridad'
 import Boton from '../componentes/Boton'
@@ -172,6 +172,44 @@ function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorr
   )
 }
 
+// Guía de qué dictar; cada punto se marca cuando el texto ya lo menciona.
+const GUIA: { texto: string; ejemplo: string; re: RegExp }[] = [
+  { texto: 'Motivo y desde cuándo', ejemplo: '«viene por mareo desde ayer»', re: /\b(viene|consulta|control|dolor|fiebre|mareo|tos|v[oó]mito|desde|hace \w+ (d[ií]as?|horas?|semanas?))/i },
+  { texto: 'Signos vitales', ejemplo: '«presión 178 con 104, pulso 88, saturación 96»', re: /\b(presi[oó]n|pulso|satur|temperatura|glicemia|hemoglucotest|hgt)/i },
+  { texto: 'Medicamentos que toma', ejemplo: '«toma enalapril y metformina»', re: /\b(toma|tomando|medicamento|le dio|sigue con|usa)\b/i },
+  { texto: 'Lo que no tiene (opcional)', ejemplo: '«no tiene dolor de pecho»', re: /\b(no tiene|niega|no presenta|sin dolor|sin fiebre)/i },
+]
+
+function GuiaDictado({ texto }: { texto: string }) {
+  return (
+    <section aria-labelledby="titulo-guia">
+      <Tarjeta>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.fila, padding: theme.space.md }}>
+          <h2 id="titulo-guia" style={{ ...etiqueta, margin: 0 }}>Qué decir</h2>
+          <ul style={{ display: 'flex', flexDirection: 'column', gap: theme.space.fila, margin: 0, padding: 0, listStyle: 'none' }}>
+            {GUIA.map(({ texto: punto, ejemplo, re }) => {
+              const listo = re.test(texto)
+              return (
+                <li key={punto} style={{ display: 'flex', gap: theme.space.fila, alignItems: 'flex-start' }}>
+                  {listo ? (
+                    <CircleCheck size={theme.icono.lg} role="img" aria-label="ya dictado" style={{ flexShrink: 0, color: theme.tonos.verde.texto }} />
+                  ) : (
+                    <Circle size={theme.icono.lg} role="img" aria-label="falta" style={{ flexShrink: 0, color: theme.colors.bordeCampo }} />
+                  )}
+                  <div style={{ minWidth: 0 }}>
+                    <p style={{ margin: 0, fontWeight: theme.font.weight.semibold, color: listo ? theme.tonos.verde.texto : theme.colors.texto }}>{punto}</p>
+                    <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>{ejemplo}</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </Tarjeta>
+    </section>
+  )
+}
+
 // Safari en iOS falla seguido con el dictado continuo, sobre todo después de reproducir audio.
 // El iPad nuevo se presenta como Mac, por eso el chequeo de pantalla táctil.
 const ES_IOS =
@@ -299,6 +337,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     navigate(destino, { replace: true })
   }
 
+  const vacio = !texto.trim() && !dictado.escuchando
   let pie: ReactNode = null
   if (paso === 'dictar') {
     pie = (
@@ -340,19 +379,12 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
 
         {paso === 'dictar' && (
           <div style={columna}>
-            <label style={etiqueta}>
-              Atención dictada
-              <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} style={{ ...campo, resize: 'vertical' }} />
-            </label>
+            <GuiaDictado texto={`${texto} ${dictado.parcial}`} />
             {ES_IOS && (
               <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
                 En iPhone, toca el cuadro de texto y dicta con el micrófono del teclado. Funciona mejor que el botón Dictar.
               </p>
             )}
-            <p aria-live="polite" style={{ margin: 0, minHeight: theme.space.lg, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave, fontStyle: 'italic' }}>
-              {dictado.parcial}
-            </p>
-
             {dictado.soportado ? (
               <button
                 type="button"
@@ -376,17 +408,25 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                   cursor: 'pointer',
                   border: 0,
                   borderRadius: theme.radius.md,
-                  color: dictado.escuchando ? theme.tonos.rojo.texto : theme.tonos.azul.texto,
-                  background: dictado.escuchando ? theme.tonos.rojo.fondo : theme.colors.primarioSuave,
+                  color: dictado.escuchando ? theme.tonos.rojo.texto : vacio ? theme.colors.primarioTexto : theme.tonos.azul.texto,
+                  background: dictado.escuchando ? theme.tonos.rojo.fondo : vacio ? theme.colors.primario : theme.colors.primarioSuave,
                 }}
               >
                 {dictado.escuchando ? <Onda /> : <Mic size={theme.icono.xl} aria-hidden="true" />}
-                {dictado.escuchando ? 'Detener dictado' : 'Dictar'}
+                {dictado.escuchando ? 'Detener dictado' : vacio ? 'Dictar la atención' : 'Seguir dictando'}
               </button>
             ) : (
               <Aviso tono="gris">Este navegador no permite dictar. Escribe la atención a mano.</Aviso>
             )}
 
+            <p aria-live="polite" style={{ margin: 0, minHeight: theme.space.lg, fontSize: theme.font.size.title3, color: theme.colors.texto, fontStyle: 'italic' }}>
+              {dictado.parcial}
+            </p>
+
+            <label style={etiqueta}>
+              Lo que se escuchó (puedes corregirlo o escribir)
+              <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} style={{ ...campo, resize: 'vertical' }} />
+            </label>
             <p aria-live="polite" className="sr-only">{dictado.escuchando ? 'Escuchando' : ''}</p>
             {dictado.error && <Aviso tono="rojo" role="alert">{dictado.error}</Aviso>}
           </div>
