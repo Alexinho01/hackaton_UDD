@@ -78,6 +78,6 @@ La IA nunca diagnostica ni receta. Los textos de la app lo dicen con todas sus l
 
 `buscar_hospital`, `pedir_hora`, `coordinar_traslado`, `avisar_familiar`, `enviar_a_medico` y `redactar_mensaje_paciente`. Leen `data/` y responden con una demora de medio segundo a segundo y medio, para que la línea de tiempo se llene como lo haría contra una agenda real.
 
-Cuando la prioridad es alta, `pedir_hora` responde sin cupo la primera vez en el hospital más cercano, y el agente tiene que buscar otra opción. Ese reintento se ve en pantalla.
+Cuando la prioridad es alta, `pedir_hora` responde sin cupo la primera vez en el hospital más cercano, y la coordinación sigue con la siguiente opción de la red. Ese reintento se ve en pantalla.
 
 En producción estas seis herramientas se cambian por las APIs del hospital, de la ambulancia y del SMS. El contrato que ve el resto del sistema no cambia.

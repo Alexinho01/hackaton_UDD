@@ -49,7 +49,7 @@ La arquitectura completa, con los contratos y los endpoints, está en [docs/ARQU
 
 Funciona de punta a punta: dictar, revisar la ficha, derivar, aprobar el mensaje y verlo en la bandeja del médico.
 
-Queda por conectar el agente de derivación al Tool Runner de Claude. Hoy recorre las seis herramientas simuladas en orden fijo, incluido el reintento cuando el hospital más cercano no tiene cupo, y emite cada paso por NDJSON. La sustitución está aislada en `ejecutarAgente` y no cambia el contrato.
+Las integraciones con hospitales, ambulancias y SMS están simuladas en `api/_lib/herramientas.ts`, con datos de `data/` y demoras de medio segundo a segundo y medio. En producción se cambian por las APIs reales sin tocar el resto del sistema.
 
 ## Equipo
 
