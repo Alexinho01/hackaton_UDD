@@ -17,7 +17,7 @@ function apiDev(): Plugin {
           return next()
         }
         ;(req as typeof req & { query?: unknown }).query = Object.fromEntries(new URL(req.url ?? '', 'http://localhost').searchParams)
-        const r = res as ServerResponse & { status: (c: number) => unknown; json: (b: unknown) => void }
+        const r = res as ServerResponse & { status: (c: number) => unknown; json: (b: unknown) => void; send: (b: Buffer) => void }
         r.status = (codigo) => {
           res.statusCode = codigo
           return r
@@ -25,6 +25,9 @@ function apiDev(): Plugin {
         r.json = (cuerpo) => {
           res.setHeader('Content-Type', 'application/json')
           res.end(JSON.stringify(cuerpo))
+        }
+        r.send = (cuerpo) => {
+          res.end(cuerpo)
         }
         try {
           const chunks: Buffer[] = []

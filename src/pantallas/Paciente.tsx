@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, CheckCheck, MessageCircleOff, Square, Stethoscope, Volume2 } from 'lucide-react'
 import { theme } from '../theme'
@@ -6,6 +6,7 @@ import type { Paciente as PacienteT } from '../types'
 import pacientes from '../../data/pacientes.json'
 import redSalud from '../../data/red-salud.json'
 import { useEstado } from '../estado/contexto'
+import { reproducir } from '../servicios/voz'
 
 // Respaldo para mostrar la pantalla sola, sin pasar por la derivación.
 const MENSAJE_EJEMPLO: Record<string, string> = {
@@ -19,21 +20,6 @@ const MENSAJE_EJEMPLO: Record<string, string> = {
 }
 
 const leerEjemplo = (id: string) => MENSAJE_EJEMPLO[id] ?? null
-
-const sintesis = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
-
-// Chrome carga las voces en diferido y avisa con voiceschanged.
-const suscribirVoces = (avisar: () => void) => {
-  sintesis?.addEventListener('voiceschanged', avisar)
-  return () => sintesis?.removeEventListener('voiceschanged', avisar)
-}
-const vozEspanol = () => {
-  const voces = sintesis?.getVoices().filter((v) => v.lang.toLowerCase().startsWith('es')) ?? []
-  const preferida = ['es-cl', 'es-us', 'es-419', 'es-mx', 'es-es']
-    .map((lang) => voces.find((v) => v.lang.toLowerCase() === lang))
-    .find(Boolean)
-  return (preferida ?? voces[0])?.voiceURI ?? null
-}
 
 const horaActual = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' })
 
@@ -65,28 +51,27 @@ export default function Paciente() {
   // Durante la carga no se cae al ejemplo: le mostraría al paciente una hora distinta de la agendada.
   const ejemplo = cargando || !paciente ? null : leerEjemplo(paciente.id)
   const mensaje = aprobado?.aprobado ? aprobado.texto : ejemplo
-  const voz = useSyncExternalStore(suscribirVoces, vozEspanol, () => null)
   const [hablando, setHablando] = useState(false)
+  const [cargandoVoz, setCargandoVoz] = useState(false)
+  const detener = useRef<(() => void) | null>(null)
 
-  useEffect(() => () => sintesis?.cancel(), [])
+  useEffect(() => () => detener.current?.(), [])
 
   const escuchar = () => {
-    if (!sintesis || !mensaje) return
+    if (!mensaje) return
     if (hablando) {
-      sintesis.cancel()
+      detener.current?.()
       setHablando(false)
+      setCargandoVoz(false)
       return
     }
-    const frase = new SpeechSynthesisUtterance(mensaje)
-    const elegida = sintesis.getVoices().find((v) => v.voiceURI === voz)
-    if (elegida) frase.voice = elegida
-    frase.lang = elegida?.lang ?? 'es-CL'
-    frase.rate = 0.9
-    frase.onend = () => setHablando(false)
-    frase.onerror = () => setHablando(false)
-    sintesis.cancel()
-    sintesis.speak(frase)
     setHablando(true)
+    setCargandoVoz(true)
+    detener.current = reproducir(
+      mensaje,
+      () => setHablando(false),
+      () => setCargandoVoz(false),
+    )
   }
 
   if (!paciente) {
@@ -195,19 +180,17 @@ export default function Paciente() {
                 </li>
               ))}
             </ol>
-            {voz && (
-              <div style={{ padding: theme.space.md, background: theme.colors.superficieSuave }}>
-                <button
-                  type="button"
-                  onClick={escuchar}
-                  aria-pressed={hablando}
-                  style={{ ...botonPrimario, width: '100%', minHeight: '64px', fontSize: theme.font.size.lg }}
-                >
-                  {hablando ? <Square size={24} aria-hidden="true" /> : <Volume2 size={28} aria-hidden="true" />}
-                  {hablando ? 'Detener' : 'Escuchar'}
-                </button>
-              </div>
-            )}
+            <div style={{ padding: theme.space.md, background: theme.colors.superficieSuave }}>
+              <button
+                type="button"
+                onClick={escuchar}
+                aria-pressed={hablando}
+                style={{ ...botonPrimario, width: '100%', minHeight: '64px', fontSize: theme.font.size.lg }}
+              >
+                {hablando ? <Square size={24} aria-hidden="true" /> : <Volume2 size={28} aria-hidden="true" />}
+                <span aria-live="polite">{cargandoVoz ? 'Cargando voz…' : hablando ? 'Detener' : 'Escuchar'}</span>
+              </button>
+            </div>
           </>
         ) : (
           <div
