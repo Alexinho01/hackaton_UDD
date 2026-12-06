@@ -22,11 +22,16 @@ export default function App() {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        maxWidth: theme.anchoMax,
+        margin: '0 auto',
+        minHeight: '100dvh',
         background: theme.colors.fondo,
         color: theme.colors.texto,
         fontFamily: theme.font.family,
-        padding: `max(${theme.space.lg}, env(safe-area-inset-top)) max(${theme.space.md}, env(safe-area-inset-right)) max(${theme.space.lg}, env(safe-area-inset-bottom)) max(${theme.space.md}, env(safe-area-inset-left))`,
+        fontSize: theme.font.size.body,
+        lineHeight: theme.font.lineHeight,
+        paddingLeft: 'env(safe-area-inset-left)',
+        paddingRight: 'env(safe-area-inset-right)',
       }}
     >
       <ProveedorEstado>

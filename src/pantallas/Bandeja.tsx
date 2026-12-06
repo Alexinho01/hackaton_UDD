@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import Aviso, { PanelEstado } from '../componentes/Aviso'
 import Boton from '../componentes/Boton'
+import FilaAlerta from '../componentes/FilaAlerta'
+import { Filas, Tarjeta } from '../componentes/Grupo'
+import Insignia from '../componentes/Insignia'
+import Pantalla from '../componentes/Pantalla'
 import datosPacientes from '../../data/pacientes.json'
 import { theme } from '../theme'
 import { CLAVE_CACHE } from '../estado/contexto'
@@ -10,10 +16,10 @@ import type { Derivacion, Paciente, Prioridad, SignosVitales } from '../types'
 const pacientes = datosPacientes as Paciente[]
 const REFRESCO_MS = 10_000
 
-const PRIORIDADES: Record<Prioridad, { etiqueta: string; color: string; fondo: string }> = {
-  alta: { etiqueta: 'Alta', color: theme.colors.alertaRoja, fondo: theme.colors.alertaRojaFondo },
-  media: { etiqueta: 'Media', color: theme.colors.alertaAmarilla, fondo: theme.colors.alertaAmarillaFondo },
-  baja: { etiqueta: 'Baja', color: theme.colors.ok, fondo: theme.colors.okFondo },
+const PRIORIDADES: Record<Prioridad, { etiqueta: string }> = {
+  alta: { etiqueta: 'Alta' },
+  media: { etiqueta: 'Media' },
+  baja: { etiqueta: 'Baja' },
 }
 
 const formatoHora = new Intl.DateTimeFormat('es-CL', {
@@ -25,29 +31,8 @@ const formatoHora = new Intl.DateTimeFormat('es-CL', {
   hourCycle: 'h23',
 })
 
-const texto: CSSProperties = { margin: 0, fontSize: theme.font.size.sm }
+const texto: CSSProperties = { margin: 0, fontSize: theme.font.size.subhead }
 const suave: CSSProperties = { ...texto, color: theme.colors.textoSuave }
-const aviso: CSSProperties = {
-  margin: `0 0 ${theme.space.md}`,
-  padding: theme.space.md,
-  borderRadius: theme.radius.md,
-  background: theme.colors.alertaAmarillaFondo,
-  color: theme.colors.alertaAmarilla,
-  border: `1px solid ${theme.colors.alertaAmarilla}`,
-  fontSize: theme.font.size.md,
-}
-const centrado: CSSProperties = {
-  margin: 0,
-  padding: theme.space.lg,
-  textAlign: 'center',
-  color: theme.colors.texto,
-  fontSize: theme.font.size.md,
-  fontWeight: theme.font.weight.medium,
-  background: theme.colors.superficie,
-  border: `1px solid ${theme.colors.borde}`,
-  borderRadius: theme.radius.md,
-  boxShadow: theme.shadow.card,
-}
 
 function signosEnTexto(s: SignosVitales): string[] {
   const filas: string[] = []
@@ -60,65 +45,50 @@ function signosEnTexto(s: SignosVitales): string[] {
   return filas
 }
 
-function Insignia({ prioridad }: { prioridad: Prioridad }) {
-  const p = PRIORIDADES[prioridad]
-  return (
-    <span
-      style={{
-        padding: `${theme.space.xs} ${theme.space.sm}`,
-        borderRadius: theme.radius.pill,
-        background: p.fondo,
-        color: p.color,
-        fontSize: theme.font.size.sm,
-        fontWeight: theme.font.weight.bold,
-      }}
-    >
-      Prioridad {p.etiqueta.toLowerCase()}
-    </span>
-  )
-}
-
-function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <div style={{ marginTop: theme.space.md }}>
-      <h3 style={{ ...suave, fontWeight: theme.font.weight.bold }}>{titulo}</h3>
+      <h3
+        style={{
+          margin: `0 0 ${theme.space.xs}`,
+          fontSize: theme.font.size.footnote,
+          fontWeight: theme.font.weight.normal,
+          textTransform: 'uppercase',
+          color: theme.colors.textoSuave,
+        }}
+      >
+        {titulo}
+      </h3>
       {children}
     </div>
   )
 }
 
-function Tarjeta({ d }: { d: Derivacion }) {
+function FilaDerivacion({ d }: { d: Derivacion }) {
   const [abierta, setAbierta] = useState(false)
   const { ficha } = d
   const paciente = pacientes.find((p) => p.id === ficha.pacienteId)
   const rojas = ficha.alertas.filter((a) => a.severidad === 'roja')
   const signos = signosEnTexto(ficha.signos)
   const panel = `detalle-${d.id}`
+  const prioridad = ficha.sugerencia.prioridad
 
   return (
-    <li
-      style={{
-        listStyle: 'none',
-        background: theme.colors.superficie,
-        border: `1px solid ${theme.colors.borde}`,
-        borderRadius: theme.radius.md,
-        boxShadow: theme.shadow.card,
-      }}
-    >
+    <div>
       <button
         type="button"
+        className="pulsable"
         aria-expanded={abierta}
         aria-controls={panel}
         onClick={() => setAbierta((v) => !v)}
         style={{
-          boxSizing: 'border-box',
-          display: 'block',
+          display: 'flex',
+          alignItems: 'center',
+          gap: theme.space.fila,
           width: '100%',
-          maxWidth: '100%',
           minHeight: theme.touchMin,
           padding: theme.space.md,
           border: 0,
-          borderRadius: abierta ? `${theme.radius.md} ${theme.radius.md} 0 0` : theme.radius.md,
           background: 'transparent',
           color: 'inherit',
           font: 'inherit',
@@ -126,26 +96,35 @@ function Tarjeta({ d }: { d: Derivacion }) {
           cursor: 'pointer',
         }}
       >
-        <Insignia prioridad={ficha.sugerencia.prioridad} />
-        <p style={{ ...texto, marginTop: theme.space.sm, fontSize: theme.font.size.md, fontWeight: theme.font.weight.bold }}>
-          {paciente ? `${paciente.nombre}, ${paciente.edad} años` : ficha.pacienteId}
-        </p>
-        <p style={texto}>{ficha.motivoConsulta}</p>
-        <p style={suave}>
-          {d.hospital} · llega {formatoHora.format(new Date(d.hora))}
-        </p>
-        {rojas.length > 0 && (
-          <p style={{ ...texto, marginTop: theme.space.sm, color: theme.colors.alertaRoja, fontWeight: theme.font.weight.medium }}>
-            Alertas: {rojas.map((a) => a.senal).join(', ')}
-          </p>
-        )}
-        <p style={{ ...suave, marginTop: theme.space.sm, color: theme.colors.primario, fontWeight: theme.font.weight.bold }}>
-          {abierta ? 'Ocultar detalle' : 'Ver detalle'}
-        </p>
+        <span style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0, flex: 1 }}>
+          <Insignia tono={theme.tonoPrioridad[prioridad]}>Prioridad {PRIORIDADES[prioridad].etiqueta.toLowerCase()}</Insignia>
+          <span style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>
+            {paciente ? `${paciente.nombre}, ${paciente.edad} años` : ficha.pacienteId}
+          </span>
+          <span style={texto}>{ficha.motivoConsulta}</span>
+          <span style={{ ...suave, fontSize: theme.font.size.footnote }}>
+            {d.hospital} · llega {formatoHora.format(new Date(d.hora))}
+          </span>
+          {rojas.length > 0 && (
+            <span style={{ ...texto, color: theme.tonos.rojo.texto, fontWeight: theme.font.weight.medium }}>
+              Alertas: {rojas.map((a) => a.senal).join(', ')}
+            </span>
+          )}
+          <span style={{ ...texto, color: theme.tonos.azul.texto, fontWeight: theme.font.weight.semibold }}>
+            {abierta ? 'Ocultar detalle' : 'Ver detalle'}
+          </span>
+        </span>
+        <ChevronRight
+          className="giro"
+          size={theme.icono.md}
+          aria-hidden="true"
+          color={theme.colors.bordeCampo}
+          style={{ flexShrink: 0, transform: abierta ? 'rotate(90deg)' : 'none' }}
+        />
       </button>
 
       {abierta && (
-        <div id={panel} style={{ padding: `0 ${theme.space.md} ${theme.space.md}`, borderTop: `1px solid ${theme.colors.borde}` }}>
+        <div id={panel} style={{ padding: `0 ${theme.space.md} ${theme.space.md}` }}>
           <Seccion titulo="Signos vitales">
             <p style={texto}>{signos.length ? signos.join(' · ') : 'Sin signos registrados'}</p>
           </Seccion>
@@ -159,26 +138,13 @@ function Tarjeta({ d }: { d: Derivacion }) {
             {ficha.alertas.length === 0 ? (
               <p style={texto}>Sin alertas</p>
             ) : (
-              <ul style={{ margin: 0, padding: 0, display: 'grid', gap: theme.space.sm }}>
-                {ficha.alertas.map((a) => {
-                  const roja = a.severidad === 'roja'
-                  return (
-                    <li
-                      key={`${a.senal}-${a.fuente}`}
-                      style={{
-                        listStyle: 'none',
-                        padding: theme.space.sm,
-                        borderRadius: theme.radius.sm,
-                        background: roja ? theme.colors.alertaRojaFondo : theme.colors.alertaAmarillaFondo,
-                        color: roja ? theme.colors.alertaRoja : theme.colors.alertaAmarilla,
-                        fontSize: theme.font.size.sm,
-                      }}
-                    >
-                      <strong>{a.senal}</strong> ({a.fuente === 'regla' ? 'regla' : 'IA'}): {a.razon}
-                    </li>
-                  )
-                })}
-              </ul>
+              <Tarjeta>
+                <Filas como="ul">
+                  {ficha.alertas.map((a) => (
+                    <FilaAlerta key={`${a.senal}-${a.fuente}`} alerta={a} />
+                  ))}
+                </Filas>
+              </Tarjeta>
             )}
           </Seccion>
           <Seccion titulo={`Sugerencia: ${ficha.sugerencia.especialidad}`}>
@@ -191,7 +157,7 @@ function Tarjeta({ d }: { d: Derivacion }) {
           </Seccion>
         </div>
       )}
-    </li>
+    </div>
   )
 }
 
@@ -242,81 +208,82 @@ export default function Bandeja() {
   const conteo = (p: Prioridad) => lista?.filter((d) => d.ficha.sugerencia.prioridad === p).length ?? 0
 
   return (
-    <main style={{ maxWidth: theme.anchoMax, margin: '0 auto' }}>
-      <div style={{ marginBottom: theme.space.md }}>
-        <Boton variante="secundario" onClick={() => navigate('/')}>Volver al inicio</Boton>
-      </div>
-      <h1 style={{ margin: `0 0 ${theme.space.md}`, fontSize: theme.font.size.xl }}>Derivaciones recibidas</h1>
+    <Pantalla titulo="Derivaciones recibidas" atras={{ texto: 'Volver al inicio', onClick: () => navigate('/') }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
+        {lista && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: theme.space.sm }}>
+            {(Object.keys(PRIORIDADES) as Prioridad[]).map((p) => {
+              const t = theme.tonos[theme.tonoPrioridad[p]]
+              return (
+                <span
+                  key={p}
+                  style={{
+                    padding: `${theme.space.fila} ${theme.space.sm}`,
+                    borderRadius: theme.radius.md,
+                    background: t.fondo,
+                    color: t.texto,
+                    textAlign: 'center',
+                    fontSize: theme.font.size.subhead,
+                    fontWeight: theme.font.weight.semibold,
+                  }}
+                >
+                  {PRIORIDADES[p].etiqueta}: {conteo(p)}
+                </span>
+              )
+            })}
+          </div>
+        )}
 
-      {lista && (
-        <div style={{ display: 'flex', gap: theme.space.sm, flexWrap: 'wrap', marginBottom: theme.space.md }}>
-          {(Object.keys(PRIORIDADES) as Prioridad[]).map((p) => (
-            <span
-              key={p}
-              style={{
-                padding: `${theme.space.sm} ${theme.space.md}`,
-                borderRadius: theme.radius.pill,
-                background: PRIORIDADES[p].fondo,
-                color: PRIORIDADES[p].color,
-                fontSize: theme.font.size.sm,
-                fontWeight: theme.font.weight.bold,
-              }}
-            >
-              {PRIORIDADES[p].etiqueta}: {conteo(p)}
-            </span>
-          ))}
-        </div>
-      )}
-
-      <div style={{ marginBottom: theme.space.md }}>
-        <Boton variante="secundario" onClick={() => void cargar()}>
+        <Boton variante="secundario" ancho="completo" onClick={() => void cargar()}>
           Actualizar
         </Boton>
-      </div>
 
-      {lista && fallo && (
-        <p role="status" style={aviso}>
-          No pudimos actualizar. Mostramos la última lista recibida.
-        </p>
-      )}
+        {lista && fallo && (
+          <Aviso tono="naranja" role="status">
+            No pudimos actualizar. Mostramos la última lista recibida.
+          </Aviso>
+        )}
 
-      {lista === null && !fallo && (
-        <p role="status" aria-busy="true" style={centrado}>
-          Cargando derivaciones…
-        </p>
-      )}
+        {lista === null && !fallo && (
+          <PanelEstado role="status" aria-busy="true">
+            Cargando derivaciones…
+          </PanelEstado>
+        )}
 
-      {lista === null && fallo && (
-        <div role="alert" style={{ ...aviso, background: theme.colors.alertaRojaFondo, color: theme.colors.alertaRoja, border: `1px solid ${theme.colors.alertaRoja}` }}>
-          <p style={{ ...texto, marginBottom: theme.space.md, fontSize: theme.font.size.md, fontWeight: theme.font.weight.bold }}>No pudimos cargar las derivaciones.</p>
-          <Boton variante="peligro" onClick={() => void cargar()}>
-            Reintentar
+        {lista === null && fallo && (
+          <Aviso tono="rojo" role="alert" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
+            <p style={{ ...texto, fontSize: theme.font.size.callout, fontWeight: theme.font.weight.semibold }}>No pudimos cargar las derivaciones.</p>
+            <Boton variante="primario" ancho="completo" onClick={() => void cargar()}>
+              Reintentar
+            </Boton>
+          </Aviso>
+        )}
+
+        {lista?.length === 0 && (
+          <PanelEstado>Todavía no llegan derivaciones. Aparecerán aquí apenas un centro de salud derive a un paciente.</PanelEstado>
+        )}
+
+        {lista && lista.length > 0 && (
+          <Tarjeta>
+            <Filas como="ul">
+              {lista.map((d) => (
+                <FilaDerivacion key={d.id} d={d} />
+              ))}
+            </Filas>
+          </Tarjeta>
+        )}
+
+        <div style={{ marginTop: theme.space.lg, display: 'flex', flexDirection: 'column', gap: theme.space.sm }}>
+          {falloReinicio && (
+            <p role="alert" style={{ ...texto, color: theme.tonos.rojo.texto }}>
+              No pudimos reiniciar la demo. Inténtalo de nuevo.
+            </p>
+          )}
+          <Boton variante="peligro" ancho="completo" disabled={reiniciando} onClick={() => void reiniciar()}>
+            {reiniciando ? 'Reiniciando…' : 'Reiniciar demo'}
           </Boton>
         </div>
-      )}
-
-      {lista?.length === 0 && (
-        <p style={centrado}>Todavía no llegan derivaciones. Aparecerán aquí apenas un centro de salud derive a un paciente.</p>
-      )}
-
-      {lista && lista.length > 0 && (
-        <ul style={{ margin: 0, padding: 0, display: 'grid', gap: theme.space.md }}>
-          {lista.map((d) => (
-            <Tarjeta key={d.id} d={d} />
-          ))}
-        </ul>
-      )}
-
-      <div style={{ marginTop: theme.space.xl }}>
-        {falloReinicio && (
-          <p role="alert" style={{ ...texto, marginBottom: theme.space.sm, color: theme.colors.alertaRoja }}>
-            No pudimos reiniciar la demo. Inténtalo de nuevo.
-          </p>
-        )}
-        <Boton variante="peligro" disabled={reiniciando} onClick={() => void reiniciar()}>
-          {reiniciando ? 'Reiniciando…' : 'Reiniciar demo'}
-        </Boton>
       </div>
-    </main>
+    </Pantalla>
   )
 }
