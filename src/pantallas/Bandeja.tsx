@@ -253,7 +253,7 @@ export default function Bandeja() {
         )}
 
         {lista === null && !fallo && (
-          <PanelEstado role="status" aria-busy="true">
+          <PanelEstado role="status" aria-busy="true" style={{ minHeight: theme.alto.esqueletoLista }}>
             Cargando derivaciones…
           </PanelEstado>
         )}

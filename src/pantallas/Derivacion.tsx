@@ -108,7 +108,7 @@ export default function Derivacion() {
   if (cargandoEstado) {
     return (
       <Pantalla atras={atras}>
-        <PanelEstado role="status" aria-busy="true">Cargando la ficha…</PanelEstado>
+        <PanelEstado role="status" aria-busy="true" style={{ minHeight: theme.alto.esqueletoLista }}>Cargando la ficha…</PanelEstado>
       </Pantalla>
     )
   }
@@ -151,7 +151,7 @@ export default function Derivacion() {
         <section aria-labelledby="titulo-pasos">
           <EncabezadoSeccion id="titulo-pasos">Coordinando la derivación</EncabezadoSeccion>
           {cargando && (
-            <PanelEstado role="status" aria-busy="true">
+            <PanelEstado role="status" aria-busy="true" style={{ minHeight: theme.alto.esqueletoLista }}>
               Preparando la derivación…
             </PanelEstado>
           )}

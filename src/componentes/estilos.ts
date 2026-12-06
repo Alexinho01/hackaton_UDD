@@ -16,3 +16,10 @@ export const campo: CSSProperties = {
   border: `${theme.hairline} solid ${theme.colors.bordeCampo}`,
   borderRadius: theme.radius.md,
 }
+
+/** Entrada con fade; solo las primeras filas se animan y cada una espera su turno. */
+export function entrada(indice = 0): { className?: string; style?: CSSProperties } {
+  const { maxFilasAnimadas, escalonMs } = theme.motion
+  if (indice >= maxFilasAnimadas) return {}
+  return { className: 'entra', style: { animationDelay: `${indice * escalonMs}ms` } }
+}

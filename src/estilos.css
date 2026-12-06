@@ -37,6 +37,26 @@ select {
   opacity: 0.6;
 }
 
+.presionable {
+  transition: transform 200ms ease-out;
+}
+
+.presionable:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 120ms;
+}
+
+.entra {
+  animation: entra 240ms ease-out backwards;
+}
+
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 .giro {
   transition: transform 200ms ease-out;
 }

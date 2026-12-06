@@ -43,6 +43,17 @@ export const theme = {
   space: { xs: '4px', sm: '8px', fila: '12px', md: '16px', lg: '24px', xl: '40px' },
   radius: { md: '12px', burbuja: '18px', pill: '999px' },
   icono: { sm: 16, md: 20, lg: 24, xl: 28 },
+  // estilos.css repite estos valores en .presionable y .entra: mantenerlos iguales.
+  motion: {
+    presionarMs: 120,
+    soltarMs: 200,
+    entradaMs: 240,
+    escalonMs: 40,
+    maxFilasAnimadas: 5,
+    escalaPresion: 0.97,
+    desplazamientoEntrada: '8px',
+  },
+  alto: { esqueletoFicha: '320px', esqueletoLista: '240px' },
   hairline: '1px',
   blurBarra: 'blur(20px) saturate(180%)',
   touchMin: '44px',

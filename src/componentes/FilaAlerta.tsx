@@ -3,6 +3,7 @@ import { CircleAlert, Lightbulb, TriangleAlert } from 'lucide-react'
 import { theme } from '../theme'
 import type { Alerta } from '../types'
 import { Filas, Tarjeta } from './Grupo'
+import { entrada } from './estilos'
 import Insignia from './Insignia'
 
 const SEVERIDAD = {
@@ -10,11 +11,11 @@ const SEVERIDAD = {
   amarilla: { etiqueta: 'Señal amarilla', tono: 'naranja', Icono: CircleAlert },
 } as const
 
-export default function FilaAlerta({ alerta }: { alerta: Alerta }) {
+export default function FilaAlerta({ alerta, indice }: { alerta: Alerta; indice?: number }) {
   const sev = SEVERIDAD[alerta.severidad]
   const t = theme.tonos[sev.tono]
   return (
-    <div style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md, background: t.fondo, color: t.texto }}>
+    <div {...entrada(indice)} style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md, background: t.fondo, color: t.texto, ...entrada(indice).style }}>
       <sev.Icono size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0 }}>
         <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: theme.space.sm, fontSize: theme.font.size.caption, fontWeight: theme.font.weight.semibold }}>

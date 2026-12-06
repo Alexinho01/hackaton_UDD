@@ -246,7 +246,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
         )}
 
         {paso === 'cargando' && (
-          <PanelEstado role="status" aria-busy="true" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.sm }}>
+          <PanelEstado role="status" aria-busy="true" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: theme.space.sm, minHeight: theme.alto.esqueletoFicha }}>
             <p style={{ margin: 0, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold }}>Armando la ficha…</p>
             <p style={{ margin: 0, fontWeight: theme.font.weight.normal, color: theme.colors.textoSuave }}>La IA ordena lo que dictaste; tú revisas y decides.</p>
           </PanelEstado>
@@ -293,8 +293,8 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                     </div>
                   ) : (
                     <Filas>
-                      {senales.map((alerta) => (
-                        <FilaAlerta key={alerta.senal} alerta={alerta} />
+                      {senales.map((alerta, i) => (
+                        <FilaAlerta key={alerta.senal} alerta={alerta} indice={i} />
                       ))}
                     </Filas>
                   )}
@@ -406,7 +406,7 @@ export default function Atencion() {
   if (cargando) {
     return (
       <Pantalla>
-        <PanelEstado role="status" aria-busy="true">Cargando la atención…</PanelEstado>
+        <PanelEstado role="status" aria-busy="true" style={{ minHeight: theme.alto.esqueletoFicha }}>Cargando la atención…</PanelEstado>
       </Pantalla>
     )
   }
