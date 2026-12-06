@@ -30,13 +30,13 @@ function fichaEjemplo(paciente: Paciente, transcripcion: string): Ficha {
           fuente: 'ia',
         },
       ],
-      indicacionesPaciente: 'Siga con sus medicamentos de siempre. Si se siente peor, venga a la posta.',
+      indicacionesPaciente: 'Siga con sus medicamentos de siempre. Si se siente peor, vuelva al centro de salud.',
       sugerencia: {
         derivar: true,
         prioridad: 'alta',
         especialidad: 'Medicina interna',
         justificacion:
-          'Presión arterial muy alta con mareo en paciente con infarto previo. Necesita evaluación médica hoy. Decide el TENS.',
+          'Presión arterial muy alta con mareo en paciente con infarto previo. Necesita evaluación médica hoy. Decide el profesional.',
       },
     }
   }
@@ -48,7 +48,7 @@ function fichaEjemplo(paciente: Paciente, transcripcion: string): Ficha {
     signos: {},
     medicamentosActuales: paciente.medicamentos,
     alertas: [],
-    indicacionesPaciente: 'Siga con sus medicamentos de siempre. Si se siente peor, venga a la posta.',
+    indicacionesPaciente: 'Siga con sus medicamentos de siempre. Si se siente peor, vuelva al centro de salud.',
     sugerencia: {
       derivar: false,
       prioridad: 'baja',

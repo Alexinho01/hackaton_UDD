@@ -205,7 +205,7 @@ export default function Paciente() {
               {cargando ? `Cargando el mensaje de ${nombre}…` : `Todavía no hay mensaje para ${nombre}`}
             </p>
             {!cargando && (
-              <p style={{ margin: 0, color: theme.colors.textoSuave }}>Aparece acá cuando el TENS apruebe la derivación.</p>
+              <p style={{ margin: 0, color: theme.colors.textoSuave }}>Aparece acá cuando el equipo de salud apruebe la derivación.</p>
             )}
           </div>
         )}

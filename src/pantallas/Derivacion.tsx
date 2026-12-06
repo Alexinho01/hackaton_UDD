@@ -278,7 +278,7 @@ export default function Derivacion() {
                 {texto}
               </div>
             )}
-            <p style={{ color: theme.colors.textoSuave, fontSize: theme.font.size.sm }}>Revísalo antes de enviarlo: decide el TENS.</p>
+            <p style={{ color: theme.colors.textoSuave, fontSize: theme.font.size.sm }}>Revísalo antes de enviarlo: decide el profesional.</p>
             <div style={{ display: 'flex', gap: theme.space.sm, flexWrap: 'wrap' }}>
               <button type="button" style={boton} onClick={() => setEditando((v) => !v)}>
                 {editando ? 'Listo' : 'Editar'}
