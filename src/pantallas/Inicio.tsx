@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, CircleCheck, Mic } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import Boton from '../componentes/Boton'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
-import { Filas, Tarjeta } from '../componentes/Grupo'
+import { EncabezadoSeccion, Filas, Tarjeta } from '../componentes/Grupo'
 import Insignia from '../componentes/Insignia'
 import Pantalla from '../componentes/Pantalla'
 import { useEstado } from '../estado/contexto'
@@ -46,15 +46,50 @@ export default function Inicio() {
     })
     .sort((a, b) => INSIGNIAS[a.estado].orden - INSIGNIAS[b.estado].orden)
   const pendientes = filas.filter((f) => f.estado === 'sin_atender').length
+  // Los datos vienen en el orden de llegada del día: el primero sin atender es el que sigue.
+  const siguiente = filas.find((f) => f.estado === 'sin_atender')?.paciente
+  const resto = filas.filter((f) => f.paciente !== siguiente)
 
   if (entrada) return <Entrada onEmpezar={() => salirDeEntrada()} onVerHospital={() => salirDeEntrada('/bandeja')} />
 
   return (
     <Pantalla rol="Vista del profesional" titulo={redSalud.posta.nombre} subtitulo={`${fechaDeHoy()} · ${faltan(pendientes)} por atender`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
-        <p style={{ margin: 0, fontSize: theme.font.size.callout, color: theme.colors.textoSuave }}>
-          Toca un paciente y dicta la atención. El asistente arma la ficha, marca señales de alarma y sugiere si derivar; la decisión es del profesional.
-        </p>
+        {siguiente ? (
+          <section aria-labelledby="titulo-siguiente">
+            <Tarjeta>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md, padding: theme.space.md }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
+                  <span style={{ fontSize: theme.font.size.footnote, textTransform: 'uppercase', color: theme.colors.textoSuave }}>Siguiente paciente</span>
+                  <h2 id="titulo-siguiente" style={{ margin: 0, fontSize: theme.font.size.title, fontWeight: theme.font.weight.bold }}>{siguiente.nombre}</h2>
+                  <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
+                    {siguiente.edad} años · {siguiente.localidad}
+                    {siguiente.antecedentes.length > 0 && ` · ${siguiente.antecedentes.join(', ')}`}
+                  </span>
+                  {siguiente.alergias.length > 0 && (
+                    <span style={{ fontSize: theme.font.size.subhead, fontWeight: theme.font.weight.semibold, color: theme.tonos.rojo.texto }}>
+                      Alergias: {siguiente.alergias.join(', ')}
+                    </span>
+                  )}
+                </div>
+                <Boton variante="primario" ancho="completo" onClick={() => navigate(`/atencion/${siguiente.id}`)}>
+                  <Mic size={theme.icono.md} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: theme.space.sm }} />
+                  Atender ahora
+                </Boton>
+                <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
+                  Dictas la atención, el asistente arma la ficha y marca las alarmas. Tú decides si derivar.
+                </p>
+              </div>
+            </Tarjeta>
+          </section>
+        ) : (
+          filas.length > 0 && (
+            <Aviso tono="verde" role="status" style={{ display: 'flex', alignItems: 'center', gap: theme.space.fila, fontWeight: theme.font.weight.semibold }}>
+              <CircleCheck size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0 }} />
+              Atendiste a todos los pacientes de hoy
+            </Aviso>
+          )
+        )}
 
         {error && (
           <Aviso tono="naranja" role="alert" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
@@ -66,9 +101,12 @@ export default function Inicio() {
         {filas.length === 0 ? (
           <PanelEstado>No hay pacientes cargados en este centro de salud</PanelEstado>
         ) : (
+          resto.length > 0 && (
+          <section aria-labelledby="titulo-resto">
+          <EncabezadoSeccion id="titulo-resto">{siguiente ? 'Resto del día' : 'Pacientes de hoy'}</EncabezadoSeccion>
           <Tarjeta>
             <Filas como="ul">
-              {filas.map(({ paciente, estado, motivo }) => (
+              {resto.map(({ paciente, estado, motivo }) => (
                 <button
                   key={paciente.id}
                   type="button"
@@ -102,6 +140,8 @@ export default function Inicio() {
               ))}
             </Filas>
           </Tarjeta>
+          </section>
+          )
         )}
 
         <Boton variante="secundario" ancho="completo" onClick={() => navigate('/bandeja')}>
