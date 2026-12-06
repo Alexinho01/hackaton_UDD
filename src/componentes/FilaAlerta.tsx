@@ -52,8 +52,8 @@ export function ListaSugerencias({ alertas, aviso }: { alertas: Alerta[]; aviso?
     <>
       <Tarjeta>
         <Filas>
-          {alertas.map((a) => (
-            <FilaSugerencia key={a.senal} alerta={a} />
+          {alertas.map((a, i) => (
+            <FilaSugerencia key={`${a.senal}-${i}`} alerta={a} />
           ))}
         </Filas>
       </Tarjeta>

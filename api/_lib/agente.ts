@@ -6,6 +6,8 @@ import { getClient, iaDisponible, modelo } from './ia.js'
 export type Emitir = (paso: PasoDerivacion) => void
 
 const MAX_VUELTAS = 12
+// Tope de la parte con IA; el resto del presupuesto (maxDuration 60 s en vercel.json) queda para el orden fijo.
+const PRESUPUESTO_IA_MS = 35_000
 
 const SYSTEM = `Coordinas la derivación de un paciente desde un centro de salud de primera línea en Chile (una posta rural), con las herramientas disponibles. Orden lógico: buscar_hospital, pedir_hora, coordinar_traslado, avisar_familiar, enviar_a_medico y, al final, redactar_mensaje_paciente.
 - Pide hora primero en el hospital más cercano (el primero de la lista de buscar_hospital).
@@ -126,6 +128,7 @@ export async function ejecutarAgente(ficha: Ficha, paciente: Paciente, emitir: E
       return c.map((x) => ({ id: x.id, nombre: x.nombre, minutos_desde_posta: x.minutosDesdePosta, especialidades: x.especialidades }))
     }
     if (nombre === 'pedir_hora') {
+      if (est.hora && est.hospital) return { ok: true, hospital: est.hospital.nombre, hora: formatoHora(est.hora), nota: 'ya hay hora confirmada' }
       const candidato = est.candidatos?.find((c) => c.id === args.hospital_id)
       if (!candidato) return { error: 'hospital_id desconocido; usa un id de buscar_hospital' }
       const r = await pedirHora(candidato)
@@ -164,8 +167,12 @@ Prioridad: ${prioridad}. Especialidad: ${especialidad}. Justificación: ${ficha.
 Coordina la derivación.`,
       },
     ]
-    for (let vuelta = 0; vuelta < MAX_VUELTAS && !completo(); vuelta++) {
-      const res = await getClient().chat.completions.create({ model: modelo(), messages, tools, tool_choice: 'auto' })
+    const limite = Date.now() + PRESUPUESTO_IA_MS
+    for (let vuelta = 0; vuelta < MAX_VUELTAS && !completo() && Date.now() < limite; vuelta++) {
+      const res = await getClient().chat.completions.create(
+        { model: modelo(), messages, tools, tool_choice: 'auto' },
+        { timeout: Math.min(20_000, limite - Date.now()), maxRetries: 0 },
+      )
       const msg = res.choices[0]?.message
       if (!msg) throw new Error('La IA no respondió')
       messages.push(msg)

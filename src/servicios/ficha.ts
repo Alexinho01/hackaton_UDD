@@ -64,9 +64,12 @@ export async function pedirFicha(paciente: Paciente, transcripcion: string): Pro
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ paciente, transcripcion }),
+      signal: AbortSignal.timeout(30_000),
     })
     if (!respuesta.ok) throw new Error(`La API respondió ${respuesta.status}`)
-    return { ficha: (await respuesta.json()) as Ficha, esEjemplo: false }
+    const ficha = (await respuesta.json()) as Ficha
+    if (!ficha?.sugerencia) throw new Error('Ficha mal formada')
+    return { ficha, esEjemplo: false }
   } catch (error) {
     if (USAR_EJEMPLO_SI_FALLA_API) return { ficha: fichaEjemplo(paciente, transcripcion), esEjemplo: true }
     throw error

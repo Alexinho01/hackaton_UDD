@@ -31,6 +31,7 @@ async function obtenerAudio(texto: string) {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ texto }),
+    signal: AbortSignal.timeout(15_000),
   })
   if (!r.ok) throw new Error(`voz ${r.status}`)
   const blob = await r.blob()
@@ -56,6 +57,11 @@ export function reproducir(texto: string, alTerminar: () => void, alEmpezar?: ()
       audio.onended = () => {
         liberar()
         terminar()
+      }
+      // Un mp3 que no decodifica deja la UI en "reproduciendo" para siempre; se cambia a la voz del navegador.
+      audio.onerror = () => {
+        liberar()
+        if (!detenido) detener = hablarConNavegador(texto, terminar)
       }
       detener = () => {
         audio.pause()
