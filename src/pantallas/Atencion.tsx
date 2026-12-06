@@ -7,6 +7,7 @@ import FilaAlerta from '../componentes/FilaAlerta'
 import { Filas, Tarjeta } from '../componentes/Grupo'
 import Insignia from '../componentes/Insignia'
 import Pantalla from '../componentes/Pantalla'
+import PasosFlujo from '../componentes/PasosFlujo'
 import { campo } from '../componentes/estilos'
 import { useDictado } from '../estado/useDictado'
 import { useEstado } from '../estado/contexto'
@@ -148,9 +149,6 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     )
   } else if (paso === 'error') {
     pie = <Boton variante="primario" ancho="completo" onClick={() => armarFicha(texto)}>Reintentar</Boton>
-  } else if (paso === 'revisar' && vista) {
-    // /derivacion/:id recibe el pacienteId porque Derivación saca la ficha del estado global.
-    pie = <Boton variante="primario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar</Boton>
   } else if (paso === 'indicaciones') {
     pie = (
       <Boton variante="primario" ancho="completo" disabled={!indicaciones.trim()} onClick={() => guardar(`/paciente/${paciente.id}`, indicaciones.trim())}>
@@ -165,8 +163,13 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       titulo={paciente.nombre}
       subtitulo={`${paciente.edad} años · ${paciente.localidad}`}
       atras={{ onClick: () => navigate('/'), etiqueta: 'Volver a la lista de pacientes' }}
+      rol="Vista del profesional"
       pie={pie}
     >
+      <PasosFlujo
+        paso={paso === 'revisar' ? 2 : paso === 'indicaciones' ? 3 : 1}
+        conDerivacion={paso === 'indicaciones' ? false : paso === 'revisar' ? !!vista?.sugerencia.derivar : true}
+      />
       <div style={{ ...columna, gap: theme.space.lg }}>
         <Cabecera paciente={paciente} />
 
@@ -266,6 +269,36 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               )}
             </section>
 
+            <section aria-labelledby="titulo-sugerencia">
+              <Tarjeta>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, padding: theme.space.md }}>
+                  <h2 id="titulo-sugerencia" style={{ margin: 0, fontSize: theme.font.size.callout, fontWeight: theme.font.weight.normal, color: theme.colors.textoSuave }}>Sugerencia del asistente</h2>
+                  {vista.sugerencia.derivar ? (
+                    <>
+                      <Insignia tono={theme.tonoPrioridad[vista.sugerencia.prioridad]}>Prioridad {vista.sugerencia.prioridad}</Insignia>
+                      <strong style={{ fontWeight: theme.font.weight.semibold }}>{vista.sugerencia.especialidad}</strong>
+                      <span style={{ fontSize: theme.font.size.subhead }}>{vista.sugerencia.justificacion}</span>
+                    </>
+                  ) : (
+                    <>
+                      <strong style={{ fontWeight: theme.font.weight.semibold }}>La IA no sugiere derivar</strong>
+                      <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>{vista.sugerencia.justificacion}</span>
+                    </>
+                  )}
+                </div>
+              </Tarjeta>
+            </section>
+
+            <div style={columna}>
+              <Boton variante="primario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar</Boton>
+              <Boton variante="secundario" ancho="completo" onClick={() => setPaso('indicaciones')}>Cerrar sin derivar</Boton>
+            </div>
+
+            <section aria-labelledby="titulo-datos" style={columna}>
+              <div>
+                <h2 id="titulo-datos" style={{ margin: 0, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold }}>Datos de la ficha</h2>
+                <p style={{ margin: `${theme.space.xs} 0 0`, fontSize: theme.font.size.callout, color: theme.colors.textoSuave }}>Corrige lo que el dictado haya entendido mal</p>
+              </div>
             <label style={etiqueta}>
               Motivo de consulta
               <input value={motivo} onChange={(e) => setMotivo(e.target.value)} style={campo} />
@@ -297,27 +330,8 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
               Medicamentos actuales (uno por línea)
               <textarea value={medicamentos} onChange={(e) => setMedicamentos(e.target.value)} rows={4} style={{ ...campo, resize: 'vertical' }} />
             </label>
-
-            <section aria-label="Sugerencia de la IA">
-              <Tarjeta>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, padding: theme.space.md }}>
-                  {vista.sugerencia.derivar ? (
-                    <>
-                      <Insignia tono={theme.tonoPrioridad[vista.sugerencia.prioridad]}>Prioridad {vista.sugerencia.prioridad}</Insignia>
-                      <strong style={{ fontWeight: theme.font.weight.semibold }}>{vista.sugerencia.especialidad}</strong>
-                      <span style={{ fontSize: theme.font.size.subhead }}>{vista.sugerencia.justificacion}</span>
-                    </>
-                  ) : (
-                    <>
-                      <strong style={{ fontWeight: theme.font.weight.semibold }}>La IA no sugiere derivar</strong>
-                      <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>{vista.sugerencia.justificacion}</span>
-                    </>
-                  )}
-                </div>
-              </Tarjeta>
             </section>
 
-            <Boton variante="secundario" ancho="completo" onClick={() => setPaso('indicaciones')}>Cerrar sin derivar</Boton>
             {/* Sin esto, un paciente con ficha guardada nunca vuelve a mostrar el dictado. */}
             <Boton variante="secundario" ancho="completo" onClick={() => setPaso('dictar')}>Dictar de nuevo</Boton>
           </div>

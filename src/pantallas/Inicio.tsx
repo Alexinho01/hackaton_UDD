@@ -17,6 +17,11 @@ const INSIGNIAS: Record<EstadoPaciente, { etiqueta: string; tono: keyof typeof t
   derivado: { etiqueta: 'Derivado', tono: 'azul', orden: 2 },
 }
 
+const fechaHoy = new Date()
+  .toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
+  .replace(',', '')
+  .replace(/^./, (c) => c.toUpperCase())
+
 export default function Inicio() {
   const navigate = useNavigate()
   const { pacientes, fichas, derivaciones, error } = useEstado()
@@ -27,13 +32,14 @@ export default function Inicio() {
       return { paciente, estado, motivo: fichas[paciente.id]?.motivoConsulta }
     })
     .sort((a, b) => INSIGNIAS[a.estado].orden - INSIGNIAS[b.estado].orden)
+  const pendientes = filas.filter((f) => f.estado === 'sin_atender').length
 
   return (
-    <Pantalla titulo={redSalud.posta.nombre} subtitulo="Pacientes de hoy">
+    <Pantalla rol="Vista del profesional" titulo={redSalud.posta.nombre} subtitulo={`${fechaHoy} · ${pendientes === 1 ? 'Falta 1 paciente' : `Faltan ${pendientes} pacientes`} por atender`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
-        <Boton variante="secundario" ancho="completo" onClick={() => navigate('/bandeja')}>
-          Ver bandeja del hospital
-        </Boton>
+        <p style={{ margin: 0, fontSize: theme.font.size.callout, color: theme.colors.textoSuave }}>
+          Toca un paciente y dicta la atención. El asistente arma la ficha, marca señales de alarma y sugiere si derivar; la decisión es del profesional.
+        </p>
 
         {error && <Aviso tono="naranja" role="alert">{error}</Aviso>}
 
@@ -77,6 +83,10 @@ export default function Inicio() {
             </Filas>
           </Tarjeta>
         )}
+
+        <Boton variante="secundario" ancho="completo" onClick={() => navigate('/bandeja')}>
+          Vista del hospital: derivaciones recibidas
+        </Boton>
       </div>
     </Pantalla>
   )

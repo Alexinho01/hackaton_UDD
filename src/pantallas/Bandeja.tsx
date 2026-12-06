@@ -208,7 +208,7 @@ export default function Bandeja() {
   const conteo = (p: Prioridad) => lista?.filter((d) => d.ficha.sugerencia.prioridad === p).length ?? 0
 
   return (
-    <Pantalla titulo="Derivaciones recibidas" atras={{ texto: 'Volver al inicio', onClick: () => navigate('/') }}>
+    <Pantalla rol="Vista del hospital" titulo="Derivaciones recibidas" atras={{ texto: 'Volver al inicio', onClick: () => navigate('/') }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
         {lista && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: theme.space.sm }}>
