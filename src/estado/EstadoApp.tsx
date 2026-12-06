@@ -27,15 +27,29 @@ function leerCache(): Atencion[] {
   }
 }
 
+// Con señal rural un envío puede caerse una vez; sin reintento la atención quedaba solo en este celular
+// y nunca llegaba a la bandeja. Se reintenta ante red caída o error del servidor, no ante un 4xx.
 async function pedir<T>(url: string, cuerpo?: unknown): Promise<T> {
-  const resp = await fetch(url, cuerpo === undefined ? undefined : {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(cuerpo),
-  })
-  if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
-  return (await resp.json()) as T
+  for (let intento = 1; ; intento++) {
+    try {
+      const resp = await fetch(url, cuerpo === undefined ? undefined : {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cuerpo),
+        signal: AbortSignal.timeout(15_000),
+      })
+      if (resp.status < 500 || intento === 3) {
+        if (!resp.ok) throw new ErrorDefinitivo(`HTTP ${resp.status}`)
+        return (await resp.json()) as T
+      }
+    } catch (e) {
+      if (e instanceof ErrorDefinitivo || intento === 3) throw e
+    }
+    await new Promise((listo) => setTimeout(listo, 800 * intento))
+  }
 }
+
+class ErrorDefinitivo extends Error {}
 
 export function ProveedorEstado({ children }: { children: ReactNode }) {
   const [atenciones, setAtenciones] = useState(leerCache)
