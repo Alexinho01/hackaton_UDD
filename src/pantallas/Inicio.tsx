@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Boton from '../componentes/Boton'
 import { useEstado } from '../estado/contexto'
+import redSalud from '../../data/red-salud.json'
 import { theme } from '../theme'
 
 type EstadoPaciente = 'sin_atender' | 'atendido' | 'derivado'
@@ -49,7 +50,7 @@ export default function Inicio() {
   return (
     <main style={{ maxWidth: theme.anchoMax, margin: '0 auto' }}>
       <header style={{ marginBottom: theme.space.lg }}>
-        <h1 style={{ margin: 0, fontSize: theme.font.size.xl, lineHeight: theme.font.lineHeight }}>Posta Rural Las Palmas</h1>
+        <h1 style={{ margin: 0, fontSize: theme.font.size.xl, lineHeight: theme.font.lineHeight }}>{redSalud.posta.nombre}</h1>
         <p style={{ margin: 0, color: theme.colors.textoSuave, fontSize: theme.font.size.md }}>Pacientes de hoy</p>
         <div style={{ marginTop: theme.space.md }}>
           <Boton variante="secundario" ancho="completo" onClick={() => navigate('/bandeja')}>
@@ -61,7 +62,7 @@ export default function Inicio() {
       {error && <p role="alert" style={aviso}>{error}</p>}
 
       {filas.length === 0 ? (
-        <p style={textoCentrado}>No hay pacientes cargados en esta posta</p>
+        <p style={textoCentrado}>No hay pacientes cargados en este centro de salud</p>
       ) : (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
           {filas.map(({ paciente, estado, motivo }) => (

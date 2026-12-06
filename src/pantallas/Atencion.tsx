@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Mic, MicOff } from 'lucide-react'
+import { ArrowLeft, Mic, MicOff } from 'lucide-react'
 import Boton from '../componentes/Boton'
 import { useDictado } from '../estado/useDictado'
 import { useEstado } from '../estado/contexto'
@@ -8,7 +8,7 @@ import { pedirFicha } from '../servicios/ficha'
 import { theme } from '../theme'
 import type { Alerta, Ficha, Paciente, Prioridad, SignosVitales } from '../types'
 
-type Paso = 'dictar' | 'cargando' | 'revisar' | 'error'
+type Paso = 'dictar' | 'cargando' | 'revisar' | 'indicaciones' | 'error'
 
 const SIGNOS: { clave: keyof SignosVitales; etiqueta: string }[] = [
   { clave: 'paSistolica', etiqueta: 'PA sistólica (mmHg)' },
@@ -91,29 +91,49 @@ const insignia: CSSProperties = {
   fontWeight: theme.font.weight.medium,
 }
 
+const volver: CSSProperties = {
+  flexShrink: 0,
+  width: theme.touchMin,
+  minHeight: theme.touchMin,
+  display: 'grid',
+  placeItems: 'center',
+  cursor: 'pointer',
+  color: theme.colors.primario,
+  background: theme.colors.superficie,
+  border: `1px solid ${theme.colors.primario}`,
+  borderRadius: theme.radius.md,
+}
+
 const lineas = (texto: string) => texto.split('\n').map((l) => l.trim()).filter(Boolean)
 
 function Cabecera({ paciente }: { paciente: Paciente }) {
+  const navigate = useNavigate()
   const { antecedentes, alergias } = paciente
   return (
-    <header style={{ marginBottom: theme.space.lg }}>
-      <h1 style={{ margin: 0, fontSize: theme.font.size.xl, lineHeight: theme.font.lineHeight }}>{paciente.nombre}</h1>
-      <p style={{ margin: 0, fontSize: theme.font.size.md }}>
-        {paciente.edad} años · {paciente.localidad}
-      </p>
-      <p style={{ margin: 0, fontSize: theme.font.size.sm, color: theme.colors.textoSuave }}>
-        Antecedentes: {antecedentes.length ? antecedentes.join(', ') : 'sin registro'}
-      </p>
-      <p
-        style={{
-          margin: 0,
-          fontSize: theme.font.size.sm,
-          color: alergias.length ? theme.colors.alertaRoja : theme.colors.textoSuave,
-          fontWeight: alergias.length ? theme.font.weight.bold : theme.font.weight.normal,
-        }}
-      >
-        Alergias: {alergias.length ? alergias.join(', ') : 'ninguna conocida'}
-      </p>
+    <header style={{ display: 'flex', alignItems: 'flex-start', gap: theme.space.sm, marginBottom: theme.space.lg }}>
+      {/* Instalada en el celular no hay botón atrás del navegador: sin esta flecha no se sale de la atención. */}
+      <button type="button" style={volver} onClick={() => navigate('/')} aria-label="Volver a la lista de pacientes">
+        <ArrowLeft size={22} aria-hidden="true" />
+      </button>
+      <div style={{ minWidth: 0 }}>
+        <h1 style={{ margin: 0, fontSize: theme.font.size.xl, lineHeight: theme.font.lineHeight }}>{paciente.nombre}</h1>
+        <p style={{ margin: 0, fontSize: theme.font.size.md }}>
+          {paciente.edad} años · {paciente.localidad}
+        </p>
+        <p style={{ margin: 0, fontSize: theme.font.size.sm, color: theme.colors.textoSuave }}>
+          Antecedentes: {antecedentes.length ? antecedentes.join(', ') : 'sin registro'}
+        </p>
+        <p
+          style={{
+            margin: 0,
+            fontSize: theme.font.size.sm,
+            color: alergias.length ? theme.colors.alertaRoja : theme.colors.textoSuave,
+            fontWeight: alergias.length ? theme.font.weight.bold : theme.font.weight.normal,
+          }}
+        >
+          Alergias: {alergias.length ? alergias.join(', ') : 'ninguna conocida'}
+        </p>
+      </div>
     </header>
   )
 }
@@ -132,6 +152,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
   const [sintomas, setSintomas] = useState(existente?.sintomas.join('\n') ?? '')
   const [signos, setSignos] = useState<SignosVitales>(existente?.signos ?? {})
   const [medicamentos, setMedicamentos] = useState(existente?.medicamentosActuales.join('\n') ?? '')
+  const [indicaciones, setIndicaciones] = useState(existente?.indicacionesPaciente ?? '')
 
   const dictado = useDictado((t) => setTexto((previo) => (previo ? `${previo} ${t}` : t)))
 
@@ -146,6 +167,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       setSintomas(resultado.ficha.sintomas.join('\n'))
       setSignos(resultado.ficha.signos)
       setMedicamentos(resultado.ficha.medicamentosActuales.join('\n'))
+      setIndicaciones(resultado.ficha.indicacionesPaciente)
       setPaso('revisar')
     } catch (e) {
       setDetalleError(e instanceof Error ? e.message : 'Error desconocido')
@@ -153,7 +175,9 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     }
   }
 
-  function guardar(destino: string) {
+  // La vista del paciente distingue lo aprobado de lo que no por este campo: con texto, el
+  // profesional ya aprobó las indicaciones; vacío, el mensaje que manda es el de la derivación.
+  function guardar(destino: string, indicacionesFinales: string) {
     if (!ficha) return
     guardarFicha({
       ...ficha,
@@ -161,6 +185,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       sintomas: lineas(sintomas),
       signos,
       medicamentosActuales: lineas(medicamentos),
+      indicacionesPaciente: indicacionesFinales,
     })
     navigate(destino)
   }
@@ -322,10 +347,36 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
           </section>
 
           {/* /derivacion/:id recibe el pacienteId porque Derivación saca la ficha del estado global. */}
-          <Boton variante="primario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`)}>Derivar</Boton>
-          <Boton variante="secundario" ancho="completo" onClick={() => guardar('/')}>Cerrar sin derivar</Boton>
+          <Boton variante="primario" ancho="completo" onClick={() => guardar(`/derivacion/${paciente.id}`, '')}>Derivar</Boton>
+          <Boton variante="secundario" ancho="completo" onClick={() => setPaso('indicaciones')}>Cerrar sin derivar</Boton>
           {/* Sin esto, un paciente con ficha guardada nunca vuelve a mostrar el dictado. */}
           <Boton variante="secundario" ancho="completo" onClick={() => setPaso('dictar')}>Dictar de nuevo</Boton>
+        </div>
+      )}
+
+      {paso === 'indicaciones' && (
+        <div style={columna}>
+          <h2 style={{ margin: 0, fontSize: theme.font.size.lg }}>Indicaciones para {paciente.nombre.split(' ')[0]}</h2>
+          <p style={{ margin: 0, color: theme.colors.textoSuave, fontSize: theme.font.size.md }}>
+            Sin derivación, esto es lo único que le llega. Corrígelo si hace falta y apruébalo tú.
+          </p>
+          <textarea
+            aria-label="Texto de las indicaciones al paciente"
+            value={indicaciones}
+            onChange={(e) => setIndicaciones(e.target.value)}
+            rows={10}
+            placeholder={`Qué hace ${paciente.nombre.split(' ')[0]} con sus medicamentos, cuándo vuelve a control y con qué señales vuelve antes.`}
+            style={{ ...campo, resize: 'vertical' }}
+          />
+          <Boton
+            variante="primario"
+            ancho="completo"
+            disabled={!indicaciones.trim()}
+            onClick={() => guardar(`/paciente/${paciente.id}`, indicaciones.trim())}
+          >
+            Aprobar y enviar
+          </Boton>
+          <Boton variante="secundario" ancho="completo" onClick={() => setPaso('revisar')}>Volver a la ficha</Boton>
         </div>
       )}
     </main>
