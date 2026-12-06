@@ -243,7 +243,8 @@ export default function Bandeja() {
                     fontWeight: theme.font.weight.medium,
                   }}
                 >
-                  {PRIORIDADES[p].etiqueta}: {conteo(p)}
+                  {PRIORIDADES[p].etiqueta}:{' '}
+                  <span style={{ color: theme.tonos[theme.tonoPrioridad[p]].texto, fontWeight: theme.font.weight.semibold }}>{conteo(p)}</span>
                 </span>
             ))}
           </div>

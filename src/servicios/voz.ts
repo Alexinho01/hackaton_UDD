@@ -24,19 +24,29 @@ function hablarConNavegador(texto: string, alTerminar: () => void) {
   return () => sintesis.cancel()
 }
 
-async function obtenerAudio(texto: string) {
+async function obtenerAudio(texto: string, signal: AbortSignal = AbortSignal.timeout(15_000)) {
   const guardado = cache.get(texto)
   if (guardado) return guardado
   const r = await fetch('/api/voz', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ texto }),
-    signal: AbortSignal.timeout(15_000),
+    signal,
   })
   if (!r.ok) throw new Error(`voz ${r.status}`)
   const blob = await r.blob()
   cache.set(texto, blob)
   return blob
+}
+
+// Descarga el audio en segundo plano y lo deja en el caché; reproducir() lo usa si ya llegó.
+// Devuelve la función que aborta la descarga.
+export function precargar(texto: string): () => void {
+  if (cache.has(texto)) return () => {}
+  const ctl = new AbortController()
+  const limite = setTimeout(() => ctl.abort(), 15_000)
+  obtenerAudio(texto, ctl.signal).catch(() => {}).finally(() => clearTimeout(limite))
+  return () => ctl.abort()
 }
 
 // WAV vacío: sirve para que Safari marque el elemento como "iniciado por el usuario".
