@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import Boton from '../componentes/Boton'
@@ -6,6 +7,7 @@ import { Filas, Tarjeta } from '../componentes/Grupo'
 import Insignia from '../componentes/Insignia'
 import Pantalla from '../componentes/Pantalla'
 import { useEstado } from '../estado/contexto'
+import Entrada from './Entrada'
 import redSalud from '../../data/red-salud.json'
 import { theme } from '../theme'
 
@@ -17,6 +19,8 @@ const INSIGNIAS: Record<EstadoPaciente, { etiqueta: string; tono: keyof typeof t
   derivado: { etiqueta: 'Derivado', tono: 'azul', orden: 2 },
 }
 
+const CLAVE_ENTRADA = 'entrada-vista'
+
 const fechaHoy = new Date()
   .toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
   .replace(',', '')
@@ -25,6 +29,12 @@ const fechaHoy = new Date()
 export default function Inicio() {
   const navigate = useNavigate()
   const { pacientes, fichas, derivaciones, error } = useEstado()
+  const [entrada, setEntrada] = useState(() => !sessionStorage.getItem(CLAVE_ENTRADA))
+  const salirDeEntrada = (destino?: string) => {
+    sessionStorage.setItem(CLAVE_ENTRADA, '1')
+    setEntrada(false)
+    if (destino) navigate(destino)
+  }
 
   const filas = pacientes
     .map((paciente) => {
@@ -33,6 +43,8 @@ export default function Inicio() {
     })
     .sort((a, b) => INSIGNIAS[a.estado].orden - INSIGNIAS[b.estado].orden)
   const pendientes = filas.filter((f) => f.estado === 'sin_atender').length
+
+  if (entrada) return <Entrada onEmpezar={() => salirDeEntrada()} onVerHospital={() => salirDeEntrada('/bandeja')} />
 
   return (
     <Pantalla rol="Vista del profesional" titulo={redSalud.posta.nombre} subtitulo={`${fechaHoy} · ${pendientes === 1 ? 'Falta 1 paciente' : `Faltan ${pendientes} pacientes`} por atender`}>
@@ -87,6 +99,24 @@ export default function Inicio() {
         <Boton variante="secundario" ancho="completo" onClick={() => navigate('/bandeja')}>
           Vista del hospital: derivaciones recibidas
         </Boton>
+        <button
+          type="button"
+          className="pulsable"
+          onClick={() => setEntrada(true)}
+          style={{
+            alignSelf: 'center',
+            minHeight: theme.touchMin,
+            padding: `0 ${theme.space.md}`,
+            border: 0,
+            background: 'none',
+            color: theme.colors.primario,
+            fontFamily: 'inherit',
+            fontSize: theme.font.size.callout,
+            cursor: 'pointer',
+          }}
+        >
+          ¿Qué es esto?
+        </button>
       </div>
     </Pantalla>
   )

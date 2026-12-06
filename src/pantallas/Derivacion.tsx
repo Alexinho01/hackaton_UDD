@@ -91,7 +91,7 @@ export default function Derivacion() {
   const aprobar = () => {
     if (!fin || !paciente) return
     guardarDerivacion(paciente.id, { ...fin, mensajePaciente: { texto, aprobado: true } })
-    navigate(`/paciente/${paciente.id}`)
+    navigate(`/listo/${paciente.id}`)
   }
 
   const atras = { texto: 'Volver al inicio', onClick: () => navigate('/') }
