@@ -77,7 +77,8 @@ export default function Paciente() {
 
   return (
     <Pantalla
-      atras={{ onClick: volver, etiqueta: desdeListo ? 'Volver al resumen' : 'Volver a la lista de pacientes' }}
+      rol="Vista del paciente"
+      atras={desdeListo ? { onClick: volver, texto: 'Volver al resumen' } : { onClick: volver, etiqueta: 'Volver a la lista de pacientes' }}
       pie={
         mensaje && (
           <button

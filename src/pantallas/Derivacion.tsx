@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Check, LoaderCircle, RotateCcw, X, type LucideIcon } from 'lucide-react'
 import { theme } from '../theme'
 import type { Derivacion as DerivacionT, PasoDerivacion } from '../types'
@@ -28,9 +28,12 @@ export default function Derivacion() {
   const navigate = useNavigate()
   // La ruta trae el pacienteId: Atención guarda la ficha en el estado y acá se lee de ahí.
   const { id = '' } = useParams()
-  const { obtenerPaciente, obtenerFicha, guardarDerivacion, cargando: cargandoEstado } = useEstado()
+  const { obtenerPaciente, obtenerFicha, obtenerDerivacion, guardarDerivacion, cargando: cargandoEstado } = useEstado()
   const paciente = obtenerPaciente(id)
   const ficha = obtenerFicha(id)
+  // Recargar o abrir la URL de una derivación ya enviada no debe coordinarla otra vez.
+  const previa = obtenerDerivacion(id)
+  const yaEnviada = !!ficha && !!previa?.mensajePaciente.aprobado && previa.ficha.transcripcion === ficha.transcripcion
   const [pasos, setPasos] = useState<PasoDerivacion[]>([])
   const [fin, setFin] = useState<DerivacionT | null>(null)
   const [error, setError] = useState<{ texto: string; reintentable: boolean } | null>(null)
@@ -40,7 +43,7 @@ export default function Derivacion() {
 
   useEffect(() => {
     // El abort evita que StrictMode deje dos lecturas del stream escribiendo el mismo estado.
-    if (cargandoEstado || !paciente || !ficha) return
+    if (cargandoEstado || !paciente || !ficha || yaEnviada) return
     const ctl = new AbortController()
     ;(async () => {
       try {
@@ -86,7 +89,7 @@ export default function Derivacion() {
       }
     })()
     return () => ctl.abort()
-  }, [intento, paciente, ficha, cargandoEstado])
+  }, [intento, paciente, ficha, cargandoEstado, yaEnviada])
 
   const reintentar = () => {
     setPasos([])
@@ -105,6 +108,8 @@ export default function Derivacion() {
   }
 
   const atras = { texto: 'Volver al inicio', onClick: () => navigate('/', { replace: true }) }
+
+  if (yaEnviada && !fin) return <Navigate to={`/listo/${id}`} replace />
 
   if (!paciente) {
     return (
