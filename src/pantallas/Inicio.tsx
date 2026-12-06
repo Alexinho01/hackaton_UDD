@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
+import Boton from '../componentes/Boton'
 import { useEstado } from '../estado/contexto'
 import { theme } from '../theme'
 
@@ -44,6 +45,11 @@ export default function Inicio() {
       <header style={{ marginBottom: theme.space.lg }}>
         <h1 style={{ margin: 0, fontSize: theme.font.size.xl, lineHeight: theme.font.lineHeight }}>Posta Rural Las Palmas</h1>
         <p style={{ margin: 0, color: theme.colors.textoSuave, fontSize: theme.font.size.md }}>Pacientes de hoy</p>
+        <div style={{ marginTop: theme.space.md }}>
+          <Boton variante="secundario" ancho="completo" onClick={() => navigate('/bandeja')}>
+            Ver bandeja del hospital
+          </Boton>
+        </div>
       </header>
 
       {error && <p role="alert" style={aviso}>{error}</p>}

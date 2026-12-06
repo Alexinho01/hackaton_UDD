@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Boton from '../componentes/Boton'
 import datosPacientes from '../../data/pacientes.json'
 import { theme } from '../theme'
@@ -179,6 +180,7 @@ function Tarjeta({ d }: { d: Derivacion }) {
 }
 
 export default function Bandeja() {
+  const navigate = useNavigate()
   const [lista, setLista] = useState<Derivacion[] | null>(null)
   const [fallo, setFallo] = useState(false)
 
@@ -208,6 +210,9 @@ export default function Bandeja() {
 
   return (
     <main style={{ maxWidth: theme.anchoMax, margin: '0 auto' }}>
+      <div style={{ marginBottom: theme.space.md }}>
+        <Boton variante="secundario" onClick={() => navigate('/')}>Volver al inicio</Boton>
+      </div>
       <h1 style={{ margin: `0 0 ${theme.space.md}`, fontSize: theme.font.size.xl }}>Derivaciones recibidas</h1>
 
       {lista && (
