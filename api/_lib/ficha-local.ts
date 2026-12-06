@@ -1,6 +1,6 @@
 import type { Ficha, Paciente, Prioridad, SignosVitales } from '../../src/types.js'
 import { indicacionesPaciente } from './indicaciones.js'
-import { evaluarReglas } from './reglas.js'
+import { evaluarReglas, negado } from './reglas.js'
 
 const num = (t: string, re: RegExp) => {
   const m = t.match(re)
@@ -50,11 +50,9 @@ const SINTOMAS: [RegExp, string][] = [
   [/dolor de guata|dolor abdominal/, 'dolor abdominal'],
 ]
 
-// Negaciones como "no tiene dolor de pecho" se descartan con una ventana corta antes de la palabra.
-const negado = (t: string, i: number) => /\b(?:no|sin|niega)\b[^.]{0,20}$/.test(t.slice(0, i))
-
-const ESPECIALIDAD: [RegExp, (p: Paciente) => string][] = [
-  [/Saturación|Pulso/, () => 'Urgencia'],
+export const ESPECIALIDAD: [RegExp, (p: Paciente) => string][] = [
+  [/preeclampsia/, () => 'Ginecología y obstetricia'],
+  [/Saturación|Pulso|Dolor de pecho/, () => 'Urgencia'],
   [/Fiebre/, (p) => (p.edad < 15 ? 'Pediatría' : 'Medicina interna')],
   [/Presión|Glicemia/, () => 'Medicina interna'],
 ]
@@ -73,7 +71,7 @@ export function generarFicha(paciente: Paciente, transcripcion: string): Ficha {
       ? `Control de ${control}`
       : 'Consulta general'
 
-  const alertas = evaluarReglas(signos, paciente)
+  const alertas = evaluarReglas(signos, paciente, t)
   const principal = alertas.find((a) => a.severidad === 'roja') ?? alertas[0]
   const prioridad: Prioridad = !principal ? 'baja' : principal.severidad === 'roja' ? 'alta' : 'media'
   const especialidad = principal

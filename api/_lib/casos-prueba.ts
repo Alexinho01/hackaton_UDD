@@ -9,7 +9,7 @@ export const casosPrueba = [
       'paciente con mareo al pararse presión 178 con 104 saturando 96% hgt 165 pulso 88',
       'mareo desde ayer presión ciento setenta y ocho sobre ciento cuatro pulso ochenta y ocho saturación noventa y seis hemoglucotest ciento sesenta y cinco',
     ],
-    esperado: { signos: { paSistolica: 178, paDiastolica: 104, fc: 88, satO2: 96, glicemia: 165 }, derivar: true, prioridad: 'alta' },
+    esperado: { signos: { paSistolica: 178, paDiastolica: 104, fc: 88, satO2: 96, glicemia: 165 }, derivar: true, prioridad: 'alta', sinSenales: ['Dolor de pecho'] },
   },
   {
     pacienteId: 'rosa-munoz',
@@ -32,5 +32,27 @@ export const casosPrueba = [
       'fiebre hace 3 días decaído temperatura treinta y nueve coma dos pulso ciento doce saturación noventa y siete',
     ],
     esperado: { signos: { temperatura: 39.2, fc: 112, satO2: 97 }, derivar: true, prioridad: 'media' },
+  },
+  {
+    pacienteId: 'camila-herrera',
+    transcripcion:
+      'Camila llega con dolor de cabeza fuerte desde anoche y vómitos. Presión 148 sobre 92, pulso 98, saturación 97. Está embarazada de 28 semanas.',
+    variantes: [
+      'camila con dolor de cabeza fuerte desde anoche y vómitos presión 148 sobre 92 pulso 98 por minuto satura 97 está embarazada de 28 semanas',
+      'dolor de cabeza fuerte y vómitos presión ciento cuarenta y ocho con noventa y dos pulso noventa y ocho saturación noventa y siete embarazada de veintiocho semanas',
+    ],
+    esperado: { signos: { paSistolica: 148, paDiastolica: 92, fc: 98, satO2: 97 }, derivar: true, prioridad: 'alta', senales: ['Posible preeclampsia'] },
+  },
+  {
+    pacienteId: 'camila-herrera',
+    transcripcion: 'Camila viene con vómitos por la mañana, está embarazada de 12 semanas. Presión 112 sobre 70, pulso 84, saturación 98.',
+    variantes: [],
+    esperado: { signos: { paSistolica: 112, paDiastolica: 70, fc: 84, satO2: 98 }, derivar: false, prioridad: 'baja', sinSenales: ['Posible preeclampsia'] },
+  },
+  {
+    pacienteId: 'camila-herrera',
+    transcripcion: 'Camila dice que no está embarazada, viene con dolor de pecho desde hace una hora. Presión 120 sobre 80, pulso 90, saturación 98.',
+    variantes: [],
+    esperado: { signos: { paSistolica: 120, paDiastolica: 80, fc: 90, satO2: 98 }, derivar: true, prioridad: 'alta', senales: ['Dolor de pecho'], sinSenales: ['Posible preeclampsia'] },
   },
 ]

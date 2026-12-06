@@ -2,6 +2,7 @@ import { zodResponseFormat } from 'openai/helpers/zod'
 import { z } from 'zod'
 import redSalud from '../../data/red-salud.json' with { type: 'json' }
 import type { Ficha, Paciente, SignosVitales } from '../../src/types.js'
+import { ESPECIALIDAD, normalizar } from './ficha-local.js'
 import { getClient, modelo } from './ia.js'
 import { indicacionesPaciente } from './indicaciones.js'
 import { combinarAlertas, evaluarReglas } from './reglas.js'
@@ -66,17 +67,19 @@ Transcripción de la atención:
 ${transcripcion}`,
       },
     ],
-  })
+  }, { timeout: 10_000, maxRetries: 0 })
   const eleccion = res.choices[0]
   if (eleccion?.finish_reason === 'content_filter') throw new Error('La IA rechazó la solicitud')
   const e = Extraccion.parse(JSON.parse(eleccion?.message.content ?? ''))
 
   const signos = sinNulos(e.signos)
-  const reglas = evaluarReglas(signos, paciente)
+  const reglas = evaluarReglas(signos, paciente, normalizar(transcripcion.toLowerCase()))
   const alertas = combinarAlertas(reglas, e.alertas.map((a) => ({ ...a, fuente: 'ia' as const })))
   const sugerencia = reglas.some((a) => a.severidad === 'roja')
     ? { ...e.sugerencia, derivar: true, prioridad: 'alta' as const }
     : e.sugerencia
+  const clinica = reglas.find((a) => /preeclampsia|Dolor de pecho/.test(a.senal))
+  if (clinica) sugerencia.especialidad = ESPECIALIDAD.find(([re]) => re.test(clinica.senal))![1](paciente)
   if (sugerencia.prioridad === 'alta' || alertas.some((a) => a.severidad === 'roja')) sugerencia.derivar = true
 
   const ficha: Ficha = {
