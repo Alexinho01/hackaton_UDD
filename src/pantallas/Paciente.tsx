@@ -51,15 +51,14 @@ export default function Paciente() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const paciente = (pacientes as PacienteT[]).find((p) => p.id === id)
-  // El mensaje aprobado en Derivación manda; el ejemplo es solo para ver la pantalla suelta.
   const { obtenerDerivacion, obtenerFicha, cargando } = useEstado()
-  const aprobado = obtenerDerivacion(id)?.mensajePaciente
-  // Sin derivación llegan las indicaciones que el profesional aprobó al cerrar la atención.
-  // Vacías significa que todavía no las aprueba, así que no hay nada que mostrar.
-  const indicaciones = obtenerFicha(id)?.indicacionesPaciente.trim() || null
-  // Durante la carga no se cae al ejemplo: le mostraría al paciente una hora distinta de la agendada.
+  const derivacion = obtenerDerivacion(id)
+  // El ejemplo trae una hora fija: mostrarlo mientras carga pisa la hora que acaba de agendar.
   const ejemplo = cargando || !paciente ? null : leerEjemplo(paciente.id)
-  const mensaje = aprobado?.aprobado ? aprobado.texto : (indicaciones ?? ejemplo)
+  // Con derivación manda su mensaje. Sin ella, las indicaciones con las que el profesional cerró.
+  const mensaje = derivacion
+    ? (derivacion.mensajePaciente?.aprobado ? derivacion.mensajePaciente.texto : null)
+    : (obtenerFicha(id)?.indicacionesPaciente?.trim() || ejemplo)
   const [hablando, setHablando] = useState(false)
   const [cargandoVoz, setCargandoVoz] = useState(false)
   const detener = useRef<(() => void) | null>(null)
@@ -212,7 +211,7 @@ export default function Paciente() {
               {cargando ? `Cargando el mensaje de ${nombre}…` : `Todavía no hay mensaje para ${nombre}`}
             </p>
             {!cargando && (
-              <p style={{ margin: 0, color: theme.colors.textoSuave, fontSize: theme.font.size.md }}>Aparece acá cuando el equipo de salud apruebe la derivación.</p>
+              <p style={{ margin: 0, color: theme.colors.textoSuave, fontSize: theme.font.size.md }}>Aparece acá cuando el profesional envíe las indicaciones o apruebe la derivación.</p>
             )}
           </div>
         )}
