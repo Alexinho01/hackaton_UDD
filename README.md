@@ -41,7 +41,7 @@ Demo en vivo: https://hackaton-udd.vercel.app
 
 ## Stack
 
-Vite, React y TypeScript con React Router en el navegador. Las funciones de `api/` corren en Vercel y son las únicas que hablan con el modelo de IA (`inkling-2-mini` de Velum, vía API compatible con OpenAI) y con Supabase. El dictado y el audio salen de las APIs del navegador: Web Speech API en `es-CL` para escuchar, `speechSynthesis` para leer. Todo el color, el espaciado y la tipografía salen de un solo `src/theme.ts`. Íconos de `lucide-react`.
+Vite, React y TypeScript con React Router en el navegador. Las funciones de `api/` corren en Vercel y son las únicas que hablan con el modelo de IA (`inkling-2-mini` de Velum, vía API compatible con OpenAI) y con Supabase. El dictado usa la Web Speech API del navegador en `es-CL`. El mensaje al paciente se escucha con una voz natural de ElevenLabs, también llamada desde `api/`; si no está disponible, lee `speechSynthesis` del navegador. Todo el color, el espaciado y la tipografía salen de un solo `src/theme.ts`. Íconos de `lucide-react`.
 
 La arquitectura completa, con los contratos y los endpoints, está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). El diagrama para revisión rápida está en [docs/DIAGRAMA.md](docs/DIAGRAMA.md).
 

@@ -159,7 +159,8 @@ export function crearHerramientas() {
       await demora()
       const nombre = paciente.nombre.split(' ')[0]
       const meds = paciente.medicamentos.length ? ` (${paciente.medicamentos.join(', ')})` : ''
-      const motivo = ficha.motivoConsulta.toLowerCase()
+      // Solo la primera letra: bajar todo rompe unidades como "°C".
+      const motivo = ficha.motivoConsulta.charAt(0).toLowerCase() + ficha.motivoConsulta.slice(1)
       const urgente = ficha.sugerencia.prioridad === 'alta'
       const lugar = `${hospital.nombre}, ${hospital.direccion}, el ${formatoDia(hora)} a las ${formatoHora(hora)}`
       const llegada = `${traslado.tipo.toLowerCase()}, que sale de ${posta.nombre} a las ${formatoHora(traslado.salida)}`
