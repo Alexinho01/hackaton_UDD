@@ -10,6 +10,7 @@ const MAX_VUELTAS = 12
 const SYSTEM = `Coordinas la derivación de un paciente desde un centro de salud de primera línea en Chile (una posta rural), con las herramientas disponibles. Orden lógico: buscar_hospital, pedir_hora, coordinar_traslado, avisar_familiar, enviar_a_medico y, al final, redactar_mensaje_paciente.
 - Pide hora primero en el hospital más cercano (el primero de la lista de buscar_hospital).
 - Si pedir_hora responde sin cupo, prueba con otro hospital de la lista que entregó buscar_hospital.
+- Si el paciente es menor de 15 años, el mensaje saluda a su familiar de contacto y habla del niño en tercera persona.
 - No diagnostiques ni recetes: solo coordinas la logística.
 - Termina cuando el mensaje al paciente esté redactado. Tu última respuesta de texto es un resumen de una línea.`
 
@@ -35,6 +36,7 @@ export async function ejecutarAgente(ficha: Ficha, paciente: Paciente, emitir: E
   const est: { candidatos?: Hospital[]; hospital?: Hospital; hora?: string; traslado?: Traslado; familia?: boolean; medico?: boolean; texto?: string } = {}
   const probados = new Set<string>()
   let intentosHora = 0
+  let idHora = ''
 
   const registrar = (p: PasoDerivacion) => {
     const i = pasos.findIndex((x) => x.id === p.id)
@@ -63,6 +65,7 @@ export async function ejecutarAgente(ficha: Ficha, paciente: Paciente, emitir: E
   // Devuelve true si consiguió hora. Sin cupo emite el reintento y deja que el llamador pruebe otro.
   const pedirHora = async (candidato: Hospital) => {
     const id = `hora-${++intentosHora}`
+    idHora = id
     probados.add(candidato.id)
     registrar({ id, tipo: 'hora', estado: 'en_curso', titulo: `Pidiendo hora en ${candidato.nombre}` })
     const r = await h.pedirHora(candidato.id, prioridad)
@@ -87,7 +90,15 @@ export async function ejecutarAgente(ficha: Ficha, paciente: Paciente, emitir: E
     ejecutar('traslado', 'traslado', 'Coordinando traslado', () => h.coordinarTraslado(hospital, hora, prioridad), (t) => ({
       titulo: `${t.tipo} sale a las ${formatoHora(t.salida)}`,
       detalle: `${t.detalle}. Teléfono: ${t.telefono}`,
-    })).then((t) => (est.traslado = t))
+    })).then((t) => {
+      est.traslado = t
+      // Si el furgón movió la hora de atención, el paso de la hora tiene que decir lo mismo.
+      if (t.hora !== est.hora) {
+        est.hora = t.hora
+        registrar({ id: idHora, tipo: 'hora', estado: 'ok', titulo: `Hora confirmada en ${hospital.nombre}, ${formatoHora(t.hora)}` })
+      }
+      return t
+    })
 
   const avisarFamiliar = (hospital: Hospital, hora: string) =>
     ejecutar('familia', 'familia', `Avisando a ${paciente.contactoFamiliar.nombre}`, () =>
@@ -105,7 +116,7 @@ export async function ejecutarAgente(ficha: Ficha, paciente: Paciente, emitir: E
   const redactarMensaje = (hospital: Hospital, hora: string, traslado: Traslado) =>
     ejecutar('mensaje', 'mensaje', 'Redactando mensaje para el paciente', () => h.redactarMensajePaciente(paciente, ficha, hospital, hora, traslado), () => ({
       titulo: 'Mensaje listo para revisión',
-      detalle: 'Lo aprueba el TENS antes de enviarlo.',
+      detalle: 'Lo aprueba el equipo de salud antes de enviarlo.',
     })).then((t) => (est.texto = t))
 
   // Cada herramienta devuelve lo que ve el modelo; los pasos de la pantalla los emiten las funciones de arriba.
@@ -123,7 +134,7 @@ export async function ejecutarAgente(ficha: Ficha, paciente: Paciente, emitir: E
     if (!est.hospital || !est.hora) return { error: 'primero consigue una hora con pedir_hora' }
     if (nombre === 'coordinar_traslado') {
       const t = await coordinarTraslado(est.hospital, est.hora)
-      return { tipo: t.tipo, salida: formatoHora(t.salida) }
+      return { tipo: t.tipo, salida: formatoHora(t.salida), hora_atencion: formatoHora(t.hora) }
     }
     if (nombre === 'avisar_familiar') {
       await avisarFamiliar(est.hospital, est.hora)
@@ -190,8 +201,8 @@ Coordina la derivación.`,
   }
   if (!est.hospital || !est.hora) throw new Error('No se consiguió hora en ningún hospital de la red')
   const dest = est.hospital
+  const traslado = est.traslado ?? (await coordinarTraslado(dest, est.hora))
   const hora = est.hora
-  const traslado = est.traslado ?? (await coordinarTraslado(dest, hora))
   if (!est.familia) await avisarFamiliar(dest, hora)
   if (!est.medico) await enviarAMedico(dest)
   const texto = est.texto ?? (await redactarMensaje(dest, hora, traslado))

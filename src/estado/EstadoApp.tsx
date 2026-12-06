@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Atencion, Derivacion, Ficha, Paciente } from '../types'
 import datosPacientes from '../../data/pacientes.json'
-import { Contexto, type EstadoApp } from './contexto'
+import { CLAVE_CACHE as CLAVE, Contexto, type EstadoApp } from './contexto'
 
-const CLAVE = 'posta-rural/v2'
 const PREFIJO_LOCAL = 'local-'
 const ERROR_GUARDAR = 'No pudimos guardar la atención. Revisa la conexión e inténtalo de nuevo.'
 const ERROR_CARGAR = 'No pudimos cargar las atenciones. Revisa la conexión e inténtalo de nuevo.'

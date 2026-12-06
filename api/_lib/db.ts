@@ -8,6 +8,7 @@ interface Almacen {
   listarAtenciones(pacienteId?: string): Promise<Atencion[]>
   crearDerivacion(atencionId: string, derivacion: Derivacion): Promise<void>
   listarDerivaciones(): Promise<Derivacion[]>
+  reiniciar(): Promise<void>
 }
 
 const porPrioridad = (a: Derivacion, b: Derivacion) =>
@@ -39,6 +40,10 @@ function enMemoria(): Almacen {
         .toSorted((a, b) => b.creadaEn.localeCompare(a.creadaEn))
         .map((d) => d.derivacion)
         .sort(porPrioridad)
+    },
+    async reiniciar() {
+      atenciones.length = 0
+      derivaciones.length = 0
     },
   }
 }
@@ -86,6 +91,13 @@ function enSupabase(cliente: SupabaseClient): Almacen {
       const filas = ok<{ derivacion: Derivacion }[]>(await cliente.from('derivaciones').select('derivacion').order('creada_en', { ascending: false }))
       return filas.map((f) => f.derivacion).sort(porPrioridad)
     },
+    async reiniciar() {
+      // Supabase exige un filtro en delete; "id no es nulo" abarca todas las filas.
+      for (const tabla of ['derivaciones', 'atenciones']) {
+        const { error } = await cliente.from(tabla).delete().not('id', 'is', null)
+        if (error) throw new Error(error.message)
+      }
+    },
   }
 }
 
@@ -108,3 +120,4 @@ export const crearAtencion = (ficha: Ficha) => obtener().crearAtencion(ficha)
 export const listarAtenciones = (pacienteId?: string) => obtener().listarAtenciones(pacienteId)
 export const crearDerivacion = (atencionId: string, derivacion: Derivacion) => obtener().crearDerivacion(atencionId, derivacion)
 export const listarDerivaciones = () => obtener().listarDerivaciones()
+export const reiniciar = () => obtener().reiniciar()

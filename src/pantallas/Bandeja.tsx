@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import Boton from '../componentes/Boton'
 import datosPacientes from '../../data/pacientes.json'
 import { theme } from '../theme'
+import { CLAVE_CACHE } from '../estado/contexto'
 import type { Derivacion, Paciente, Prioridad, SignosVitales } from '../types'
 
 const pacientes = datosPacientes as Paciente[]
@@ -221,6 +222,23 @@ export default function Bandeja() {
     }
   }, [cargar])
 
+  const [reiniciando, setReiniciando] = useState(false)
+  const [falloReinicio, setFalloReinicio] = useState(false)
+  const reiniciar = async () => {
+    if (!window.confirm('¿Borrar todas las atenciones y derivaciones de la demo?')) return
+    setReiniciando(true)
+    setFalloReinicio(false)
+    try {
+      const res = await fetch('/api/reiniciar', { method: 'POST', headers: { 'x-confirmar': 'reiniciar' } })
+      if (!res.ok) throw new Error(String(res.status))
+      localStorage.removeItem(CLAVE_CACHE)
+      location.assign('/')
+    } catch {
+      setFalloReinicio(true)
+      setReiniciando(false)
+    }
+  }
+
   const conteo = (p: Prioridad) => lista?.filter((d) => d.ficha.sugerencia.prioridad === p).length ?? 0
 
   return (
@@ -288,6 +306,17 @@ export default function Bandeja() {
           ))}
         </ul>
       )}
+
+      <div style={{ marginTop: theme.space.xl }}>
+        {falloReinicio && (
+          <p role="alert" style={{ ...texto, marginBottom: theme.space.sm, color: theme.colors.alertaRoja }}>
+            No pudimos reiniciar la demo. Inténtalo de nuevo.
+          </p>
+        )}
+        <Boton variante="peligro" disabled={reiniciando} onClick={() => void reiniciar()}>
+          {reiniciando ? 'Reiniciando…' : 'Reiniciar demo'}
+        </Boton>
+      </div>
     </main>
   )
 }

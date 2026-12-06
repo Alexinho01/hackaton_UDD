@@ -161,7 +161,8 @@ export default function Derivacion() {
   // una atención que ya existe.
   if (cargandoEstado) {
     return (
-      <main style={{ maxWidth: theme.anchoMax, margin: '0 auto' }}>
+      <main style={{ maxWidth: theme.anchoMax, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
+        <Boton variante="secundario" ancho="completo" onClick={() => navigate('/')}>Volver al inicio</Boton>
         <p role="status" aria-busy="true" style={panel}>Cargando la ficha…</p>
       </main>
     )
@@ -185,6 +186,7 @@ export default function Derivacion() {
 
   return (
     <main style={{ maxWidth: '480px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
+      <Boton variante="secundario" ancho="completo" onClick={() => navigate('/')}>Volver al inicio</Boton>
       <header style={tarjeta}>
         <h1 style={{ margin: 0, fontSize: theme.font.size.lg }}>{paciente.nombre}</h1>
         <p style={{ margin: `${theme.space.xs} 0 ${theme.space.sm}`, color: theme.colors.textoSuave }}>

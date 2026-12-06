@@ -7,6 +7,7 @@
   {
     "id": "furgon-salud-rural", "tipo": "Furgón de salud rural", "capacidad": 8,
     "telefono": "+56 2 2835 0191", "disponibleParaUrgencia": false,
-    "horarios": "Salidas programadas: 07:30, 10:00 y 14:30 de lunes a viernes"
+    "horarios": "Salidas programadas: 07:30, 10:00 y 14:30 de lunes a viernes",
+    "salidas": ["07:30", "10:00", "14:30"], "dias": [1, 2, 3, 4, 5]
   }
 ]
