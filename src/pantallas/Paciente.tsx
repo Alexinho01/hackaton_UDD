@@ -28,7 +28,7 @@ const leerEjemplo = (id: string) => MENSAJE_EJEMPLO[id] ?? null
 export default function Paciente() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const volver = useVolver('/')
+  const volver = useVolver('/pacientes')
   const desdeListo = (useLocation().state as { desdeListo?: boolean } | null)?.desdeListo === true
   const { obtenerPaciente, obtenerDerivacion, obtenerFicha, cargando } = useEstado()
   const paciente = obtenerPaciente(id)
@@ -64,7 +64,7 @@ export default function Paciente() {
 
   if (!paciente) {
     return (
-      <Pantalla pie={<Boton variante="primario" ancho="completo" onClick={() => navigate('/', { replace: true })}>Volver a la lista</Boton>}>
+      <Pantalla pie={<Boton variante="primario" ancho="completo" onClick={() => navigate('/pacientes', { replace: true })}>Volver a la lista</Boton>}>
         <Aviso tono="rojo" role="alert" style={{ fontWeight: theme.font.weight.semibold }}>No encontramos a este paciente</Aviso>
       </Pantalla>
     )
@@ -76,7 +76,7 @@ export default function Paciente() {
   return (
     <Pantalla
       rol="Vista del paciente"
-      atras={desdeListo ? { onClick: volver, texto: 'Volver al resumen' } : { onClick: volver, etiqueta: 'Volver a la lista de pacientes' }}
+      atras={desdeListo ? { onClick: volver, texto: 'Volver al resumen' } : { onClick: volver, etiqueta: 'Volver' }}
       pie={
         mensaje && (
           <button

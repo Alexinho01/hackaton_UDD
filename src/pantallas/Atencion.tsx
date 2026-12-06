@@ -247,7 +247,7 @@ function Onda() {
 
 function AtencionPaciente({ paciente }: { paciente: Paciente }) {
   const navigate = useNavigate()
-  const volver = useVolver('/')
+  const volver = useVolver('/pacientes')
   const location = useLocation()
   const [params] = useSearchParams()
   const { obtenerFicha, guardarFicha } = useEstado()
@@ -397,7 +397,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     <Pantalla
       titulo={paciente.nombre}
       subtitulo={`${paciente.edad} años · ${paciente.localidad}`}
-      atras={{ onClick: flecha, etiqueta: 'Volver a la lista de pacientes' }}
+      atras={{ onClick: flecha, etiqueta: 'Volver' }}
       rol="Vista del profesional"
       pie={pie}
     >

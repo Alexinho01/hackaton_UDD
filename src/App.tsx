@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { theme } from './theme'
+import Hoy from './pantallas/Hoy'
 import Inicio from './pantallas/Inicio'
+import Ayuda from './pantallas/Ayuda'
 import Atencion from './pantallas/Atencion'
 import Derivacion from './pantallas/Derivacion'
 import Paciente from './pantallas/Paciente'
@@ -39,11 +41,13 @@ export default function App() {
       <ProveedorEstado>
         <SubirAlCambiarDeRuta />
         <Routes>
-          <Route path="/" element={<Inicio />} />
+          <Route path="/" element={<Hoy />} />
+          <Route path="/pacientes" element={<Inicio />} />
+          <Route path="/ayuda" element={<Ayuda />} />
           <Route path="/atencion/:pacienteId" element={<Atencion />} />
           <Route path="/derivacion/:id" element={<Derivacion />} />
           <Route path="/listo/:id" element={<Listo />} />
-        <Route path="/paciente/:id" element={<Paciente />} />
+          <Route path="/paciente/:id" element={<Paciente />} />
           <Route path="/bandeja" element={<Bandeja />} />
           <Route path="/inscribir" element={<Inscribir />} />
         </Routes>

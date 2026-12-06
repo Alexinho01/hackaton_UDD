@@ -1,28 +1,25 @@
 import { useState, type FormEvent } from 'react'
 import { ChevronRight, Mic, Search } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Boton from '../componentes/Boton'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
 import { EncabezadoSeccion, Filas, Tarjeta } from '../componentes/Grupo'
 import Insignia from '../componentes/Insignia'
 import Pantalla from '../componentes/Pantalla'
 import { useEstado } from '../estado/contexto'
-import Entrada from './Entrada'
 import { campo } from '../componentes/estilos'
+import { useVolver } from '../estado/useVolver'
+import { estadoDe, type EstadoPaciente } from '../estado/resumen'
 import { formatearRut, limpiarRut, rutValido } from '../estado/rut'
 import type { Paciente } from '../types'
 import redSalud from '../../data/red-salud.json'
 import { theme } from '../theme'
-
-type EstadoPaciente = 'sin_atender' | 'atendido' | 'derivado'
 
 const INSIGNIAS: Record<EstadoPaciente, { etiqueta: string; tono: keyof typeof theme.tonos; orden: number }> = {
   sin_atender: { etiqueta: 'Sin atender', tono: 'gris', orden: 0 },
   atendido: { etiqueta: 'Atendido', tono: 'verde', orden: 1 },
   derivado: { etiqueta: 'Derivado', tono: 'azul', orden: 2 },
 }
-
-const CLAVE_ENTRADA = 'entrada-vista'
 
 const fechaDeHoy = () =>
   new Date()
@@ -34,7 +31,7 @@ const faltan = (n: number) => (n === 0 ? 'No falta ningún paciente' : n === 1 ?
 
 type Busqueda = { tipo: 'invalido' } | { tipo: 'no_inscrito'; rut: string } | { tipo: 'encontrado'; paciente: Paciente }
 
-function BuscarRut({ pacientes, onAtender, onInscribir }: { pacientes: Paciente[]; onAtender: (id: string) => void; onInscribir: (rut: string) => void }) {
+function BuscarRut({ pacientes, enfocar, onAtender, onInscribir }: { pacientes: Paciente[]; enfocar: boolean; onAtender: (id: string) => void; onInscribir: (rut: string) => void }) {
   const [rut, setRut] = useState('')
   const [busqueda, setBusqueda] = useState<Busqueda | null>(null)
   const buscar = (e: FormEvent) => {
@@ -52,6 +49,7 @@ function BuscarRut({ pacientes, onAtender, onInscribir }: { pacientes: Paciente[
           <div style={{ display: 'flex', gap: theme.space.sm }}>
             <input
               id="rut"
+              autoFocus={enfocar}
               value={rut}
               onChange={(e) => {
                 setRut(formatearRut(e.target.value))
@@ -78,7 +76,7 @@ function BuscarRut({ pacientes, onAtender, onInscribir }: { pacientes: Paciente[
         {busqueda?.tipo === 'no_inscrito' && (
           <Aviso tono="naranja" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
             <strong>El RUT {busqueda.rut} no está inscrito en {redSalud.posta.nombre}</strong>
-            <span style={{ color: theme.colors.texto }}>Para atenderlo, primero hay que inscribirlo en la posta. Toma un minuto: se dictan sus datos.</span>
+            <span style={{ color: theme.colors.texto }}>Para atenderlo, primero hay que inscribirlo en el centro de salud. Toma un minuto: se dictan sus datos.</span>
             <span style={{ marginTop: theme.space.sm }}>
               <Boton variante="primario" ancho="completo" onClick={() => onInscribir(busqueda.rut)}>
                 <Mic size={theme.icono.md} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: theme.space.sm }} />
@@ -98,7 +96,7 @@ function TarjetaPaciente({ paciente, onAtender }: { paciente: Paciente; onAtende
     <Tarjeta>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md, padding: theme.space.md }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
-          <span style={{ fontSize: theme.font.size.footnote, textTransform: 'uppercase', color: theme.tonos.verde.texto }}>Inscrito en la posta</span>
+          <span style={{ fontSize: theme.font.size.footnote, textTransform: 'uppercase', color: theme.tonos.verde.texto }}>Inscrito en el centro</span>
           <p style={{ margin: 0, fontSize: theme.font.size.title, fontWeight: theme.font.weight.bold }}>{paciente.nombre}</p>
           <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
             {paciente.edad} años · {paciente.localidad}
@@ -121,28 +119,22 @@ function TarjetaPaciente({ paciente, onAtender }: { paciente: Paciente; onAtende
 
 export default function Inicio() {
   const navigate = useNavigate()
+  const volver = useVolver('/')
+  const enfocar = (useLocation().state as { buscarRut?: boolean } | null)?.buscarRut === true
   const { pacientes, fichas, derivaciones, error } = useEstado()
-  const [entrada, setEntrada] = useState(() => !sessionStorage.getItem(CLAVE_ENTRADA))
-  const salirDeEntrada = (destino?: string) => {
-    sessionStorage.setItem(CLAVE_ENTRADA, '1')
-    setEntrada(false)
-    if (destino) navigate(destino)
-  }
 
   const filas = pacientes
     .map((paciente) => {
-      const estado: EstadoPaciente = derivaciones[paciente.id] ? 'derivado' : fichas[paciente.id] ? 'atendido' : 'sin_atender'
+      const estado = estadoDe(paciente.id, fichas, derivaciones)
       return { paciente, estado, motivo: fichas[paciente.id]?.motivoConsulta }
     })
     .sort((a, b) => INSIGNIAS[a.estado].orden - INSIGNIAS[b.estado].orden)
   const pendientes = filas.filter((f) => f.estado === 'sin_atender').length
 
-  if (entrada) return <Entrada onEmpezar={() => salirDeEntrada()} onVerHospital={() => salirDeEntrada('/bandeja')} />
-
   return (
-    <Pantalla rol="Vista del profesional" titulo={redSalud.posta.nombre} subtitulo={`${fechaDeHoy()} · ${faltan(pendientes)} por atender`}>
+    <Pantalla rol="Vista del profesional" titulo="Pacientes" subtitulo={`${fechaDeHoy()} · ${faltan(pendientes)} por atender`} atras={{ onClick: volver, texto: 'Inicio' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
-        <BuscarRut pacientes={pacientes} onAtender={(id) => navigate(`/atencion/${id}`)} onInscribir={(rut) => navigate('/inscribir', { state: { rut } })} />
+        <BuscarRut pacientes={pacientes} enfocar={enfocar} onAtender={(id) => navigate(`/atencion/${id}`)} onInscribir={(rut) => navigate('/inscribir', { state: { rut } })} />
 
         {error && (
           <Aviso tono="naranja" role="alert" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
@@ -197,27 +189,6 @@ export default function Inicio() {
           )
         )}
 
-        <Boton variante="secundario" ancho="completo" onClick={() => navigate('/bandeja')}>
-          Vista del hospital: derivaciones recibidas
-        </Boton>
-        <button
-          type="button"
-          className="pulsable"
-          onClick={() => setEntrada(true)}
-          style={{
-            alignSelf: 'center',
-            minHeight: theme.touchMin,
-            padding: `0 ${theme.space.md}`,
-            border: 0,
-            background: 'none',
-            color: theme.colors.primario,
-            fontFamily: 'inherit',
-            fontSize: theme.font.size.callout,
-            cursor: 'pointer',
-          }}
-        >
-          ¿Qué es esto?
-        </button>
       </div>
     </Pantalla>
   )

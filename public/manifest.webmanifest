@@ -1,7 +1,7 @@
 {
-  "name": "Posta Rural Las Palmas",
-  "short_name": "Posta Rural",
-  "description": "Asistente para el TENS de la posta: ficha dictada, señales de alarma y derivación.",
+  "name": "%NOMBRE_APP%",
+  "short_name": "%NOMBRE_APP%",
+  "description": "Asistente para el técnico de salud rural: ficha dictada, señales de alarma y derivación.",
   "lang": "es-CL",
   "start_url": "/",
   "scope": "/",

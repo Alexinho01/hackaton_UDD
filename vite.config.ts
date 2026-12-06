@@ -1,8 +1,30 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ServerResponse } from 'node:http'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { NOMBRE_APP } from './src/marca.ts'
+
+const conNombre = (texto: string) => texto.replaceAll('%NOMBRE_APP%', NOMBRE_APP)
+
+// El nombre del producto vive en src/marca.ts; index.html y el manifest (estático en public/) lo toman de ahí.
+function marca(): Plugin {
+  const manifest = 'public/manifest.webmanifest'
+  return {
+    name: 'marca',
+    transformIndexHtml: conNombre,
+    configureServer(server) {
+      server.middlewares.use('/manifest.webmanifest', (_req, res) => {
+        res.setHeader('Content-Type', 'application/manifest+json')
+        res.end(conNombre(readFileSync(join(server.config.root, manifest), 'utf8')))
+      })
+    },
+    closeBundle() {
+      const salida = join(process.cwd(), 'dist/manifest.webmanifest')
+      if (existsSync(salida)) writeFileSync(salida, conNombre(readFileSync(salida, 'utf8')))
+    },
+  }
+}
 
 // Monta api/*.ts en /api/<nombre> durante el desarrollo, con la firma (req, res) de Vercel.
 function apiDev(): Plugin {
@@ -54,4 +76,4 @@ function apiDev(): Plugin {
   }
 }
 
-export default defineConfig({ plugins: [react(), apiDev()] })
+export default defineConfig({ plugins: [react(), apiDev(), marca()] })
