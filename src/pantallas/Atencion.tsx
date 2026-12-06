@@ -195,7 +195,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
           <div style={columna}>
             <label style={etiqueta}>
               Atención dictada
-              <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={8} style={{ ...campo, resize: 'vertical' }} />
+              <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} style={{ ...campo, resize: 'vertical' }} />
             </label>
             {ES_IOS && (
               <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>

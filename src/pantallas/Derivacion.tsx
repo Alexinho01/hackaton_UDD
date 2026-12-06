@@ -132,7 +132,7 @@ export default function Derivacion() {
     <Pantalla
       rol="Vista del profesional"
       titulo={paciente.nombre}
-      subtitulo={`${paciente.edad} años · ${ficha.motivoConsulta}`}
+      subtitulo={[`${paciente.edad} años`, ficha.motivoConsulta].filter(Boolean).join(' · ')}
       atras={atras}
       pie={
         fin && (
