@@ -46,11 +46,14 @@ export default function Paciente() {
   const navigate = useNavigate()
   const paciente = (pacientes as PacienteT[]).find((p) => p.id === id)
   // El mensaje aprobado en Derivación manda; el ejemplo es solo para ver la pantalla suelta.
-  const { obtenerDerivacion, cargando } = useEstado()
+  const { obtenerDerivacion, obtenerFicha, cargando } = useEstado()
   const aprobado = obtenerDerivacion(id)?.mensajePaciente
+  // Sin derivación llegan las indicaciones que el profesional aprobó al cerrar la atención.
+  // Vacías significa que todavía no las aprueba, así que no hay nada que mostrar.
+  const indicaciones = obtenerFicha(id)?.indicacionesPaciente.trim() || null
   // Durante la carga no se cae al ejemplo: le mostraría al paciente una hora distinta de la agendada.
   const ejemplo = cargando || !paciente ? null : leerEjemplo(paciente.id)
-  const mensaje = aprobado?.aprobado ? aprobado.texto : ejemplo
+  const mensaje = aprobado?.aprobado ? aprobado.texto : (indicaciones ?? ejemplo)
   const [hablando, setHablando] = useState(false)
   const [cargandoVoz, setCargandoVoz] = useState(false)
   const detener = useRef<(() => void) | null>(null)
