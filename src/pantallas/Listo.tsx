@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import { theme } from '../theme'
@@ -51,8 +51,15 @@ export default function Listo() {
   const paciente = obtenerPaciente(id)
   const ficha = obtenerFicha(id)
   const derivacion = obtenerDerivacion(id)
+  // "Aprobar y enviar" y este botón comparten lugar en pantalla: un segundo toque del
+  // profesional caería acá y lo sacaría del resumen antes de verlo.
+  const [tocable, setTocable] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setTocable(true), 600)
+    return () => clearTimeout(t)
+  }, [])
   const alInicio = (
-    <Boton variante="primario" ancho="completo" onClick={() => navigate('/')}>
+    <Boton variante="primario" ancho="completo" disabled={!tocable} onClick={() => navigate('/', { replace: true })}>
       {paciente && ficha ? 'Atender al siguiente paciente' : 'Ir al inicio'}
     </Boton>
   )
