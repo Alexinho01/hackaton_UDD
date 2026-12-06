@@ -48,7 +48,7 @@ function signosEnTexto(s: SignosVitales): string[] {
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <div style={{ marginTop: theme.space.md }}>
-      <h3
+      <h2
         style={{
           margin: `0 0 ${theme.space.xs}`,
           fontSize: theme.font.size.footnote,
@@ -58,7 +58,7 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
         }}
       >
         {titulo}
-      </h3>
+      </h2>
       {children}
     </div>
   )
