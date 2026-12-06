@@ -98,9 +98,11 @@ export function crearHerramientas() {
       const esp = sinTildes(especialidad)
       const coincide = (h: Hospital) => h.especialidades.some((e) => esp.includes(sinTildes(e)) || sinTildes(e).includes(esp))
       const urgencia = (h: Hospital) => h.especialidades.includes('Urgencia 24 h')
-      // Primero los que tienen la especialidad; en prioridad alta, después cualquier urgencia como respaldo.
+      // Primero los que tienen la especialidad; en prioridad alta, después cualquier urgencia como respaldo,
+      // de mayor a menor complejidad: sin cupo en cardiología, el paciente va a un hospital antes que a un SAR.
+      const nivel = (h: Hospital) => ({ alta: 0, media: 1 } as Record<string, number>)[h.complejidad] ?? 2
       const conEspecialidad = hospitales.filter(coincide)
-      const respaldo = prioridad === 'alta' ? hospitales.filter((h) => !coincide(h) && urgencia(h)) : []
+      const respaldo = prioridad === 'alta' ? hospitales.filter((h) => !coincide(h) && urgencia(h)).sort((a, b) => nivel(a) - nivel(b)) : []
       const candidatos = [...conEspecialidad, ...respaldo]
       return candidatos.length ? candidatos : hospitales
     },
