@@ -142,19 +142,22 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
     }
   }
 
-  // Los signos corregidos por el profesional vuelven a pasar por las reglas; las alertas de IA se conservan.
+  // Lo corregido por el profesional vuelve a pasar por las reglas; las alertas de IA se conservan.
+  // El texto editado se suma a lo dictado: borrar un síntoma de la ficha no apaga una alarma que sí se dijo.
   const { vista, signosCambiaron } = useMemo(() => {
     if (!ficha) return { vista: undefined, signosCambiaron: false }
-    const reglas = evaluarReglas(signos, paciente, normalizar(ficha.transcripcion.toLowerCase()))
+    const textoCambio = motivo.trim() !== ficha.motivoConsulta || lineas(sintomas).join('\n') !== ficha.sintomas.join('\n')
+    const texto = textoCambio ? `${ficha.transcripcion}. ${motivo}. ${lineas(sintomas).join('. ')}` : ficha.transcripcion
+    const reglas = evaluarReglas(signos, paciente, normalizar(texto.toLowerCase()))
     const alertas = combinarAlertas(reglas, ficha.alertas.filter((a) => a.fuente === 'ia'))
-    const cambiaron = JSON.stringify(signos) !== JSON.stringify(ficha.signos)
+    const cambiaron = textoCambio || JSON.stringify(signos) !== JSON.stringify(ficha.signos)
     // Solo reglas: las alertas de IA citan los signos dictados y ensuciarían la justificación.
     const sugerencia = cambiaron ? sugerir(reglas, paciente) : ficha.sugerencia
     return {
       vista: { ...ficha, alertas, sugerencia },
       signosCambiaron: cambiaron,
     }
-  }, [ficha, signos, paciente])
+  }, [ficha, signos, paciente, motivo, sintomas])
 
   // El paso vive en la URL para que el atrás nativo retroceda de paso; sin ficha no hay nada que revisar.
   const pedido = params.get('paso')

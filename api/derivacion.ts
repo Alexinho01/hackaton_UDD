@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import type { Ficha, Paciente } from '../src/types.js'
+import type { Ficha, Paciente, PasoDerivacion } from '../src/types.js'
 import { ejecutarAgente } from './_lib/agente.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -17,10 +17,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-cache')
   const linea = (o: unknown) => res.write(JSON.stringify(o) + '\n')
   try {
-    if (decidioHumano) {
-      linea({ paso: { id: 'decision', tipo: 'medico', estado: 'ok', titulo: 'Derivación decidida por el profesional', detalle: 'La ficha no sugería derivar; el equipo de salud lo decidió.' } })
-    }
+    const decision: PasoDerivacion = { id: 'decision', tipo: 'medico', estado: 'ok', titulo: 'Derivación decidida por el profesional', detalle: 'La ficha no sugería derivar; el equipo de salud lo decidió.' }
+    if (decidioHumano) linea({ paso: decision })
     const fin = await ejecutarAgente(fichaDerivar, paciente, (paso) => linea({ paso }))
+    // El agente no conoce este paso; se agrega para que quede guardado en la bandeja.
+    if (decidioHumano) fin.pasos = [decision, ...fin.pasos]
     linea({ fin })
   } catch (e) {
     linea({ error: (e as Error).message })
