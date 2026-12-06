@@ -93,7 +93,7 @@ export default function Paciente() {
               gap: theme.space.sm,
               padding: `${theme.space.sm} ${theme.space.md}`,
               border: 0,
-              borderRadius: theme.radius.md,
+              borderRadius: theme.radius.boton,
               background: theme.colors.primario,
               color: theme.colors.primarioTexto,
               fontFamily: 'inherit',
@@ -131,8 +131,8 @@ export default function Paciente() {
                 width: theme.touchMin,
                 height: theme.touchMin,
                 borderRadius: theme.radius.pill,
-                background: theme.tonos.azul.fondo,
-                color: theme.tonos.azul.texto,
+                border: `${theme.hairline} solid ${theme.colors.primario}`,
+                color: theme.colors.primario,
                 display: 'grid',
                 placeItems: 'center',
                 flexShrink: 0,
@@ -156,8 +156,9 @@ export default function Paciente() {
                   style={{
                     alignSelf: 'flex-start',
                     maxWidth: theme.anchoBurbuja,
-                    background: theme.colors.burbuja,
-                    borderRadius: theme.radius.burbuja,
+                    background: theme.colors.superficie,
+                    border: `${theme.hairline} solid ${theme.colors.separador}`,
+                    borderRadius: theme.radius.boton,
                     padding: `${theme.space.sm} ${theme.space.md}`,
                     lineHeight: theme.font.lineHeight,
                     whiteSpace: 'pre-wrap',
@@ -173,6 +174,7 @@ export default function Paciente() {
                       marginTop: theme.space.xs,
                       color: theme.tonos.gris.texto,
                       fontSize: theme.font.size.caption,
+                      fontFamily: theme.font.mono,
                     }}
                   >
                     {horaActual}

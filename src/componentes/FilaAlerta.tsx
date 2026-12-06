@@ -15,14 +15,14 @@ export default function FilaAlerta({ alerta, indice }: { alerta: Alerta; indice?
   const sev = SEVERIDAD[alerta.severidad]
   const t = theme.tonos[sev.tono]
   return (
-    <div {...entrada(indice)} style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md, background: t.fondo, color: t.texto, ...entrada(indice).style }}>
+    <div {...entrada(indice)} style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md, color: t.texto, ...entrada(indice).style }}>
       <sev.Icono size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0 }}>
-        <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: theme.space.sm, fontSize: theme.font.size.caption, fontWeight: theme.font.weight.semibold }}>
+        <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: theme.space.sm, ...theme.font.etiqueta, fontWeight: theme.font.weight.medium }}>
           {sev.etiqueta}
           <Insignia tono="gris">{alerta.fuente === 'regla' ? 'Regla' : 'IA'}</Insignia>
         </span>
-        <strong style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>{alerta.senal}</strong>
+        <strong style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold, color: theme.colors.texto }}>{alerta.senal}</strong>
         <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.texto }}>{alerta.razon}</span>
       </div>
     </div>
@@ -34,11 +34,11 @@ const ETIQUETA_SUGERENCIA = { roja: 'Evaluar pronto', amarilla: 'Evaluar' } as c
 export function FilaSugerencia({ alerta }: { alerta: Alerta }) {
   const t = theme.tonos.azul
   return (
-    <div style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md, background: t.fondo, color: t.texto }}>
+    <div style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md, color: t.texto }}>
       <Lightbulb size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0 }}>
         <Insignia tono="azul">{ETIQUETA_SUGERENCIA[alerta.severidad]}</Insignia>
-        <strong style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>{alerta.senal}</strong>
+        <strong style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold, color: theme.colors.texto }}>{alerta.senal}</strong>
         <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.texto }}>{alerta.razon}</span>
       </div>
     </div>

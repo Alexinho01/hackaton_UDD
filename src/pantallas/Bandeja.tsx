@@ -238,12 +238,13 @@ export default function Bandeja() {
                   key={p}
                   style={{
                     padding: `${theme.space.fila} ${theme.space.sm}`,
-                    borderRadius: theme.radius.md,
-                    background: t.fondo,
+                    borderRadius: theme.radius.sm,
+                    border: `${theme.hairline} solid ${t.texto}`,
                     color: t.texto,
                     textAlign: 'center',
+                    fontFamily: theme.font.mono,
                     fontSize: theme.font.size.subhead,
-                    fontWeight: theme.font.weight.semibold,
+                    fontWeight: theme.font.weight.medium,
                   }}
                 >
                   {PRIORIDADES[p].etiqueta}: {conteo(p)}

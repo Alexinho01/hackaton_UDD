@@ -38,8 +38,7 @@ const etiqueta: CSSProperties = {
   gap: theme.space.sm,
   minWidth: 0,
   padding: 0,
-  fontSize: theme.font.size.footnote,
-  textTransform: 'uppercase',
+  ...theme.font.etiqueta,
   color: theme.colors.textoSuave,
 }
 
@@ -127,7 +126,7 @@ function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorr
             {sintomas.length > 0 && (
               <ul aria-label="Síntomas" style={{ display: 'flex', flexWrap: 'wrap', gap: theme.space.xs, margin: 0, padding: 0, listStyle: 'none' }}>
                 {sintomas.map((s) => (
-                  <li key={s} style={{ padding: `${theme.space.xs} ${theme.space.sm}`, borderRadius: theme.radius.pill, background: theme.tonos.gris.fondo, fontSize: theme.font.size.subhead }}>{s}</li>
+                  <li key={s} style={{ padding: `${theme.space.xs} ${theme.space.sm}`, borderRadius: theme.radius.sm, border: `${theme.hairline} solid ${theme.colors.separador}`, fontSize: theme.font.size.subhead }}>{s}</li>
                 ))}
               </ul>
             )}
@@ -135,7 +134,7 @@ function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorr
           {chips.length === 0 ? (
             <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>No se dictaron signos vitales.</p>
           ) : (
-            <ul aria-label="Signos vitales" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: theme.space.sm, margin: 0, padding: 0, listStyle: 'none' }}>
+            <ul aria-label="Signos vitales" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gap: theme.space.sm, margin: 0, padding: 0, listStyle: 'none' }}>
               {chips.map(({ nombre, valor, unidad, solo }) => {
                 const tono = tonoSigno(solo, paciente)
                 return (
@@ -147,17 +146,17 @@ function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorr
                       gap: 0,
                       minWidth: 0,
                       padding: theme.space.sm,
-                      borderRadius: theme.radius.md,
-                      background: tono?.fondo ?? theme.tonos.gris.fondo,
+                      borderRadius: theme.radius.sm,
+                      border: `${theme.hairline} solid ${tono?.texto ?? theme.colors.bordeCampo}`,
                       color: tono?.texto ?? theme.colors.texto,
                     }}
                   >
-                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: theme.space.xs, fontSize: theme.font.size.footnote, color: tono?.texto ?? theme.colors.textoSuave }}>
+                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: theme.space.xs, ...theme.font.etiqueta, color: tono?.texto ?? theme.colors.textoSuave }}>
                       {nombre}
                       {tono && <CircleAlert size={theme.icono.sm} role="img" aria-label="fuera de rango" style={{ flexShrink: 0 }} />}
                     </span>
-                    <span style={{ fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold, fontVariantNumeric: 'tabular-nums' }}>{valor}</span>
-                    <span style={{ fontSize: theme.font.size.footnote }}>{unidad}</span>
+                    <span style={{ fontFamily: theme.font.mono, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.medium, lineHeight: theme.font.lineHeightTitulo, whiteSpace: 'nowrap' }}>{valor}</span>
+                    <span style={{ fontFamily: theme.font.mono, fontSize: theme.font.size.caption, color: theme.colors.textoSuave }}>{unidad}</span>
                   </li>
                 )
               })}
@@ -437,10 +436,10 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                   lineHeight: theme.font.lineHeight,
                   textAlign: 'center',
                   cursor: 'pointer',
-                  border: 0,
-                  borderRadius: theme.radius.md,
-                  color: dictado.escuchando ? theme.tonos.rojo.texto : vacio ? theme.colors.primarioTexto : theme.tonos.azul.texto,
-                  background: dictado.escuchando ? theme.tonos.rojo.fondo : vacio ? theme.colors.primario : theme.colors.primarioSuave,
+                  border: dictado.escuchando ? `${theme.hairline} solid ${theme.colors.primario}` : vacio ? 0 : `${theme.hairline} solid ${theme.colors.reglaFuerte}`,
+                  borderRadius: theme.radius.boton,
+                  color: dictado.escuchando ? theme.colors.primario : vacio ? theme.colors.primarioTexto : theme.colors.texto,
+                  background: dictado.escuchando ? theme.colors.primarioSuave : vacio ? theme.colors.primario : 'transparent',
                 }}
               >
                 {dictado.escuchando ? <Onda /> : <Mic size={theme.icono.xl} aria-hidden="true" />}
@@ -509,7 +508,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                   {senales.length === 0 && vista.sugerencia.derivar ? (
                     // Las señales salen de umbrales fijos; la IA puede ver un riesgo que esas reglas no cubren.
                     // Un "sin alarma" en verde junto a una prioridad alta se lee como contradicción.
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: theme.space.fila, padding: theme.space.md, background: theme.tonos.gris.fondo, color: theme.colors.texto }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: theme.space.fila, padding: theme.space.md, color: theme.colors.texto }}>
                       <CircleAlert size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0, color: theme.tonos.gris.texto }} />
                       <span style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
                         <strong style={{ fontWeight: theme.font.weight.semibold }}>Ninguna regla fija se activó</strong>
@@ -519,7 +518,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                       </span>
                     </div>
                   ) : senales.length === 0 ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: theme.space.fila, padding: theme.space.md, background: theme.tonos.verde.fondo, color: theme.tonos.verde.texto, fontWeight: theme.font.weight.semibold }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: theme.space.fila, padding: theme.space.md, color: theme.colors.texto, fontWeight: theme.font.weight.semibold }}>
                       <CircleCheck size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0 }} />
                       Sin señales de alarma
                     </div>
