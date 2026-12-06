@@ -1,6 +1,26 @@
 import type { Alerta, Paciente, SignosVitales } from '../../src/types.js'
 
-export function evaluarReglas(signos: SignosVitales, paciente: Paciente): Alerta[] {
+// Negaciones como "no tiene dolor de pecho" se descartan con una ventana corta antes de la palabra.
+export const negado = (t: string, i: number) => /\b(?:no|sin|niega)\b[^.]{0,20}$/.test(t.slice(0, i))
+
+const afirmado = (t: string, re: RegExp) => {
+  const m = re.exec(t)
+  return !!m && !negado(t, m.index)
+}
+
+const EMBARAZO = /embarazad|embarazo|gestante|gestaci[oó]n/
+const SEMANAS = /(\d{1,2})\s+semanas/
+const SENALES_EMBARAZO = [
+  /dolor de cabeza|cefalea/,
+  /visi[oó]n borrosa|lucecitas|ve (?:luces|manchas|borroso)/,
+  /v[oó]mito|vomit/,
+  /dolor (?:en )?(?:la )?boca del est[oó]mago|epigastr/,
+  /convulsi/,
+]
+const DOLOR_TORACICO = /dolor (?:de|en el|en mi) pecho|dolor tor[aá]cico|opresi[oó]n (?:en|de) (?:el|mi)? ?pecho|presi[oó]n en el pecho/
+
+// `texto` va en minúsculas y pasado por normalizar(); las reglas de síntomas leen de ahí.
+export function evaluarReglas(signos: SignosVitales, paciente: Paciente, texto = ''): Alerta[] {
   const { paSistolica: sis, paDiastolica: dia, satO2, fc, temperatura: temp, glicemia } = signos
   const { edad } = paciente
   const alertas: Alerta[] = []
@@ -35,7 +55,34 @@ export function evaluarReglas(signos: SignosVitales, paciente: Paciente): Alerta
     regla(glicemia > 300 ? 'Glicemia muy alta' : 'Glicemia baja', `${glicemia} mg/dL en paciente de ${edad} años`, 'roja')
   }
 
+  const semanas = embarazoEnSemanas(texto, paciente)
+  if (semanas !== null && semanas >= 20) {
+    const presion = (sis ?? 0) >= 140 || (dia ?? 0) >= 90
+    const sintomas = SENALES_EMBARAZO.some((re) => afirmado(texto, re))
+    if (presion || sintomas) {
+      const estado = semanas === Infinity ? 'embarazada, semanas no indicadas' : `embarazada de ${semanas} semanas`
+      regla(
+        'Posible preeclampsia: derivar a urgencia',
+        `Paciente ${estado}${presion ? ` con presión ${pa}` : ''}${sintomas ? ' y síntomas de alarma (dolor de cabeza, vómitos, visión alterada, dolor en la boca del estómago o convulsión)' : ''}. Es una señal de alarma en el embarazo`,
+        'roja',
+      )
+    }
+  }
+
+  if (afirmado(texto, DOLOR_TORACICO)) {
+    regla('Dolor de pecho', `Dolor u opresión en el pecho en paciente de ${edad} años. Puede ser una urgencia del corazón`, 'roja')
+  }
+
   return alertas
+}
+
+// null = no está embarazada; Infinity = embarazada sin semanas conocidas (se trata como ≥20).
+function embarazoEnSemanas(texto: string, paciente: Paciente): number | null {
+  const m = EMBARAZO.exec(texto)
+  if (m) return negado(texto, m.index) ? null : Number(SEMANAS.exec(texto)?.[1] ?? Infinity)
+  const previo = paciente.antecedentes.join(' ').toLowerCase()
+  if (!EMBARAZO.test(previo)) return null
+  return Number(SEMANAS.exec(previo)?.[1] ?? Infinity)
 }
 
 // La IA tiene prohibido repetir lo que cubren los umbrales (ver prompt en ficha-ia.ts);
