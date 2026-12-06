@@ -35,7 +35,7 @@ Abre http://localhost:5173. Sin variables de entorno la app funciona igual: las 
 
 Para conectar la IA y la base compartida, copia `.env.example` a `.env` y completa `IA_API_KEY`, `IA_BASE_URL`, `IA_MODELO`, `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. Sin la IA, la ficha se arma con las reglas y el agente sigue un orden fijo. Las claves solo las leen las funciones de `api/`, nunca el navegador.
 
-El dictado usa la Web Speech API, que pide un contexto seguro: funciona en `localhost` y en https, en Chrome. Para probarlo en un celular por USB, `adb reverse tcp:5173 tcp:5173` deja el `localhost` del computador disponible en el teléfono.
+El dictado usa la Web Speech API, que pide un contexto seguro: funciona en `localhost` y en https, en Chrome. Lo probamos en Chrome de Android. En Safari de iPhone falla seguido, sobre todo después de reproducir audio, así que ahí la app sugiere dictar con el micrófono del teclado: el texto llega igual al cuadro y la ficha se arma igual. Para probarlo en un celular por USB, `adb reverse tcp:5173 tcp:5173` deja el `localhost` del computador disponible en el teléfono.
 
 Demo en vivo: https://hackaton-udd.vercel.app
 
