@@ -56,7 +56,7 @@ export default function Pantalla({ titulo, subtitulo, atras, rol, pie, children 
         </div>
       </div>
 
-      <div style={{ flex: 1, padding: `0 ${theme.space.md} ${theme.space.lg}` }}>
+      <div style={{ flex: 1, padding: `${theme.space.md} ${theme.space.md} ${theme.space.lg}` }}>
         {titulo && (
           <header style={{ margin: `0 0 ${theme.space.md}` }}>
             <h1 style={{ margin: 0, fontSize: theme.font.size.largeTitle, fontWeight: theme.font.weight.semibold, letterSpacing: theme.font.trackingTitulo, lineHeight: theme.font.lineHeightTitulo }}>
