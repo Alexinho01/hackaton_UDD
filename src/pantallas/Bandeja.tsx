@@ -160,8 +160,9 @@ function FilaDerivacion({ d }: { d: Derivacion }) {
               <p style={texto}>El asistente no sugería derivar; el equipo de salud de la posta lo decidió.</p>
             </Seccion>
           ) : (
-            <Seccion titulo={`Sugerencia: ${ficha.sugerencia.especialidad}`}>
-              <p style={texto}>{ficha.sugerencia.justificacion}</p>
+            // La justificación repite las señales de arriba; al médico le basta la especialidad.
+            <Seccion titulo="Especialidad sugerida">
+              <p style={texto}>{ficha.sugerencia.especialidad}</p>
             </Seccion>
           )}
           <Seccion titulo="Traslado">
@@ -294,9 +295,26 @@ export default function Bandeja() {
               No pudimos reiniciar la demo. Inténtalo de nuevo.
             </p>
           )}
-          <Boton variante="peligro" ancho="completo" disabled={reiniciando} onClick={() => void reiniciar()}>
+          {/* Discreto: queda a la vista durante la demo y no es parte del producto. */}
+          <button
+            type="button"
+            className="pulsable"
+            disabled={reiniciando}
+            onClick={() => void reiniciar()}
+            style={{
+              alignSelf: 'center',
+              minHeight: theme.touchMin,
+              padding: `0 ${theme.space.md}`,
+              border: 0,
+              background: 'none',
+              color: theme.colors.textoSuave,
+              fontFamily: 'inherit',
+              fontSize: theme.font.size.subhead,
+              cursor: reiniciando ? 'not-allowed' : 'pointer',
+            }}
+          >
             {reiniciando ? 'Reiniciando…' : 'Reiniciar demo'}
-          </Boton>
+          </button>
         </div>
       </div>
     </Pantalla>
