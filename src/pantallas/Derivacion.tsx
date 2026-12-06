@@ -8,7 +8,7 @@ import Aviso, { PanelEstado } from '../componentes/Aviso'
 import Boton from '../componentes/Boton'
 import { EncabezadoSeccion, Filas, Tarjeta } from '../componentes/Grupo'
 import PasosFlujo from '../componentes/PasosFlujo'
-import Insignia from '../componentes/Insignia'
+import BannerPrioridad from '../componentes/BannerPrioridad'
 import Pantalla from '../componentes/Pantalla'
 import { campo } from '../componentes/estilos'
 
@@ -108,7 +108,7 @@ export default function Derivacion() {
   if (cargandoEstado) {
     return (
       <Pantalla atras={atras}>
-        <PanelEstado role="status" aria-busy="true">Cargando la ficha…</PanelEstado>
+        <PanelEstado role="status" aria-busy="true" style={{ minHeight: theme.alto.esqueletoLista }}>Cargando la ficha…</PanelEstado>
       </Pantalla>
     )
   }
@@ -132,7 +132,7 @@ export default function Derivacion() {
     <Pantalla
       rol="Vista del profesional"
       titulo={paciente.nombre}
-      subtitulo={`${paciente.edad} años · ${ficha.motivoConsulta}`}
+      subtitulo={[`${paciente.edad} años`, ficha.motivoConsulta].filter(Boolean).join(' · ')}
       atras={atras}
       pie={
         fin && (
@@ -144,12 +144,14 @@ export default function Derivacion() {
     >
       <PasosFlujo paso={3} conDerivacion />
       <div style={columna}>
-        <Insignia tono={theme.tonoPrioridad[prioridad]}>Prioridad {prioridad}</Insignia>
+        <BannerPrioridad prioridad={prioridad}>
+          <span style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>{ficha.sugerencia.especialidad}</span>
+        </BannerPrioridad>
 
         <section aria-labelledby="titulo-pasos">
           <EncabezadoSeccion id="titulo-pasos">Coordinando la derivación</EncabezadoSeccion>
           {cargando && (
-            <PanelEstado role="status" aria-busy="true">
+            <PanelEstado role="status" aria-busy="true" style={{ minHeight: theme.alto.esqueletoLista }}>
               Preparando la derivación…
             </PanelEstado>
           )}
@@ -157,7 +159,8 @@ export default function Derivacion() {
             <Tarjeta>
               <Filas como="ol" aria-live="polite">
                 {pasos.map((p) => {
-                  const e = ESTADOS[p.estado]
+                  const interrumpido = !!error && p.estado === 'en_curso'
+                  const e = interrumpido ? { ...ESTADOS.error, etiqueta: 'No se pudo completar' } : ESTADOS[p.estado]
                   const t = theme.tonos[e.tono]
                   return (
                     <div key={p.id} style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md }}>
@@ -173,7 +176,7 @@ export default function Derivacion() {
                           flexShrink: 0,
                         }}
                       >
-                        <e.Icono size={theme.icono.md} aria-hidden="true" className={p.estado === 'en_curso' ? 'girando' : undefined} />
+                        <e.Icono size={theme.icono.md} aria-hidden="true" className={p.estado === 'en_curso' && !interrumpido ? 'girando' : undefined} />
                       </span>
                       <div style={{ minWidth: 0 }}>
                         <span style={{ color: t.texto, fontWeight: theme.font.weight.semibold, fontSize: theme.font.size.caption }}>{e.etiqueta}</span>

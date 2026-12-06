@@ -24,7 +24,7 @@ export default function Boton({ children, onClick, variante, disabled = false, t
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className="pulsable"
+      className="presionable"
       style={{
         maxWidth: '100%',
         minHeight: theme.botonAlto,

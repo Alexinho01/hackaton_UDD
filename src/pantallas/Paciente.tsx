@@ -174,7 +174,7 @@ export default function Paciente() {
                     }}
                   >
                     {horaActual}
-                    <CheckCheck size={theme.icono.sm} aria-label="Leído" />
+                    <CheckCheck size={theme.icono.sm} role="img" aria-label="Leído" />
                   </span>
                 </li>
               ))}
