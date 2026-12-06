@@ -64,7 +64,7 @@ function Lista({ children }: { children: ReactNode }) {
 function Cifra({ valor, etiqueta, tono }: { valor: number; etiqueta: string; tono?: 'rojo' }) {
   return (
     <p style={{ flex: 1, margin: 0, padding: theme.space.md, display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
-      <span style={{ fontFamily: theme.font.mono, fontSize: theme.font.size.largeTitle, fontWeight: theme.font.weight.medium, lineHeight: theme.font.lineHeightTitulo, color: tono ? theme.tonos[tono].texto : theme.colors.texto }}>{valor}</span>
+      <span style={{ fontSize: theme.font.size.largeTitle, fontWeight: theme.font.weight.medium, lineHeight: theme.font.lineHeightTitulo, color: tono ? theme.tonos[tono].texto : theme.colors.texto }}>{valor}</span>
       <span style={{ ...theme.font.etiqueta, color: theme.colors.textoSuave }}>{etiqueta}</span>
     </p>
   )
@@ -88,6 +88,7 @@ export default function Hoy() {
     <Pantalla>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
         <header>
+          <p style={{ margin: `${theme.space.sm} 0 ${theme.space.xs}`, fontSize: theme.font.size.footnote, fontWeight: theme.font.weight.semibold, color: theme.colors.textoSuave }}>DocFlow</p>
           <h1 style={{ margin: 0, fontSize: theme.font.size.largeTitle, fontWeight: theme.font.weight.semibold, letterSpacing: theme.font.trackingTitulo, lineHeight: theme.font.lineHeightTitulo }}>
             {saludoDe(ahora)}
           </h1>

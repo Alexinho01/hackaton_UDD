@@ -42,7 +42,7 @@ const etiqueta: CSSProperties = {
   color: theme.colors.textoSuave,
 }
 
-const etiquetaSigno: CSSProperties = { ...etiqueta, textTransform: 'none' }
+const etiquetaSigno: CSSProperties = etiqueta
 
 const filaTexto: CSSProperties = { margin: 0, padding: `${theme.space.fila} ${theme.space.md}`, fontSize: theme.font.size.subhead }
 
@@ -126,7 +126,7 @@ function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorr
             {sintomas.length > 0 && (
               <ul aria-label="Síntomas" style={{ display: 'flex', flexWrap: 'wrap', gap: theme.space.xs, margin: 0, padding: 0, listStyle: 'none' }}>
                 {sintomas.map((s) => (
-                  <li key={s} style={{ padding: `${theme.space.xs} ${theme.space.sm}`, borderRadius: theme.radius.sm, border: `${theme.hairline} solid ${theme.colors.separador}`, fontSize: theme.font.size.subhead }}>{s}</li>
+                  <li key={s} style={{ padding: `${theme.space.xs} ${theme.space.sm}`, borderRadius: theme.radius.sm, background: theme.colors.superficieSuave, fontSize: theme.font.size.subhead }}>{s}</li>
                 ))}
               </ul>
             )}
@@ -147,7 +147,7 @@ function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorr
                       minWidth: 0,
                       padding: theme.space.sm,
                       borderRadius: theme.radius.sm,
-                      border: `${theme.hairline} solid ${tono?.texto ?? theme.colors.bordeCampo}`,
+                      border: `${theme.hairline} solid ${tono?.texto ?? theme.colors.separador}`,
                       color: tono?.texto ?? theme.colors.texto,
                     }}
                   >
@@ -155,8 +155,8 @@ function ResumenFicha({ paciente, motivo, sintomas, signos, medicamentos, onCorr
                       {nombre}
                       {tono && <CircleAlert size={theme.icono.sm} role="img" aria-label="fuera de rango" style={{ flexShrink: 0 }} />}
                     </span>
-                    <span style={{ fontFamily: theme.font.mono, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.medium, lineHeight: theme.font.lineHeightTitulo, whiteSpace: 'nowrap' }}>{valor}</span>
-                    <span style={{ fontFamily: theme.font.mono, fontSize: theme.font.size.caption, color: theme.colors.textoSuave }}>{unidad}</span>
+                    <span style={{ fontSize: theme.font.size.title3, fontWeight: theme.font.weight.medium, lineHeight: theme.font.lineHeightTitulo, whiteSpace: 'nowrap' }}>{valor}</span>
+                    <span style={{ fontSize: theme.font.size.caption, color: theme.colors.textoSuave }}>{unidad}</span>
                   </li>
                 )
               })}
@@ -436,7 +436,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
                   lineHeight: theme.font.lineHeight,
                   textAlign: 'center',
                   cursor: 'pointer',
-                  border: dictado.escuchando ? `${theme.hairline} solid ${theme.colors.primario}` : vacio ? 0 : `${theme.hairline} solid ${theme.colors.reglaFuerte}`,
+                  border: dictado.escuchando ? `${theme.hairline} solid ${theme.colors.primario}` : vacio ? 0 : `${theme.hairline} solid ${theme.colors.bordeCampo}`,
                   borderRadius: theme.radius.boton,
                   color: dictado.escuchando ? theme.colors.primario : vacio ? theme.colors.primarioTexto : theme.colors.texto,
                   background: dictado.escuchando ? theme.colors.primarioSuave : vacio ? theme.colors.primario : 'transparent',

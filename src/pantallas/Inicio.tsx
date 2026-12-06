@@ -96,7 +96,7 @@ function TarjetaPaciente({ paciente, onAtender }: { paciente: Paciente; onAtende
     <Tarjeta>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md, padding: theme.space.md }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
-          <span style={{ fontSize: theme.font.size.footnote, textTransform: 'uppercase', color: theme.tonos.verde.texto }}>Inscrito en el centro</span>
+          <span style={{ fontSize: theme.font.size.footnote, color: theme.tonos.verde.texto }}>Inscrito en el centro</span>
           <p style={{ margin: 0, fontSize: theme.font.size.title, fontWeight: theme.font.weight.semibold, letterSpacing: theme.font.trackingTitulo }}>{paciente.nombre}</p>
           <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
             {paciente.edad} años · {paciente.localidad}
@@ -175,7 +175,7 @@ export default function Inicio() {
                   <span style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0, flex: 1 }}>
                     <span style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>{paciente.nombre}</span>
                     <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
-                      {paciente.edad} años · RUT <span style={{ fontFamily: theme.font.mono }}>{paciente.rut}</span>
+                      {paciente.edad} años · RUT {paciente.rut}
                     </span>
                     {motivo && <span style={{ fontSize: theme.font.size.subhead }}>{motivo}</span>}
                   </span>

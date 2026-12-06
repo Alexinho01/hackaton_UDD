@@ -14,7 +14,7 @@ interface Props {
 
 const VARIANTES: Record<Variante, CSSProperties> = {
   primario: { background: theme.colors.primario, color: theme.colors.primarioTexto },
-  secundario: { background: 'transparent', color: theme.colors.texto, border: `${theme.hairline} solid ${theme.colors.reglaFuerte}` },
+  secundario: { background: theme.colors.superficieSuave, color: theme.colors.texto },
   peligro: { background: 'transparent', color: theme.tonos.rojo.texto, border: `${theme.hairline} solid ${theme.tonos.rojo.texto}` },
 }
 

@@ -55,7 +55,6 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
           margin: `0 0 ${theme.space.xs}`,
           fontSize: theme.font.size.footnote,
           fontWeight: theme.font.weight.normal,
-          textTransform: 'uppercase',
           color: theme.colors.textoSuave,
         }}
       >
@@ -231,26 +230,22 @@ export default function Bandeja() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
         {lista && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: theme.space.sm }}>
-            {(Object.keys(PRIORIDADES) as Prioridad[]).map((p) => {
-              const t = theme.tonos[theme.tonoPrioridad[p]]
-              return (
+            {(Object.keys(PRIORIDADES) as Prioridad[]).map((p) => (
                 <span
                   key={p}
                   style={{
                     padding: `${theme.space.fila} ${theme.space.sm}`,
                     borderRadius: theme.radius.sm,
-                    border: `${theme.hairline} solid ${t.texto}`,
-                    color: t.texto,
+                    background: theme.colors.superficieSuave,
+                    color: theme.colors.texto,
                     textAlign: 'center',
-                    fontFamily: theme.font.mono,
                     fontSize: theme.font.size.subhead,
                     fontWeight: theme.font.weight.medium,
                   }}
                 >
                   {PRIORIDADES[p].etiqueta}: {conteo(p)}
                 </span>
-              )
-            })}
+            ))}
           </div>
         )}
 
