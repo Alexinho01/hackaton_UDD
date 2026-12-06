@@ -3,7 +3,7 @@ export const theme = {
     fondo: '#F7F3EC',
     superficie: '#FFFFFF',
     superficieSuave: '#EFE9DD',
-    borde: '#DDD4C3',
+    borde: '#8A8176',
     texto: '#2B2620',
     textoSuave: '#5F574C',
     primario: '#2F6B5E',

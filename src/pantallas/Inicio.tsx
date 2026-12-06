@@ -19,6 +19,7 @@ const aviso: CSSProperties = {
   borderRadius: theme.radius.md,
   background: theme.colors.alertaAmarillaFondo,
   color: theme.colors.alertaAmarilla,
+  border: `1px solid ${theme.colors.alertaAmarilla}`,
   fontSize: theme.font.size.md,
 }
 
@@ -26,8 +27,13 @@ const textoCentrado: CSSProperties = {
   margin: 0,
   padding: theme.space.lg,
   textAlign: 'center',
-  color: theme.colors.textoSuave,
+  color: theme.colors.texto,
   fontSize: theme.font.size.md,
+  fontWeight: theme.font.weight.bold,
+  background: theme.colors.superficie,
+  border: `1px solid ${theme.colors.borde}`,
+  borderRadius: theme.radius.md,
+  boxShadow: theme.shadow.card,
 }
 
 export default function Inicio() {
@@ -65,9 +71,12 @@ export default function Inicio() {
                 type="button"
                 onClick={() => navigate(`/atencion/${paciente.id}`)}
                 style={{
+                  boxSizing: 'border-box',
                   width: '100%',
+                  maxWidth: '100%',
                   minHeight: theme.touchMin,
                   display: 'flex',
+                  flexWrap: 'wrap',
                   alignItems: 'flex-start',
                   justifyContent: 'space-between',
                   gap: theme.space.md,
@@ -82,7 +91,7 @@ export default function Inicio() {
                   cursor: 'pointer',
                 }}
               >
-                <span style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0 }}>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0, flex: '1 1 12rem' }}>
                   <span style={{ fontSize: theme.font.size.lg, fontWeight: theme.font.weight.bold }}>{paciente.nombre}</span>
                   <span style={{ fontSize: theme.font.size.md, color: theme.colors.textoSuave }}>
                     {paciente.edad} años · {paciente.localidad}

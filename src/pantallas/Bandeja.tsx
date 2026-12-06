@@ -32,9 +32,21 @@ const aviso: CSSProperties = {
   borderRadius: theme.radius.md,
   background: theme.colors.alertaAmarillaFondo,
   color: theme.colors.alertaAmarilla,
-  fontSize: theme.font.size.sm,
+  border: `1px solid ${theme.colors.alertaAmarilla}`,
+  fontSize: theme.font.size.md,
 }
-const centrado: CSSProperties = { ...suave, padding: theme.space.lg, textAlign: 'center', fontSize: theme.font.size.md }
+const centrado: CSSProperties = {
+  margin: 0,
+  padding: theme.space.lg,
+  textAlign: 'center',
+  color: theme.colors.texto,
+  fontSize: theme.font.size.md,
+  fontWeight: theme.font.weight.medium,
+  background: theme.colors.superficie,
+  border: `1px solid ${theme.colors.borde}`,
+  borderRadius: theme.radius.md,
+  boxShadow: theme.shadow.card,
+}
 
 function signosEnTexto(s: SignosVitales): string[] {
   const filas: string[] = []
@@ -90,7 +102,6 @@ function Tarjeta({ d }: { d: Derivacion }) {
         border: `1px solid ${theme.colors.borde}`,
         borderRadius: theme.radius.md,
         boxShadow: theme.shadow.card,
-        overflow: 'hidden',
       }}
     >
       <button
@@ -99,11 +110,14 @@ function Tarjeta({ d }: { d: Derivacion }) {
         aria-controls={panel}
         onClick={() => setAbierta((v) => !v)}
         style={{
+          boxSizing: 'border-box',
           display: 'block',
           width: '100%',
+          maxWidth: '100%',
           minHeight: theme.touchMin,
           padding: theme.space.md,
           border: 0,
+          borderRadius: abierta ? `${theme.radius.md} ${theme.radius.md} 0 0` : theme.radius.md,
           background: 'transparent',
           color: 'inherit',
           font: 'inherit',
@@ -248,11 +262,15 @@ export default function Bandeja() {
         </p>
       )}
 
-      {lista === null && !fallo && <p role="status" style={centrado}>Cargando derivaciones…</p>}
+      {lista === null && !fallo && (
+        <p role="status" aria-busy="true" style={centrado}>
+          Cargando derivaciones…
+        </p>
+      )}
 
       {lista === null && fallo && (
-        <div role="alert" style={{ ...aviso, background: theme.colors.alertaRojaFondo, color: theme.colors.alertaRoja }}>
-          <p style={{ ...texto, marginBottom: theme.space.md }}>No pudimos cargar las derivaciones.</p>
+        <div role="alert" style={{ ...aviso, background: theme.colors.alertaRojaFondo, color: theme.colors.alertaRoja, border: `1px solid ${theme.colors.alertaRoja}` }}>
+          <p style={{ ...texto, marginBottom: theme.space.md, fontSize: theme.font.size.md, fontWeight: theme.font.weight.bold }}>No pudimos cargar las derivaciones.</p>
           <Boton variante="peligro" onClick={() => void cargar()}>
             Reintentar
           </Boton>

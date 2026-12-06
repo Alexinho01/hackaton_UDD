@@ -24,8 +24,11 @@ const leerEjemplo = (id: string) => MENSAJE_EJEMPLO[id] ?? null
 const horaActual = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago' })
 
 const boton: CSSProperties = {
+  boxSizing: 'border-box',
+  maxWidth: '100%',
   minHeight: theme.touchMin,
-  padding: `0 ${theme.space.md}`,
+  minWidth: theme.touchMin,
+  padding: `${theme.space.sm} ${theme.space.md}`,
   borderRadius: theme.radius.md,
   border: `1px solid ${theme.colors.primario}`,
   background: theme.colors.superficie,
@@ -33,6 +36,9 @@ const boton: CSSProperties = {
   fontFamily: 'inherit',
   fontSize: theme.font.size.md,
   fontWeight: theme.font.weight.bold,
+  lineHeight: theme.font.lineHeight,
+  textAlign: 'center',
+  whiteSpace: 'normal',
   cursor: 'pointer',
   display: 'inline-flex',
   alignItems: 'center',
@@ -84,7 +90,7 @@ export default function Paciente() {
           <p style={{ margin: `0 0 ${theme.space.md}`, color: theme.colors.alertaRoja, fontWeight: theme.font.weight.bold }}>
             No encontramos a este paciente
           </p>
-          <button type="button" style={botonPrimario} onClick={() => navigate('/')}>
+          <button type="button" style={{ ...botonPrimario, width: '100%' }} onClick={() => navigate('/')}>
             Volver a la lista
           </button>
         </div>
@@ -97,10 +103,10 @@ export default function Paciente() {
   return (
     <main style={{ maxWidth: '480px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: theme.space.sm }}>
-        <button type="button" style={{ ...boton, padding: 0, width: theme.touchMin }} onClick={() => navigate('/')} aria-label="Volver a la lista de pacientes">
+        <button type="button" style={{ ...boton, padding: 0, width: theme.touchMin, flexShrink: 0 }} onClick={() => navigate('/')} aria-label="Volver a la lista de pacientes">
           <ArrowLeft size={22} aria-hidden="true" />
         </button>
-        <p style={{ margin: 0, color: theme.colors.textoSuave }}>
+        <p style={{ margin: 0, minWidth: 0, flex: 1, color: theme.colors.textoSuave, fontSize: theme.font.size.md }}>
           Así le llega el mensaje a {nombre} en su celular ({paciente.telefono})
         </p>
       </div>
@@ -143,7 +149,7 @@ export default function Paciente() {
           </span>
           <div style={{ minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: theme.font.size.md }}>{redSalud.posta.nombre}</h1>
-            <p style={{ margin: 0, fontSize: theme.font.size.xs }}>{redSalud.posta.telefono}</p>
+            <p style={{ margin: 0, fontSize: theme.font.size.sm }}>{redSalud.posta.telefono}</p>
           </div>
         </header>
 
@@ -174,7 +180,7 @@ export default function Paciente() {
                       gap: theme.space.xs,
                       marginTop: theme.space.xs,
                       color: theme.colors.textoSuave,
-                      fontSize: theme.font.size.xs,
+                      fontSize: theme.font.size.sm,
                     }}
                   >
                     {horaActual}
@@ -188,7 +194,7 @@ export default function Paciente() {
                 type="button"
                 onClick={escuchar}
                 aria-pressed={hablando}
-                style={{ ...botonPrimario, width: '100%', minHeight: '64px', fontSize: theme.font.size.lg }}
+                style={{ ...botonPrimario, width: '100%', minHeight: theme.touchGrande, fontSize: theme.font.size.lg }}
               >
                 {hablando ? <Square size={24} aria-hidden="true" /> : <Volume2 size={28} aria-hidden="true" />}
                 <span aria-live="polite">{cargandoVoz ? 'Cargando voz…' : hablando ? 'Detener' : 'Escuchar'}</span>
@@ -198,14 +204,15 @@ export default function Paciente() {
         ) : (
           <div
             role="status"
+            aria-busy={cargando}
             style={{ flex: 1, display: 'grid', placeItems: 'center', alignContent: 'center', gap: theme.space.sm, padding: theme.space.lg, textAlign: 'center' }}
           >
             {!cargando && <MessageCircleOff size={40} aria-hidden="true" color={theme.colors.textoSuave} />}
-            <p style={{ margin: 0, fontWeight: theme.font.weight.bold }}>
+            <p style={{ margin: 0, fontWeight: theme.font.weight.bold, fontSize: theme.font.size.md }}>
               {cargando ? `Cargando el mensaje de ${nombre}…` : `Todavía no hay mensaje para ${nombre}`}
             </p>
             {!cargando && (
-              <p style={{ margin: 0, color: theme.colors.textoSuave }}>Aparece acá cuando el equipo de salud apruebe la derivación.</p>
+              <p style={{ margin: 0, color: theme.colors.textoSuave, fontSize: theme.font.size.md }}>Aparece acá cuando el equipo de salud apruebe la derivación.</p>
             )}
           </div>
         )}
