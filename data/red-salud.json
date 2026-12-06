@@ -6,10 +6,22 @@
   },
   "hospitales": [
     {
+      "id": "sar-valle-alegre", "nombre": "SAR Valle Alegre", "complejidad": "baja",
+      "minutosDesdePosta": 15, "telefono": "+56 2 2831 4470",
+      "direccion": "Calle Los Aromos 340, Valle Alegre",
+      "especialidades": ["Medicina general", "Urgencia 24 h"]
+    },
+    {
       "id": "hospital-curacavi", "nombre": "Hospital de Curacaví", "complejidad": "baja",
       "minutosDesdePosta": 25, "telefono": "+56 2 2812 0300",
       "direccion": "Av. O'Higgins 1250, Curacaví",
-      "especialidades": ["Medicina general", "Pediatría", "Urgencia 24 h", "Obstetricia"]
+      "especialidades": ["Medicina general", "Medicina interna", "Pediatría", "Obstetricia", "Urgencia 24 h"]
+    },
+    {
+      "id": "hospital-santa-teresa", "nombre": "Hospital Provincial Santa Teresa", "complejidad": "media",
+      "minutosDesdePosta": 45, "telefono": "+56 2 2817 2200",
+      "direccion": "Av. Bernardo O'Higgins 2150, Santa Teresa",
+      "especialidades": ["Medicina interna", "Ginecología y obstetricia", "Traumatología", "Cirugía general", "Pediatría", "Urgencia 24 h"]
     },
     {
       "id": "hospital-san-jose", "nombre": "Hospital Clínico San José del Valle", "complejidad": "alta",

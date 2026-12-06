@@ -16,7 +16,7 @@ import { precargar, reproducir } from '../servicios/voz'
 const MENSAJE_EJEMPLO: Record<string, string> = {
   'luis-carrasco': [
     'Hola Luis. Por lo que nos contó hoy (mareo desde ayer con presión alta), es importante que lo vea un médico hoy mismo. No es un diagnóstico: lo va a evaluar el equipo del hospital.',
-    'Lo esperan en el Hospital Clínico San José del Valle, Av. Independencia 1027, Santiago, hoy a las 16:30.',
+    'Lo esperan en el Hospital Provincial Santa Teresa, Av. Bernardo O’Higgins 2150, Santa Teresa, hoy a las 16:30.',
     `Va a llegar en ambulancia municipal, que sale de ${redSalud.posta.nombre} a las 15:15. Avisamos a Marcela Carrasco (hija).`,
     'Siga tomando sus medicamentos de siempre (Enalapril 10 mg cada 12 h, Metformina 850 mg cada 12 h, Aspirina 100 mg al día), salvo que el médico le diga otra cosa. Lleve esos remedios y su carnet.',
     `Cualquier duda, llame a ${redSalud.posta.nombre} al ${redSalud.posta.telefono}.`,

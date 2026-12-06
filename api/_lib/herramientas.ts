@@ -93,10 +93,15 @@ export function crearHerramientas() {
   return {
     async buscarHospital(especialidad: string, prioridad: Prioridad): Promise<Hospital[]> {
       await demora()
-      const esp = especialidad.toLowerCase()
-      const coincide = (h: Hospital) => h.especialidades.some((e) => e.toLowerCase().includes(esp))
+      // En ambos sentidos y sin tildes: la IA puede pedir "Ginecología y obstetricia" y el hospital anotar "Obstetricia".
+      const sinTildes = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+      const esp = sinTildes(especialidad)
+      const coincide = (h: Hospital) => h.especialidades.some((e) => esp.includes(sinTildes(e)) || sinTildes(e).includes(esp))
       const urgencia = (h: Hospital) => h.especialidades.includes('Urgencia 24 h')
-      const candidatos = hospitales.filter((h) => coincide(h) || (prioridad === 'alta' && urgencia(h)))
+      // Primero los que tienen la especialidad; en prioridad alta, después cualquier urgencia como respaldo.
+      const conEspecialidad = hospitales.filter(coincide)
+      const respaldo = prioridad === 'alta' ? hospitales.filter((h) => !coincide(h) && urgencia(h)) : []
+      const candidatos = [...conEspecialidad, ...respaldo]
       return candidatos.length ? candidatos : hospitales
     },
 
@@ -104,7 +109,8 @@ export function crearHerramientas() {
       await demora()
       const hospital = hospitales.find((h) => h.id === hospitalId)
       if (!hospital) return { ok: false, motivo: 'Hospital no encontrado en la red' }
-      if (prioridad === 'alta' && hospital.id === hospitales[0].id && !sinCupoEmitido) {
+      // Guion de la demo: en prioridad alta el primer hospital consultado no tiene cupo, para mostrar el reintento.
+      if (prioridad === 'alta' && !sinCupoEmitido) {
         sinCupoEmitido = true
         return { ok: false, motivo: `Sin cupo de urgencia en ${hospital.nombre}` }
       }
@@ -202,7 +208,7 @@ export function crearHerramientas() {
 }
 
 export const definicionesHerramientas = [
-  { name: 'buscar_hospital', description: 'Busca hospitales de la red que atiendan la especialidad, ordenados del más cercano al más lejano.' },
+  { name: 'buscar_hospital', description: 'Busca hospitales de la red: primero los que atienden la especialidad, del más cercano al más lejano; en prioridad alta agrega otras urgencias como respaldo.' },
   { name: 'pedir_hora', description: 'Pide una hora de atención en un hospital. Puede responder sin cupo; en ese caso hay que probar otro hospital.' },
   { name: 'coordinar_traslado', description: 'Reserva el traslado desde el centro de salud al hospital para llegar a la hora confirmada.' },
   { name: 'avisar_familiar', description: 'Avisa al contacto familiar del paciente con un resumen corto.' },
