@@ -17,8 +17,6 @@ interface Medio {
   telefono: string
   disponibleParaUrgencia: boolean
   horarios: string
-  salidas?: string[]
-  dias?: number[]
 }
 
 const hospitales: Hospital[] = [...redSalud.hospitales].sort((a, b) => a.minutosDesdePosta - b.minutosDesdePosta)
@@ -48,18 +46,29 @@ function santiagoAUtc(y: number, mes: number, d: number, hh: number, mm: number)
 const diaSemanaSantiago = (t: number) =>
   ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone: REGION, weekday: 'short' }).format(t))
 
-// Salidas del medio dentro de las próximas 24 h, en orden.
-function salidasProximas24h(medio: Medio, ahora: number): number[] {
-  const hoy = new Date(ahora - 4 * 3600_000)
-  const res: number[] = []
-  for (let d = 0; d <= 2; d++) {
-    for (const s of medio.salidas ?? []) {
-      const [hh, mm] = s.split(':').map(Number)
-      const t = santiagoAUtc(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate() + d, hh, mm)
-      if (t > ahora && t <= ahora + 24 * 60 * MIN && (medio.dias ?? []).includes(diaSemanaSantiago(t))) res.push(t)
-    }
-  }
-  return res.sort((a, b) => a - b)
+const fechaSantiago = (t: number) =>
+  Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone: REGION, year: 'numeric', month: 'numeric', day: 'numeric' })
+      .formatToParts(t)
+      .map((x) => [x.type, Number(x.value)]),
+  )
+const inicioDelDia = (t: number) => {
+  const p = fechaSantiago(t)
+  return santiagoAUtc(p.year, p.month - 1, p.day, 0, 0)
+}
+
+// El horario del furgón vive como texto en traslados.json ("07:30, 10:00 y 14:30 de lunes a viernes");
+// se lee de ahí para no duplicarlo. Devuelve la próxima salida desde `desde`, en ese mismo día, o null.
+function proximaSalida(medio: Medio, desde: number): number | null {
+  const soloHabiles = /lunes a viernes/i.test(medio.horarios)
+  const dia = diaSemanaSantiago(desde)
+  if (soloHabiles && (dia === 0 || dia === 6)) return null
+  const p = fechaSantiago(desde)
+  const salidas = [...medio.horarios.matchAll(/(\d{1,2}):(\d{2})/g)]
+    .map(([, hh, mm]) => santiagoAUtc(p.year, p.month - 1, p.day, Number(hh), Number(mm)))
+    .filter((t) => t > desde)
+    .sort((a, b) => a - b)
+  return salidas[0] ?? null
 }
 
 export const formatoHora = (iso: string) =>
@@ -129,18 +138,22 @@ export function crearHerramientas() {
         hora,
       })
       if (prioridad === 'alta' || !furgon) return enAmbulancia()
-      const ahora = Date.now()
-      const salidas = salidasProximas24h(furgon, ahora)
-      if (!salidas.length) return enAmbulancia(`${furgon.tipo.split(' ')[0]} sin salida hoy; va en ${ambulancia.tipo.toLowerCase()}`)
-      // La salida más tardía que llega a tiempo; si ninguna alcanza, la primera y se corre la hora de atención.
-      const salida = salidas.findLast((s) => s + viaje <= llegada) ?? salidas[0]
+      // Se mira el día de la atención: si pedir_hora la pasó a mañana, el furgón de mañana sirve.
+      const desde = Math.max(Date.now(), inicioDelDia(llegada))
+      const salida = proximaSalida(furgon, desde)
+      if (salida === null) {
+        const dia = diaSemanaSantiago(desde)
+        const motivo = dia === 0 || dia === 6 ? 'El furgón no sale los fines de semana' : 'El furgón ya no tiene salidas hoy'
+        return enAmbulancia(`${motivo}; va en ${ambulancia.tipo.toLowerCase()}`)
+      }
+      // Si el furgón llega después de la hora pedida, la atención se corre a su llegada.
       const bloque = 30 * MIN
-      const horaFinal = salida + viaje <= llegada ? llegada : Math.ceil((salida + viaje) / bloque) * bloque
+      const horaFinal = Math.max(llegada, Math.ceil((salida + viaje) / bloque) * bloque)
       return {
         tipo: furgon.tipo,
         salida: new Date(salida).toISOString(),
         telefono: furgon.telefono,
-        detalle: `Sale el ${formatoDia(new Date(salida).toISOString())}. ${furgon.horarios}`,
+        detalle: `Salida programada de las ${formatoHora(new Date(salida).toISOString())}, de lunes a viernes.`,
         hora: new Date(horaFinal).toISOString(),
       }
     },
