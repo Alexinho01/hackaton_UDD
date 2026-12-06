@@ -60,9 +60,11 @@ export default function Paciente() {
   const navigate = useNavigate()
   const paciente = (pacientes as PacienteT[]).find((p) => p.id === id)
   // El mensaje aprobado en Derivación manda; el ejemplo es solo para ver la pantalla suelta.
-  const { obtenerDerivacion } = useEstado()
+  const { obtenerDerivacion, cargando } = useEstado()
   const aprobado = obtenerDerivacion(id)?.mensajePaciente
-  const mensaje = aprobado?.aprobado ? aprobado.texto : paciente ? leerEjemplo(paciente.id) : null
+  // Durante la carga no se cae al ejemplo: le mostraría al paciente una hora distinta de la agendada.
+  const ejemplo = cargando || !paciente ? null : leerEjemplo(paciente.id)
+  const mensaje = aprobado?.aprobado ? aprobado.texto : ejemplo
   const voz = useSyncExternalStore(suscribirVoces, vozEspanol, () => null)
   const [hablando, setHablando] = useState(false)
 
@@ -212,9 +214,13 @@ export default function Paciente() {
             role="status"
             style={{ flex: 1, display: 'grid', placeItems: 'center', alignContent: 'center', gap: theme.space.sm, padding: theme.space.lg, textAlign: 'center' }}
           >
-            <MessageCircleOff size={40} aria-hidden="true" color={theme.colors.textoSuave} />
-            <p style={{ margin: 0, fontWeight: theme.font.weight.bold }}>Todavía no hay mensaje para {nombre}</p>
-            <p style={{ margin: 0, color: theme.colors.textoSuave }}>Aparece acá cuando el TENS apruebe la derivación.</p>
+            {!cargando && <MessageCircleOff size={40} aria-hidden="true" color={theme.colors.textoSuave} />}
+            <p style={{ margin: 0, fontWeight: theme.font.weight.bold }}>
+              {cargando ? `Cargando el mensaje de ${nombre}…` : `Todavía no hay mensaje para ${nombre}`}
+            </p>
+            {!cargando && (
+              <p style={{ margin: 0, color: theme.colors.textoSuave }}>Aparece acá cuando el TENS apruebe la derivación.</p>
+            )}
           </div>
         )}
       </section>

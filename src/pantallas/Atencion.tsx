@@ -314,7 +314,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
 export default function Atencion() {
   const { pacienteId } = useParams()
   const navigate = useNavigate()
-  const { obtenerPaciente } = useEstado()
+  const { obtenerPaciente, cargando } = useEstado()
   const paciente = pacienteId ? obtenerPaciente(pacienteId) : undefined
 
   if (!paciente) {
@@ -322,6 +322,15 @@ export default function Atencion() {
       <main style={{ maxWidth: theme.anchoMax, margin: '0 auto', ...columna }}>
         <p role="alert" style={{ ...avisoRojo, textAlign: 'center' }}>No encontramos a este paciente</p>
         <Boton variante="primario" ancho="completo" onClick={() => navigate('/')}>Volver al inicio</Boton>
+      </main>
+    )
+  }
+  // Los estados iniciales de AtencionPaciente se fijan una sola vez: si monta antes de que
+  // llegue la ficha guardada, la atención ya hecha queda como si nunca se hubiera dictado.
+  if (cargando) {
+    return (
+      <main style={{ maxWidth: theme.anchoMax, margin: '0 auto', ...columna }}>
+        <p role="status" style={{ textAlign: 'center', color: theme.colors.textoSuave }}>Cargando la atención…</p>
       </main>
     )
   }

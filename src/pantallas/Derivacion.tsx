@@ -56,7 +56,7 @@ export default function Derivacion() {
   const navigate = useNavigate()
   // La ruta trae el pacienteId: Atención guarda la ficha en el estado y acá se lee de ahí.
   const { id = '' } = useParams()
-  const { obtenerPaciente, obtenerFicha, guardarDerivacion } = useEstado()
+  const { obtenerPaciente, obtenerFicha, guardarDerivacion, cargando: cargandoEstado } = useEstado()
   const paciente = obtenerPaciente(id)
   const ficha = obtenerFicha(id)
   const [pasos, setPasos] = useState<PasoDerivacion[]>([])
@@ -123,6 +123,15 @@ export default function Derivacion() {
       <main style={{ maxWidth: theme.anchoMax, margin: '0 auto' }}>
         <p>No encontramos a este paciente</p>
         <Boton variante="primario" ancho="completo" onClick={() => navigate('/')}>Volver al inicio</Boton>
+      </main>
+    )
+  }
+  // Mientras llega el estado todavía no se sabe si hay ficha; decir que no hay manda a redictar
+  // una atención que ya existe.
+  if (cargandoEstado) {
+    return (
+      <main style={{ maxWidth: theme.anchoMax, margin: '0 auto' }}>
+        <p role="status" style={{ margin: 0, color: theme.colors.textoSuave }}>Cargando la ficha…</p>
       </main>
     )
   }
