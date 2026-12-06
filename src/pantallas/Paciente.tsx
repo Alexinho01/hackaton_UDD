@@ -10,7 +10,7 @@ import Pantalla from '../componentes/Pantalla'
 import PasosFlujo from '../componentes/PasosFlujo'
 import redSalud from '../../data/red-salud.json'
 import { useEstado } from '../estado/contexto'
-import { reproducir } from '../servicios/voz'
+import { precargar, reproducir } from '../servicios/voz'
 
 // Respaldo para mostrar la pantalla sola, sin pasar por la derivación.
 const MENSAJE_EJEMPLO: Record<string, string> = {
@@ -44,6 +44,7 @@ export default function Paciente() {
   const detener = useRef<(() => void) | null>(null)
 
   useEffect(() => () => detener.current?.(), [])
+  useEffect(() => (mensaje ? precargar(mensaje) : undefined), [mensaje])
 
   const escuchar = () => {
     if (!mensaje) return

@@ -193,10 +193,10 @@ function leerBorrador(clave: string): Borrador | null {
 
 // Guía de qué dictar; cada punto se marca cuando el texto ya lo menciona.
 const GUIA: { texto: string; ejemplo: string; re: RegExp }[] = [
-  { texto: 'Motivo y desde cuándo', ejemplo: '«viene por mareo desde ayer»', re: /\b(viene|consulta|control|dolor|fiebre|mareo|tos|v[oó]mito|desde|hace \w+ (d[ií]as?|horas?|semanas?))/i },
-  { texto: 'Signos vitales', ejemplo: '«presión 178 con 104, pulso 88, saturación 96»', re: /\b(presi[oó]n|pulso|satur|temperatura|glicemia|hemoglucotest|hgt)/i },
-  { texto: 'Medicamentos que toma', ejemplo: '«toma enalapril y metformina»', re: /\b(toma|tomando|medicamento|le dio|sigue con|usa)\b/i },
-  { texto: 'Lo que no tiene (opcional)', ejemplo: '«no tiene dolor de pecho»', re: /\b(no tiene|niega|no presenta|sin dolor|sin fiebre)/i },
+  { texto: 'Motivo y desde cuándo', ejemplo: '«consulta por tos desde hace dos días»', re: /\b(viene|consulta|control|dolor|fiebre|mareo|tos|v[oó]mito|desde|hace \w+ (d[ií]as?|horas?|semanas?))/i },
+  { texto: 'Signos vitales', ejemplo: '«presión 120 con 80, pulso 76, temperatura 36,8»', re: /\b(presi[oó]n|pulso|satur|temperatura|glicemia|hemoglucotest|hgt)/i },
+  { texto: 'Medicamentos que toma', ejemplo: '«toma losartán en la mañana»', re: /\b(toma|tomando|medicamento|le dio|sigue con|usa)\b/i },
+  { texto: 'Lo que no tiene (opcional)', ejemplo: '«no tiene fiebre»', re: /\b(no tiene|niega|no presenta|sin dolor|sin fiebre)/i },
 ]
 
 function GuiaDictado({ texto }: { texto: string }) {
