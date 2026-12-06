@@ -18,3 +18,5 @@ dist
 # Libros de referencia (solo locales)
 docs/GENERACION DE MODELOS DE NEGOCIO - Alex Osterwalder.md
 docs/La Meta - Goldratt y Cox.md
+.env*
+!.env.example
