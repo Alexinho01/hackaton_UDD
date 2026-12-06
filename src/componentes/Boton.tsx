@@ -14,8 +14,8 @@ interface Props {
 
 const VARIANTES: Record<Variante, CSSProperties> = {
   primario: { background: theme.colors.primario, color: theme.colors.primarioTexto },
-  secundario: { background: theme.colors.primarioSuave, color: theme.tonos.azul.texto },
-  peligro: { background: theme.tonos.rojo.fondo, color: theme.tonos.rojo.texto },
+  secundario: { background: 'transparent', color: theme.colors.texto, border: `${theme.hairline} solid ${theme.colors.reglaFuerte}` },
+  peligro: { background: 'transparent', color: theme.tonos.rojo.texto, border: `${theme.hairline} solid ${theme.tonos.rojo.texto}` },
 }
 
 export default function Boton({ children, onClick, variante, disabled = false, type = 'button', ancho = 'auto' }: Props) {
@@ -32,7 +32,7 @@ export default function Boton({ children, onClick, variante, disabled = false, t
         width: ancho === 'completo' ? '100%' : 'auto',
         padding: `${theme.space.sm} ${theme.space.md}`,
         border: 0,
-        borderRadius: theme.radius.md,
+        borderRadius: theme.radius.boton,
         fontFamily: 'inherit',
         fontSize: theme.font.size.headline,
         fontWeight: theme.font.weight.semibold,

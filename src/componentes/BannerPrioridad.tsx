@@ -11,12 +11,28 @@ export default function BannerPrioridad({ prioridad, children }: { prioridad: Pr
   const t = theme.tonos[theme.tonoPrioridad[prioridad]]
   const Icono = ICONOS[prioridad]
   return (
-    <div {...entrada()} style={{ display: 'flex', gap: theme.space.fila, padding: theme.space.md, borderRadius: theme.radius.md, background: t.fondo, color: t.texto, ...entrada().style }}>
-      <Icono size={theme.icono.xl} aria-hidden="true" style={{ flexShrink: 0 }} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0 }}>
-        <strong style={{ fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold, lineHeight: theme.font.lineHeightTitulo }}>Prioridad {prioridad}</strong>
-        {children}
+    <div {...entrada()} style={{ display: 'flex', flexDirection: 'column', gap: theme.space.fila, alignItems: 'flex-start', ...entrada().style }}>
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: theme.space.sm,
+          padding: `${theme.space.xs} ${theme.space.fila}`,
+          border: `${theme.sello} solid ${t.texto}`,
+          borderRadius: theme.radius.sm,
+          color: t.texto,
+          fontFamily: theme.font.mono,
+          fontSize: theme.font.size.callout,
+          fontWeight: theme.font.weight.semibold,
+          letterSpacing: '0.14em',
+          textTransform: 'uppercase',
+          transform: 'rotate(-1.5deg)',
+        }}
+      >
+        <Icono size={theme.icono.md} aria-hidden="true" style={{ flexShrink: 0 }} />
+        Prioridad {prioridad}
       </div>
+      {children && <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs, minWidth: 0, color: theme.colors.texto }}>{children}</div>}
     </div>
   )
 }

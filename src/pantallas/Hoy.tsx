@@ -8,7 +8,6 @@ import Insignia from '../componentes/Insignia'
 import Pantalla from '../componentes/Pantalla'
 import { useEstado } from '../estado/contexto'
 import { estadoDe } from '../estado/resumen'
-import { NOMBRE_APP } from '../marca'
 import redSalud from '../../data/red-salud.json'
 import { theme } from '../theme'
 
@@ -65,8 +64,8 @@ function Lista({ children }: { children: ReactNode }) {
 function Cifra({ valor, etiqueta, tono }: { valor: number; etiqueta: string; tono?: 'rojo' }) {
   return (
     <p style={{ flex: 1, margin: 0, padding: theme.space.md, display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
-      <span style={{ fontSize: theme.font.size.title, fontWeight: theme.font.weight.bold, lineHeight: theme.font.lineHeightTitulo, color: tono ? theme.tonos[tono].texto : theme.colors.texto }}>{valor}</span>
-      <span style={{ fontSize: theme.font.size.footnote, color: theme.colors.textoSuave }}>{etiqueta}</span>
+      <span style={{ fontFamily: theme.font.mono, fontSize: theme.font.size.largeTitle, fontWeight: theme.font.weight.medium, lineHeight: theme.font.lineHeightTitulo, color: tono ? theme.tonos[tono].texto : theme.colors.texto }}>{valor}</span>
+      <span style={{ ...theme.font.etiqueta, color: theme.colors.textoSuave }}>{etiqueta}</span>
     </p>
   )
 }
@@ -89,8 +88,7 @@ export default function Hoy() {
     <Pantalla>
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md }}>
         <header>
-          <p style={{ margin: 0, fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>{NOMBRE_APP}</p>
-          <h1 style={{ margin: 0, fontSize: theme.font.size.largeTitle, fontWeight: theme.font.weight.bold, lineHeight: theme.font.lineHeightTitulo }}>
+          <h1 style={{ margin: 0, fontSize: theme.font.size.largeTitle, fontWeight: theme.font.weight.semibold, letterSpacing: theme.font.trackingTitulo, lineHeight: theme.font.lineHeightTitulo }}>
             {saludoDe(ahora)}
           </h1>
           <p style={{ margin: `${theme.space.xs} 0 ${theme.space.sm}`, fontSize: theme.font.size.body, color: theme.colors.textoSuave }}>{cuando(ahora)}</p>
@@ -123,10 +121,10 @@ export default function Hoy() {
                   <Tarjeta>
                     <section aria-labelledby="titulo-siguiente" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md, padding: theme.space.md }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.xs }}>
-                        <h2 id="titulo-siguiente" style={{ margin: 0, fontSize: theme.font.size.footnote, fontWeight: theme.font.weight.normal, textTransform: 'uppercase', color: theme.colors.textoSuave }}>
+                        <h2 id="titulo-siguiente" style={{ margin: 0, ...theme.font.etiqueta, color: theme.colors.textoSuave }}>
                           Siguiente paciente
                         </h2>
-                        <p style={{ margin: 0, fontSize: theme.font.size.title, fontWeight: theme.font.weight.bold, lineHeight: theme.font.lineHeightTitulo }}>{siguiente.nombre}</p>
+                        <p style={{ margin: 0, fontSize: theme.font.size.title, fontWeight: theme.font.weight.semibold, letterSpacing: theme.font.trackingTitulo, lineHeight: theme.font.lineHeightTitulo }}>{siguiente.nombre}</p>
                         <span style={{ fontSize: theme.font.size.subhead, color: theme.colors.textoSuave }}>
                           {siguiente.edad} años · {siguiente.localidad}
                           {siguiente.antecedentes.length > 0 && ` · ${siguiente.antecedentes.join(', ')}`}

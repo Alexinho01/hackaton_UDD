@@ -189,7 +189,7 @@ export default function Derivacion() {
                     { Icono: MessageCircle, titulo: 'Escribió el mensaje al paciente', detalle: 'Revísalo abajo antes de enviarlo' },
                   ].map(({ Icono, titulo, detalle }) => (
                     <li key={titulo} style={{ display: 'flex', gap: theme.space.fila, alignItems: 'flex-start' }}>
-                      <span style={{ width: theme.circulo, height: theme.circulo, borderRadius: theme.radius.pill, background: theme.tonos.verde.fondo, color: theme.tonos.verde.texto, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                      <span style={{ width: theme.circulo, height: theme.circulo, borderRadius: theme.radius.pill, border: `${theme.hairline} solid ${theme.colors.texto}`, color: theme.colors.texto, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                         <Icono size={theme.icono.md} aria-hidden="true" />
                       </span>
                       <div style={{ minWidth: 0 }}>
@@ -225,7 +225,7 @@ export default function Derivacion() {
                           width: theme.circulo,
                           height: theme.circulo,
                           borderRadius: theme.radius.pill,
-                          background: t.fondo,
+                          border: `${theme.hairline} solid ${t.texto}`,
                           color: t.texto,
                           display: 'grid',
                           placeItems: 'center',
@@ -235,7 +235,7 @@ export default function Derivacion() {
                         <e.Icono size={theme.icono.md} aria-hidden="true" className={p.estado === 'en_curso' && !interrumpido ? 'girando' : undefined} />
                       </span>
                       <div style={{ minWidth: 0 }}>
-                        <span style={{ color: t.texto, fontWeight: theme.font.weight.semibold, fontSize: theme.font.size.caption }}>{e.etiqueta}</span>
+                        <span style={{ color: t.texto, ...theme.font.etiqueta, fontWeight: theme.font.weight.medium }}>{e.etiqueta}</span>
                         <p style={{ margin: 0, fontWeight: theme.font.weight.medium }}>{p.titulo}</p>
                         {p.detalle && <p style={{ margin: 0, ...subhead }}>{p.detalle}</p>}
                         {p.estado === 'reintento' && (
@@ -280,7 +280,7 @@ export default function Derivacion() {
                   style={campo}
                 />
               ) : (
-                <div style={{ background: theme.colors.burbuja, borderRadius: theme.radius.burbuja, padding: `${theme.space.fila} ${theme.space.md}`, whiteSpace: 'pre-wrap' }}>
+                <div style={{ background: theme.colors.superficie, border: `${theme.hairline} solid ${theme.colors.separador}`, borderRadius: theme.radius.md, padding: `${theme.space.fila} ${theme.space.md}`, whiteSpace: 'pre-wrap' }}>
                   {texto}
                 </div>
               )}
