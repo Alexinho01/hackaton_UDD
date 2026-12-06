@@ -155,9 +155,15 @@ function FilaDerivacion({ d }: { d: Derivacion }) {
               <ListaSugerencias alertas={sugerenciasIA} />
             </Seccion>
           )}
-          <Seccion titulo={`Sugerencia: ${ficha.sugerencia.especialidad}`}>
-            <p style={texto}>{ficha.sugerencia.justificacion}</p>
-          </Seccion>
+          {d.pasos?.some((p) => p.id === 'decision') ? (
+            <Seccion titulo="Derivación decidida por el profesional">
+              <p style={texto}>El asistente no sugería derivar; el equipo de salud de la posta lo decidió.</p>
+            </Seccion>
+          ) : (
+            <Seccion titulo={`Sugerencia: ${ficha.sugerencia.especialidad}`}>
+              <p style={texto}>{ficha.sugerencia.justificacion}</p>
+            </Seccion>
+          )}
           <Seccion titulo="Traslado">
             <p style={texto}>
               {d.traslado.tipo}, salida {formatoHora.format(new Date(d.traslado.salida))}
