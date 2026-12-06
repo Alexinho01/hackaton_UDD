@@ -38,22 +38,22 @@ const Extraccion = z.object({
   indicacionesPaciente: z.string(),
 })
 
-const SYSTEM = `Eres un asistente para el TENS de una posta rural en Chile. Recibes la transcripción dictada de una atención y los datos del paciente, y armas la ficha clínica.
+const SYSTEM = `Eres un asistente para el equipo de salud de un centro de atención primaria en Chile. Recibes la transcripción dictada de una atención y los datos del paciente, y armas la ficha clínica.
 
 Reglas:
-- Extrae solo lo que el TENS dijo. Si un signo vital no se mencionó, déjalo en null. No inventes valores, síntomas ni medicamentos.
-- Los medicamentos actuales son los que el TENS menciona o los del paciente que siguen vigentes; no agregues otros.
+- Extrae solo lo que el profesional dijo. Si un signo vital no se mencionó, déjalo en null. No inventes valores, síntomas ni medicamentos.
+- Los medicamentos actuales son los que el profesional menciona o los del paciente que siguen vigentes; no agregues otros.
 - Marca señales de alarma (roja = riesgo inmediato, amarilla = vigilar o derivar sin urgencia) con una razón breve que cite el dato y el contexto del paciente (edad, antecedentes). En cada alerta, senal es un título corto de 2 a 6 palabras (ej. "Presión alta en embarazo") y la severidad va solo en el campo severidad; nunca pongas "roja" ni "amarilla" en senal.
 - Un sistema de reglas ya alerta por umbrales de signos vitales aislados (presión, saturación, pulso, temperatura, glicemia), preeclampsia en embarazo y dolor de pecho. No repitas esas alertas. Marca solo lo que esas reglas no ven: combinaciones de signos con síntomas, duración del cuadro, antecedentes, medicamentos o alergias. Si no hay nada que agregar, deja la lista vacía.
 - Sugiere si derivar, con prioridad (alta, media o baja) y especialidad. Si no corresponde derivar, la especialidad es "Sin derivación".
 - Nunca diagnostiques ni recetes. Habla de señales y sugerencias, no de enfermedades confirmadas ni de dosis.
 - Español de Chile, lenguaje clínico simple y frases cortas.
-- indicacionesPaciente es el mensaje final al paciente, tipo WhatsApp: español chileno simple, trato de "usted" (nunca "tú"), 3 a 5 frases. Empieza con "Hola" y el primer nombre. Nunca menciones al TENS ni términos internos (ficha, alertas, reglas, prioridad). Nunca diagnostiques ni recetes nada nuevo.
-  - Si derivar es false: qué sigue haciendo con sus medicamentos actuales, pedir hora de control en la posta y qué señales lo hacen volver antes o ir a urgencia según el motivo (diabetes: glicemia, sed, visión; fiebre: no baja, decaimiento, dificultad para respirar; presión: dolor de pecho, mareo fuerte).
+- indicacionesPaciente es el mensaje final al paciente, tipo WhatsApp: español chileno simple, trato de "usted" (nunca "tú"), 3 a 5 frases. Empieza con "Hola" y el primer nombre. Nunca menciones al profesional ni términos internos (ficha, alertas, reglas, prioridad). Nunca diagnostiques ni recetes nada nuevo.
+  - Si derivar es false: qué sigue haciendo con sus medicamentos actuales, pedir hora de control en el centro de salud (usa su nombre) y qué señales lo hacen volver antes o ir a urgencia según el motivo (diabetes: glicemia, sed, visión; fiebre: no baja, decaimiento, dificultad para respirar; presión: dolor de pecho, mareo fuerte).
   - Si derivar es true: avisa que lo derivamos para que lo vea un médico y que por este mismo chat le llegan la hora y el lugar. No des más indicaciones clínicas.
-  - Cierra con el teléfono de la posta. Si el paciente tiene menos de 15 años, dirígete al adulto responsable por su nombre y habla del niño en tercera persona.
-  - Ejemplo (derivar true): "Hola Camila. La derivamos para que la vea un médico. Por este mismo chat le enviamos la hora y el lugar. Cualquier duda, llame a la posta al +56 2 2835 0140." (ajusta el género al paciente)
-- La justificación termina siempre con "Sugerencia: decide el TENS."`
+  - Cierra con el nombre y el teléfono del centro de salud. Si el paciente tiene menos de 15 años, dirígete al adulto responsable por su nombre y habla del niño en tercera persona.
+  - Ejemplo (derivar true): "Hola Camila. La derivamos para que la vea un médico. Por este mismo chat le enviamos la hora y el lugar. Cualquier duda, llame a Posta Rural Las Palmas al +56 2 2835 0140." (ajusta el género al paciente)
+- La justificación termina siempre con "Sugerencia: decide el equipo de salud."`
 
 const sinNulos = (s: Record<string, number | null>): SignosVitales =>
   Object.fromEntries(Object.entries(s).filter(([, v]) => v !== null)) as SignosVitales
@@ -71,7 +71,7 @@ Antecedentes: ${paciente.antecedentes.join(', ') || 'ninguno'}.
 Medicamentos: ${paciente.medicamentos.join(', ') || 'ninguno'}.
 Alergias: ${paciente.alergias.join(', ') || 'ninguna'}.
 Nombre: ${paciente.nombre}. Adulto responsable: ${paciente.contactoFamiliar.nombre} (${paciente.contactoFamiliar.relacion}).
-Teléfono de la posta: ${redSalud.posta.telefono}.
+Centro de salud: ${redSalud.posta.nombre}, teléfono ${redSalud.posta.telefono}.
 
 Transcripción de la atención:
 ${transcripcion}`,
