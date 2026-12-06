@@ -19,7 +19,7 @@ Lámina: "913 de 1.106". Fuentes: Minsal/OPS 2024; ronda, Minsal 2019.
 > "Ese técnico enfrenta tres cuellos de botella: el papeleo, decidir solo y coordinar la derivación. DocFlow ataca los tres.
 >
 > Primero, el papeleo. En vez de escribir, el técnico dicta…
-> *(dictar: "Viene por mareo desde ayer. Presión 178 con 104, pulso 88, saturación 96. Dejó el enalapril hace cuatro días.")*
+> *(dictar: "Viene por mareo desde ayer. Presión 178 con 104, pulso 88, saturación 96. Toma enalapril, pero lo dejó hace cuatro días.")*
 > …y la ficha queda armada en segundos. Ese tiempo vuelve a la atención.
 >
 > Segundo, decidir solo. DocFlow revisa las alarmas dos veces, con reglas clínicas fijas y con IA. Aquí marca prioridad alta. Sugiere, pero el que decide es el técnico.
@@ -50,10 +50,12 @@ Las 15 postas son una estimación (docs/MODELO_NEGOCIO.md). Si preguntan: "Es nu
 - "Reiniciar demo" en la Bandeja.
 - Pantalla Hoy abierta con el siguiente paciente listo.
 - Texto del dictado copiado, listo para pegar.
+- Avisar al equipo que nadie pruebe en producción ni toque "Reiniciar demo": la base es compartida y la bandeja quedaría vacía.
 
 ## Si preguntan
 
 - ¿Validaron el precio? "Todavía no. Es lo primero del piloto."
 - ¿Y si la IA se equivoca? "Las reglas fijas revisan igual, y siempre decide el técnico."
 - ¿En qué se diferencian de la telemedicina? "No necesita un médico conectado, y las alarmas no dependen solo de la IA."
+- ¿Por qué no va al hospital con cardiología? "No tenía cupo, así que el agente lo derivó al hospital de mayor complejidad con urgencia."
 - ¿Está conectado con hospitales? "Todavía no: hospital, traslado y mensajes están simulados, y se cambian por las APIs reales sin tocar el resto."
