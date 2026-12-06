@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { Check, LoaderCircle, RotateCcw, X, type LucideIcon } from 'lucide-react'
+import { Ambulance, CalendarCheck, Check, FileText, LoaderCircle, MessageCircle, Phone, RotateCcw, X, type LucideIcon } from 'lucide-react'
 import { theme } from '../theme'
 import type { Derivacion as DerivacionT, PasoDerivacion } from '../types'
 import { useEstado } from '../estado/contexto'
@@ -40,11 +40,14 @@ export default function Derivacion() {
   const [intento, setIntento] = useState(0)
   const [editando, setEditando] = useState(false)
   const [texto, setTexto] = useState('')
+  const inicio = useRef(0)
+  const [segundos, setSegundos] = useState<number | null>(null)
 
   useEffect(() => {
     // El abort evita que StrictMode deje dos lecturas del stream escribiendo el mismo estado.
     if (cargandoEstado || !paciente || !ficha || yaEnviada) return
     const ctl = new AbortController()
+    inicio.current = Date.now()
     ;(async () => {
       try {
         const resp = await fetch('/api/derivacion', {
@@ -75,6 +78,7 @@ export default function Derivacion() {
             if (ev.fin) {
               terminado = true
               setFin(ev.fin)
+              setSegundos(Math.max(1, Math.round((Date.now() - inicio.current) / 1000)))
               setTexto(ev.fin.mensajePaciente.texto)
             }
             if (ev.error) {
@@ -140,6 +144,7 @@ export default function Derivacion() {
 
   const prioridad = ficha.sugerencia.prioridad
   const cargando = pasos.length === 0 && !error && !fin
+  const sinCupo = pasos.find((p) => p.estado === 'reintento')
   const columna = { display: 'flex', flexDirection: 'column', gap: theme.space.lg } as const
   const subhead = { fontSize: theme.font.size.subhead, color: theme.colors.textoSuave } as const
 
@@ -163,8 +168,44 @@ export default function Derivacion() {
           <span style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>{ficha.sugerencia.especialidad}</span>
         </BannerPrioridad>
 
+        {fin && (
+          <section aria-labelledby="titulo-hecho">
+            <Tarjeta>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space.md, padding: theme.space.md }}>
+                <div>
+                  <h2 id="titulo-hecho" style={{ margin: 0, fontSize: theme.font.size.title3, fontWeight: theme.font.weight.semibold }}>
+                    Lo que el asistente hizo por ti
+                  </h2>
+                  <p style={{ margin: `${theme.space.xs} 0 0`, ...subhead }}>
+                    {segundos ? `En ${segundos} segundos` : 'Listo'}, sin que tuvieras que llamar a nadie.
+                  </p>
+                </div>
+                <ul style={{ display: 'flex', flexDirection: 'column', gap: theme.space.fila, margin: 0, padding: 0, listStyle: 'none' }}>
+                  {[
+                    { Icono: CalendarCheck, titulo: `Hora en ${fin.hospital}`, detalle: `${hora(fin.hora)}${sinCupo ? `. ${sinCupo.titulo}: buscó otro hospital` : ''}` },
+                    { Icono: Ambulance, titulo: fin.traslado.tipo, detalle: `Sale a las ${horaCorta(fin.traslado.salida)}` },
+                    { Icono: Phone, titulo: `Avisó a ${paciente.contactoFamiliar.nombre}`, detalle: `${paciente.contactoFamiliar.relacion}, por WhatsApp` },
+                    { Icono: FileText, titulo: 'Envió la ficha al hospital', detalle: `Con prioridad ${prioridad}, para que el médico la vea antes de que llegue` },
+                    { Icono: MessageCircle, titulo: 'Escribió el mensaje al paciente', detalle: 'Revísalo abajo antes de enviarlo' },
+                  ].map(({ Icono, titulo, detalle }) => (
+                    <li key={titulo} style={{ display: 'flex', gap: theme.space.fila, alignItems: 'flex-start' }}>
+                      <span style={{ width: theme.circulo, height: theme.circulo, borderRadius: theme.radius.pill, background: theme.tonos.verde.fondo, color: theme.tonos.verde.texto, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                        <Icono size={theme.icono.md} aria-hidden="true" />
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <p style={{ margin: 0, fontWeight: theme.font.weight.semibold }}>{titulo}</p>
+                        <p style={{ margin: 0, ...subhead }}>{detalle}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Tarjeta>
+          </section>
+        )}
+
         <section aria-labelledby="titulo-pasos">
-          <EncabezadoSeccion id="titulo-pasos">Coordinando la derivación</EncabezadoSeccion>
+          <EncabezadoSeccion id="titulo-pasos">{fin ? 'Paso a paso' : 'Coordinando la derivación'}</EncabezadoSeccion>
           {cargando && (
             <PanelEstado role="status" aria-busy="true" style={{ minHeight: theme.alto.esqueletoLista }}>
               Preparando la derivación…
@@ -225,26 +266,6 @@ export default function Derivacion() {
 
         {fin && (
           <>
-            <section aria-labelledby="titulo-resumen">
-              <EncabezadoSeccion id="titulo-resumen">Resumen</EncabezadoSeccion>
-              <Tarjeta>
-                <dl style={{ margin: 0, padding: theme.space.md, display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr)', gap: `${theme.space.fila} ${theme.space.md}` }}>
-                  <dt style={subhead}>Hospital</dt>
-                  <dd style={{ margin: 0, minWidth: 0 }}>{fin.hospital}</dd>
-                  <dt style={subhead}>Hora</dt>
-                  <dd style={{ margin: 0, minWidth: 0 }}>{hora(fin.hora)}</dd>
-                  <dt style={subhead}>Traslado</dt>
-                  <dd style={{ margin: 0, minWidth: 0 }}>
-                    {fin.traslado.tipo}, sale a las {horaCorta(fin.traslado.salida)}
-                  </dd>
-                  <dt style={subhead}>Avisamos a</dt>
-                  <dd style={{ margin: 0, minWidth: 0 }}>
-                    {paciente.contactoFamiliar.nombre} ({paciente.contactoFamiliar.relacion.toLowerCase()})
-                  </dd>
-                </dl>
-              </Tarjeta>
-            </section>
-
             <section aria-labelledby="titulo-mensaje" style={{ display: 'flex', flexDirection: 'column', gap: theme.space.sm }}>
               <EncabezadoSeccion id="titulo-mensaje">Mensaje para {paciente.edad < 15
                   ? `${paciente.contactoFamiliar.nombre.split(' ')[0]} (${paciente.contactoFamiliar.relacion.toLowerCase()} de ${paciente.nombre.split(' ')[0]})`
