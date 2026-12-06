@@ -1,80 +1,65 @@
-# Diagrama para revisión
+# Diagrama de DocFlow
 
 Una atención completa, de la voz del profesional al mensaje que recibe el paciente. El detalle de contratos y endpoints está en [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## Arquitectura
 
+Imagen para la presentación: [img/arquitectura.png](img/arquitectura.png). Flujo con las decisiones humanas: [img/decisiones.png](img/decisiones.png).
+
 ```mermaid
-flowchart TB
-  subgraph Celular["Celular del profesional · Vite + React + TypeScript"]
-    INI["Inicio<br/>pacientes del día"]
-    ATE["Atención<br/>dicta y revisa la ficha"]
-    DER["Derivación<br/>línea de tiempo en vivo"]
+flowchart LR
+  subgraph Celular["Celular del profesional · DocFlow web"]
+    DIC["Dictado por voz<br/>Web Speech API, es-CL"]
+    APP["Hoy → RUT → Inscribir<br/>→ Atención → Derivación<br/>o Indicaciones"]
     PAC["Vista del paciente<br/>mensaje y audio"]
   end
 
-  subgraph Medico["Celular del médico"]
-    BAN["Bandeja<br/>derivaciones por prioridad"]
+  subgraph Funciones["Vercel Functions · las claves nunca salen de acá"]
+    INSC["/api/inscripcion<br/>datos del paciente nuevo"]
+    FICHA["/api/ficha<br/>ficha + reglas clínicas en código"]
+    AGENTE["/api/derivacion<br/>agente con 6 herramientas"]
+    VOZ["/api/voz"]
+    REG["/api/atenciones<br/>/api/derivaciones"]
   end
 
-  subgraph Navegador["APIs del navegador"]
-    MIC["Web Speech API<br/>dictado es-CL"]
-    TTS["speechSynthesis<br/>voz de respaldo"]
-  end
-
-  subgraph Funciones["Vercel Functions · la clave nunca sale de acá"]
-    FICHA["POST /api/ficha"]
-    REGLAS["reglas.ts<br/>umbrales clínicos en código"]
-    AGENTE["POST /api/derivacion<br/>agente con 6 herramientas"]
-    ATEN["/api/atenciones"]
-    DERS["/api/derivaciones"]
-    VOZ["POST /api/voz"]
-  end
-
-  IA["API de IA<br/>(Velum, inkling-2-mini)"]
+  IA["Modelo de IA<br/>Velum, inkling-2-mini<br/>sin clave: respaldo local"]
   EL["ElevenLabs<br/>voz natural en español"]
-  BD[("Supabase<br/>atenciones y derivaciones<br/>sin claves: memoria")]
-  JSON[("data/*.json<br/>pacientes · red de salud · traslados")]
+  RED[("Red de salud<br/>hospitales, horas, traslados<br/>data/*.json")]
+  BD[("Supabase<br/>atenciones y derivaciones")]
+  BAN["Celular del médico<br/>bandeja por prioridad"]
 
-  MIC -- texto dictado --> ATE
-  INI --> ATE
-  ATE -- "paciente + transcripción" --> FICHA
-  FICHA --> REGLAS
-  FICHA -. "si hay IA_API_KEY" .-> IA
-  FICHA -- "ficha con alertas<br/>marcadas regla o IA" --> ATE
-  ATE -- "el profesional acepta derivar" --> DER
-  DER --> AGENTE
-  AGENTE <-. "llamadas a herramientas<br/>si hay IA_API_KEY" .-> IA
-  AGENTE --> JSON
-  AGENTE -- "un paso por línea, NDJSON" --> DER
-  DER -- "el profesional aprueba el mensaje" --> PAC
-  PAC -- "Escuchar" --> VOZ
-  VOZ --> EL
-  PAC -. "si no hay voz" .-> TTS
-  ATE --> ATEN
-  DER --> DERS
-  ATEN --> BD
-  DERS --> BD
-  BD --> DERS
-  DERS --> BAN
+  DIC --> APP
+  APP --> INSC & FICHA & AGENTE & REG
+  INSC & FICHA & AGENTE -.-> IA
+  AGENTE --> RED
+  APP -- "el profesional aprueba" --> PAC
+  PAC --> VOZ --> EL
+  REG <--> BD
+  REG --> BAN
 ```
 
 ## Dónde decide una persona
 
-El sistema propone en tres momentos y se detiene en los tres hasta que el profesional responde.
+El sistema propone y se detiene cada vez hasta que el profesional responde: al inscribir, al confirmar la ficha, al decidir si deriva y antes de que el mensaje salga.
 
 ```mermaid
 flowchart LR
-  D1["Dicta la atención"] --> IA1["La IA arma la ficha<br/>y marca las alarmas"]
+  R["Busca el RUT"] --> D0{{"Si no está inscrito:<br/>dicta sus datos y los confirma"}}
+  D0 --> D1["Dicta la atención"]
+  D1 --> IA1["La IA arma la ficha<br/>y marca las alarmas"]
   IA1 --> H1{{"El profesional corrige<br/>y confirma la ficha"}}
   H1 --> H2{{"El profesional acepta<br/>o rechaza derivar"}}
-  H2 --> IA2["El agente coordina<br/>hora, traslado, familia"]
+  H2 -- deriva --> IA2["El agente coordina<br/>hora, traslado, familia"]
   IA2 --> H3{{"El profesional aprueba<br/>el mensaje al paciente"}}
   H3 --> FIN["El paciente lo recibe<br/>escrito y en audio"]
+  H2 -- "no deriva" --> H4{{"El profesional aprueba<br/>las indicaciones"}}
+  H4 --> FIN
 
   style H1 fill:#fdf0d5,stroke:#9c6f19
   style H2 fill:#fdf0d5,stroke:#9c6f19
   style H3 fill:#fdf0d5,stroke:#9c6f19
+  style H4 fill:#fdf0d5,stroke:#9c6f19
+  style D0 fill:#fdf0d5,stroke:#9c6f19
 ```
 
 La IA nunca diagnostica ni receta. Los textos de la app lo dicen con todas sus letras: la ficha cierra con "Sugerencia: decide el equipo de salud", y el mensaje al paciente parte aclarando que no es un diagnóstico.
