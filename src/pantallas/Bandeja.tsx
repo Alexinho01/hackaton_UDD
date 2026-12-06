@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
 import Boton from '../componentes/Boton'
-import FilaAlerta from '../componentes/FilaAlerta'
+import FilaAlerta, { ListaSugerencias } from '../componentes/FilaAlerta'
 import { Filas, Tarjeta } from '../componentes/Grupo'
 import Insignia from '../componentes/Insignia'
 import Pantalla from '../componentes/Pantalla'
@@ -68,7 +68,9 @@ function FilaDerivacion({ d }: { d: Derivacion }) {
   const [abierta, setAbierta] = useState(false)
   const { ficha } = d
   const paciente = pacientes.find((p) => p.id === ficha.pacienteId)
-  const rojas = ficha.alertas.filter((a) => a.severidad === 'roja')
+  const senales = ficha.alertas.filter((a) => a.fuente === 'regla')
+  const sugerenciasIA = ficha.alertas.filter((a) => a.fuente === 'ia')
+  const rojas = senales.filter((a) => a.severidad === 'roja')
   const signos = signosEnTexto(ficha.signos)
   const panel = `detalle-${d.id}`
   const prioridad = ficha.sugerencia.prioridad
@@ -107,7 +109,7 @@ function FilaDerivacion({ d }: { d: Derivacion }) {
           </span>
           {rojas.length > 0 && (
             <span style={{ ...texto, color: theme.tonos.rojo.texto, fontWeight: theme.font.weight.medium }}>
-              Alertas: {rojas.map((a) => a.senal).join(', ')}
+              Señales: {rojas.map((a) => a.senal).join(', ')}
             </span>
           )}
           <span style={{ ...texto, color: theme.tonos.azul.texto, fontWeight: theme.font.weight.semibold }}>
@@ -134,19 +136,24 @@ function FilaDerivacion({ d }: { d: Derivacion }) {
           <Seccion titulo="Medicamentos actuales">
             <p style={texto}>{ficha.medicamentosActuales.length ? ficha.medicamentosActuales.join(', ') : 'Ninguno'}</p>
           </Seccion>
-          <Seccion titulo="Alertas">
-            {ficha.alertas.length === 0 ? (
-              <p style={texto}>Sin alertas</p>
+          <Seccion titulo="Señales de alarma">
+            {senales.length === 0 ? (
+              <p style={texto}>Sin señales de alarma</p>
             ) : (
               <Tarjeta>
                 <Filas como="ul">
-                  {ficha.alertas.map((a) => (
-                    <FilaAlerta key={`${a.senal}-${a.fuente}`} alerta={a} />
+                  {senales.map((a) => (
+                    <FilaAlerta key={a.senal} alerta={a} />
                   ))}
                 </Filas>
               </Tarjeta>
             )}
           </Seccion>
+          {sugerenciasIA.length > 0 && (
+            <Seccion titulo="Sugerencias de la IA para el médico">
+              <ListaSugerencias alertas={sugerenciasIA} />
+            </Seccion>
+          )}
           <Seccion titulo={`Sugerencia: ${ficha.sugerencia.especialidad}`}>
             <p style={texto}>{ficha.sugerencia.justificacion}</p>
           </Seccion>

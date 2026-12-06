@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { CircleCheck, Mic, MicOff } from 'lucide-react'
 import Aviso, { PanelEstado } from '../componentes/Aviso'
 import Boton from '../componentes/Boton'
-import FilaAlerta from '../componentes/FilaAlerta'
+import FilaAlerta, { ListaSugerencias } from '../componentes/FilaAlerta'
 import { Filas, Tarjeta } from '../componentes/Grupo'
 import Insignia from '../componentes/Insignia'
 import Pantalla from '../componentes/Pantalla'
@@ -123,6 +123,9 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       signosCambiaron: cambiaron,
     }
   }, [ficha, signos, paciente])
+
+  const senales = vista?.alertas.filter((a) => a.fuente === 'regla') ?? []
+  const sugerenciasIA = vista?.alertas.filter((a) => a.fuente === 'ia') ?? []
 
   // La vista del paciente distingue lo aprobado de lo que no por este campo: con texto, el
   // profesional ya aprobó las indicaciones; vacío, el mensaje que manda es el de la derivación.
@@ -244,27 +247,39 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
           <div style={columna}>
             {esEjemplo && <Aviso tono="naranja" role="status">No pudimos conectar con el servidor. Esta es una ficha de ejemplo: revísala con más cuidado.</Aviso>}
 
-            <section aria-label="Alertas" aria-live="polite" style={columna}>
-              <Tarjeta>
-                {vista.alertas.length === 0 ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: theme.space.fila, padding: theme.space.md, background: theme.tonos.verde.fondo, color: theme.tonos.verde.texto, fontWeight: theme.font.weight.semibold }}>
-                    <CircleCheck size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0 }} />
-                    Sin señales de alarma
-                  </div>
-                ) : (
-                  <Filas>
-                    {vista.alertas.map((alerta) => (
-                      <FilaAlerta key={alerta.senal} alerta={alerta} />
-                    ))}
-                  </Filas>
-                )}
-              </Tarjeta>
-              {signosCambiaron && vista.alertas.some((a) => a.fuente === 'ia') && (
-                <p style={{ margin: 0, fontSize: theme.font.size.footnote, color: theme.colors.textoSuave }}>
-                  La IA revisó los datos dictados, antes de tu corrección.
-                </p>
+            <div aria-live="polite" style={columna}>
+              <section aria-label="Señales de alarma" style={columna}>
+                <Tarjeta>
+                  {senales.length === 0 ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: theme.space.fila, padding: theme.space.md, background: theme.tonos.verde.fondo, color: theme.tonos.verde.texto, fontWeight: theme.font.weight.semibold }}>
+                      <CircleCheck size={theme.icono.lg} aria-hidden="true" style={{ flexShrink: 0 }} />
+                      Sin señales de alarma
+                    </div>
+                  ) : (
+                    <Filas>
+                      {senales.map((alerta) => (
+                        <FilaAlerta key={alerta.senal} alerta={alerta} />
+                      ))}
+                    </Filas>
+                  )}
+                </Tarjeta>
+              </section>
+              {sugerenciasIA.length > 0 && (
+                <section aria-label="Sugerencias de la IA para el médico" style={columna}>
+                  <strong style={{ fontSize: theme.font.size.headline, fontWeight: theme.font.weight.semibold }}>Sugerencias de la IA para el médico</strong>
+                  <ListaSugerencias
+                    alertas={sugerenciasIA}
+                    aviso={
+                      signosCambiaron && (
+                        <p style={{ margin: 0, fontSize: theme.font.size.footnote, color: theme.colors.textoSuave }}>
+                          La IA hizo estas sugerencias con los datos dictados, antes de tu corrección.
+                        </p>
+                      )
+                    }
+                  />
+                </section>
               )}
-            </section>
+            </div>
 
             <label style={etiqueta}>
               Motivo de consulta

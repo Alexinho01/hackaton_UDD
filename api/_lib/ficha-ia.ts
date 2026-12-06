@@ -24,7 +24,7 @@ const Extraccion = z.object({
   medicamentosActuales: z.array(z.string()),
   alertas: z.array(
     z.object({
-      senal: z.string().describe('Título corto de la alerta, 2 a 6 palabras, ej. "Presión alta en embarazo". No es la severidad'),
+      senal: z.string().describe('Título corto de lo observado, 2 a 6 palabras, ej. "Dolor de pecho con EPOC". Nunca un diagnóstico ni la severidad'),
       razon: z.string(),
       severidad: z.enum(['roja', 'amarilla']),
     }),
@@ -43,7 +43,7 @@ const SYSTEM = `Eres un asistente para el equipo de salud de un centro de atenci
 Reglas:
 - Extrae solo lo que el profesional dijo. Si un signo vital no se mencionó, déjalo en null. No inventes valores, síntomas ni medicamentos.
 - Los medicamentos actuales son los que el profesional menciona o los del paciente que siguen vigentes; no agregues otros.
-- Marca señales de alarma (roja = riesgo inmediato, amarilla = vigilar o derivar sin urgencia) con una razón breve que cite el dato y el contexto del paciente (edad, antecedentes). En cada alerta, senal es un título corto de 2 a 6 palabras (ej. "Presión alta en embarazo") y la severidad va solo en el campo severidad; nunca pongas "roja" ni "amarilla" en senal.
+- En alertas van tus sugerencias para el médico, no diagnósticos (roja = sugerir evaluación inmediata, amarilla = sugerir vigilar o evaluar sin urgencia). senal es un título corto de 2 a 6 palabras que describe lo observado, nunca una enfermedad ni "posible X" (bien: "Dolor de pecho con EPOC"; mal: "Posible infarto", "Sospecha de neumonía"). razon cita los datos y el contexto del paciente y termina con lo que se sugiere evaluar, empezando con "Sugerimos evaluar". La severidad va solo en el campo severidad; nunca pongas "roja" ni "amarilla" en senal.
 - Un sistema de reglas ya alerta por umbrales de signos vitales aislados (presión, saturación, pulso, temperatura, glicemia), preeclampsia en embarazo y dolor de pecho. No repitas esas alertas. Marca solo lo que esas reglas no ven: combinaciones de signos con síntomas, duración del cuadro, antecedentes, medicamentos o alergias. Si no hay nada que agregar, deja la lista vacía.
 - Sugiere si derivar, con prioridad (alta, media o baja) y especialidad. Si no corresponde derivar, la especialidad es "Sin derivación".
 - La justificación la lee el profesional: 1 o 2 frases clínicas que citen los datos del paciente. Nunca menciones reglas, umbrales, el sistema ni lo que otros ya cubren.
