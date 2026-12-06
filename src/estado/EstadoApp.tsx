@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Atencion, Derivacion, Ficha, Paciente } from '../types'
 import datosPacientes from '../../data/pacientes.json'
-import { CLAVE_CACHE as CLAVE, Contexto, type EstadoApp } from './contexto'
+import { CLAVE_CACHE as CLAVE, CLAVE_INSCRITOS, Contexto, type EstadoApp } from './contexto'
 
 const PREFIJO_LOCAL = 'local-'
 const ERROR_GUARDAR = 'No pudimos guardar la atención. Revisa la conexión e inténtalo de nuevo.'
 const ERROR_CARGAR = 'No pudimos cargar las atenciones. Revisa la conexión e inténtalo de nuevo.'
-const pacientes = datosPacientes as Paciente[]
+const pacientesDemo = datosPacientes as Paciente[]
+
+function leerInscritos(): Paciente[] {
+  try {
+    const datos: unknown = JSON.parse(localStorage.getItem(CLAVE_INSCRITOS) ?? '[]')
+    return Array.isArray(datos) ? (datos as Paciente[]) : []
+  } catch {
+    return []
+  }
+}
 
 // Solo caché para abrir sin red; la fuente de verdad es la base detrás de /api.
 function leerCache(): Atencion[] {
@@ -30,6 +39,7 @@ async function pedir<T>(url: string, cuerpo?: unknown): Promise<T> {
 
 export function ProveedorEstado({ children }: { children: ReactNode }) {
   const [atenciones, setAtenciones] = useState(leerCache)
+  const [inscritos, setInscritos] = useState(leerInscritos)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
   // Ids reales de atenciones en vuelo, para que una derivación no salga antes de que exista su atención.
@@ -58,6 +68,21 @@ export function ProveedorEstado({ children }: { children: ReactNode }) {
     }
   }, [atenciones])
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(CLAVE_INSCRITOS, JSON.stringify(inscritos))
+    } catch {
+      // Sin cuota el inscrito vive solo en memoria; su copia igual viaja en la ficha.
+    }
+  }, [inscritos])
+
+  // Inscritos en otro dispositivo llegan como copia dentro de sus fichas.
+  const pacientes = [...pacientesDemo, ...inscritos]
+  for (const a of atenciones) {
+    const copia = a.ficha.paciente
+    if (copia && !pacientes.some((p) => p.id === copia.id)) pacientes.push(copia)
+  }
+
   const ultima = (pacienteId: string) => atenciones.find((a) => a.pacienteId === pacienteId)
 
   const fichas: Record<string, Ficha> = {}
@@ -74,6 +99,9 @@ export function ProveedorEstado({ children }: { children: ReactNode }) {
     derivaciones,
     cargando,
     error,
+    inscribirPaciente(paciente) {
+      setInscritos((previos) => [...previos.filter((p) => p.id !== paciente.id), paciente])
+    },
     guardarFicha(ficha) {
       const local: Atencion = { id: `${PREFIJO_LOCAL}${crypto.randomUUID()}`, pacienteId: ficha.pacienteId, ficha, creadaEn: new Date().toISOString() }
       setAtenciones((previas) => [local, ...previas])

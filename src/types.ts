@@ -28,6 +28,7 @@ export interface Ficha {
   medicamentosActuales: string[];
   alertas: Alerta[];
   sugerencia: { derivar: boolean; prioridad: Prioridad; especialidad: string; justificacion: string };
+  paciente?: Paciente; // copia al momento de la atención: los inscritos en la posta no están en data/
   indicacionesPaciente: string; // mensaje final al paciente (o a su adulto responsable si es menor de 15)
 }
 

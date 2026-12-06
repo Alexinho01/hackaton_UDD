@@ -12,7 +12,7 @@ import Pantalla from '../componentes/Pantalla'
 import datosPacientes from '../../data/pacientes.json'
 import { theme } from '../theme'
 import { PREFIJO_BORRADOR } from '../estado/borrador'
-import { CLAVE_CACHE } from '../estado/contexto'
+import { CLAVE_CACHE, CLAVE_INSCRITOS } from '../estado/contexto'
 import type { Derivacion, Paciente, Prioridad, SignosVitales } from '../types'
 
 const pacientes = datosPacientes as Paciente[]
@@ -69,7 +69,7 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
 function FilaDerivacion({ d }: { d: Derivacion }) {
   const [abierta, setAbierta] = useState(false)
   const { ficha } = d
-  const paciente = pacientes.find((p) => p.id === ficha.pacienteId)
+  const paciente = pacientes.find((p) => p.id === ficha.pacienteId) ?? ficha.paciente
   const senales = ficha.alertas.filter((a) => a.fuente === 'regla')
   const sugerenciasIA = ficha.alertas.filter((a) => a.fuente === 'ia')
   const rojas = senales.filter((a) => a.severidad === 'roja')
@@ -215,6 +215,7 @@ export default function Bandeja() {
       const res = await fetch('/api/reiniciar', { method: 'POST', headers: { 'x-confirmar': 'reiniciar' } })
       if (!res.ok) throw new Error(String(res.status))
       localStorage.removeItem(CLAVE_CACHE)
+      localStorage.removeItem(CLAVE_INSCRITOS)
       Object.keys(localStorage).filter((k) => k.startsWith(PREFIJO_BORRADOR)).forEach((k) => localStorage.removeItem(k))
       location.assign('/')
     } catch {

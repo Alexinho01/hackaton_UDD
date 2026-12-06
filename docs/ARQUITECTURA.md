@@ -72,7 +72,7 @@ Estos tipos los comparten front y back. Solo el arquitecto los cambia.
 export type Prioridad = 'alta' | 'media' | 'baja';
 
 export interface Paciente {
-  id: string; nombre: string; edad: number; sexo: 'F' | 'M';
+  id: string; rut: string; nombre: string; edad: number; sexo: 'F' | 'M';  // id interno: el RUT no va en URLs ni como clave
   localidad: string; telefono: string;
   contactoFamiliar: { nombre: string; relacion: string; telefono: string };
   antecedentes: string[]; medicamentos: string[]; alergias: string[];
@@ -99,6 +99,7 @@ export interface Ficha {
   medicamentosActuales: string[];
   alertas: Alerta[];
   sugerencia: { derivar: boolean; prioridad: Prioridad; especialidad: string; justificacion: string };
+  paciente?: Paciente;    // copia al momento de la atención (los inscritos en la posta no están en data/)
   indicacionesPaciente: string; // mensaje final al paciente (o a su adulto responsable si es menor de 15); siempre lleno, genérico si se deriva
 }
 
@@ -126,6 +127,7 @@ export interface Derivacion {
 |---|---|---|---|
 | `POST /api/ficha` | `{ paciente: Paciente, transcripcion: string }` | `Ficha` | 400 si falta transcripción; 502 si Claude falla (el front muestra "No pudimos armar la ficha, reintenta") |
 | `POST /api/derivacion` | `{ ficha: Ficha, paciente: Paciente }` | Stream NDJSON: varias líneas `{ "paso": PasoDerivacion }` y una final `{ "fin": Derivacion }` | Línea `{ "error": string }` y cierre |
+| `POST /api/inscripcion` | `{ texto: string }` (datos dictados de un paciente nuevo) | Datos de inscripción; vacío lo que no se dijo. IA con respaldo por reglas | 400 sin texto |
 | `GET /api/atenciones?pacienteId=` | — | `Atencion[]`, más reciente primero | 502 si falla la base |
 | `POST /api/atenciones` | `{ ficha: Ficha }` | `Atencion` | 400 / 502 |
 | `GET /api/derivaciones` | — | `Derivacion[]` por prioridad y fecha (bandeja del médico) | 502 |

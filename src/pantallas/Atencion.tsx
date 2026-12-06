@@ -368,6 +368,7 @@ function AtencionPaciente({ paciente }: { paciente: Paciente }) {
       signos,
       medicamentosActuales: lineas(medicamentos),
       indicacionesPaciente: indicacionesFinales,
+      paciente,
     })
     localStorage.removeItem(claveBorrador)
     navigate(destino, { replace: true })
